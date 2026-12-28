@@ -1,0 +1,231 @@
+# Crown & Hearth v1.1 • Company records
+
+A real-time tactical company and settlement prototype for four to six companions in Godot 4. Tested with Godot 4.7.2, standard edition, Compatibility renderer. No external assets or add-ons are needed.
+
+## Start playing
+
+In Godot Project Manager, choose **Import** and open `project.godot` from the repository root. Press F5 to play. The world and characters are generated at runtime, so the editor scene looks empty before you press Play.
+
+## Meet the company
+
+Select Edwin alone, right-click a pine with eight timber left and let him finish both loads. Leave his tool and hauling on Auto. At the starting values he earns 48 Forestry XP, reaching rank 2 and level 2. You can speed up time during the walk. Press **P** or click **Records** outside combat. The number beside Records shows how many points the company has to spend.
+
+1. **Skills** shows what this person has practised. Hover a skill to see how to train it. Click Forestry to specialise for +20% chopping speed. Each character can have one combat and one trade specialisation. Reaching rank 2 unlocks the choice. Switching among unlocked skills is free. Use **J** to assign work separately.
+2. **Attributes** offers a permanent point at each new level. Click Train and then Confirm on Strength to add 1 melee damage and speed up physical work. Finesse improves arrow damage, foraging and cooking. Resolve helps preserve morale and shortens revivals. You can invest four points per attribute. There is no respec.
+3. **History** shows the companion’s background, victories, times downed and twelve most recent milestones. A 5-silver bonus raises morale by up to 12 and loyalty by up to 6 once per person per day. Bonuses are optional.
+4. Browse with the portraits, number keys or left and right arrow keys. Click the small arrows beside the model to turn it. P or Esc returns you to the field with your original selection and pause state. Use **K** to save.
+
+Everyone starts at level 1. Every 40 XP across the nine skills grants a level up to 10. Each skill has five ranks at 20, 40, 80, 130 and 200 XP. A companion’s trait grants +2 XP for a particular skill. Actual work, hits, successful crafting and revivals count. Hauling and giving orders earn no XP. A missed arrow earns nothing.
+
+High morale (80+) speeds up work. Low morale (below 35) slows it. Keep everyone fed, rested and healthy. Loyalty changes over time with morale. At 70+ loyalty a character learns faster. Below 30 they learn slower. Nobody deserts. For exact modifiers, the source map, save migration and the next development session, read [HANDOVER.md](HANDOVER.md).
+
+## Visit Northgate
+
+Press **U** and choose **March to village** to send the whole company through the gate to the square. This switches everyone to Manual and replaces existing orders. Press Space if already paused. For a paid journey, take Edric’s escort contract in **N** first. The cart stops at the gate. Continue into town with **U**.
+
+Patrols pause the game on contact. Select the Reaver in the enemy list and press Space to start fighting. After each victory choose **North Road** and **Enter village** to resume an independent march. On an escort choose **Guard cart**. If you lose, rest in camp before trying again.
+
+Once a standing companion reaches town, press **U** or click a service label over a resident. The village panel pauses the clock. Use the tabs to change speakers and the question below each portrait to hear their story. **View square** centres the camera. Close with Esc or U to let time pass. The villagers walk to work in the morning, gather at the inn after work and go home at night.
+
+| Place | Hours | What to do |
+| --- | --- | --- |
+| Guildhall | 07:00–20:00 | Ask Reeve Alda about a job, accept it, then report back. Each job pays once. Earlier patrol victories and an opened strongbox count. |
+| Rowan Inn | 06:00–23:00 | Ask Merrin about the missing seal to add a waypoint to N. Spend 6 silver on a meal and rest for everyone currently in town, restoring hunger, energy and up to 35 HP each. |
+| Forge | 07:00–19:00 | Buy a permanent pattern from Torsten. Tempered edges add 4 melee damage. Steel arrowheads add 4 ranged damage. Reinforced seams add 8 percentage points of protection to gambesons and mail. These bonuses cover matching equipment across the company, including future recruits. Inspect totals in L. |
+| Market | 08:00–19:00 | Buy or sell timber, stone, meals, bows, gambesons and mail. Lina has a separate purse and stock that reset at midnight. Trade uses your camp storage. M still opens the travelling market. |
+
+**Recruitment.** Choose up to two permanent hires from Rowan, Ansel and Sigrid. The company limit is six. Sigrid is a sword guard in mail with a buckler. She costs 32 silver before discounts and only joins at the inn. Confirming a tavern hire places the recruit beside the inn. There are no dismissals in this build. Leave a place open for Sigrid if you want her.
+
+**Reputation.** Clear both patrols for 28 silver, deliver four prepared meals for 18 and recover the seal for 22. Follow any order. Every completed job raises your standing and takes 2 silver off the price of each inn hire and forge pattern. Known unlocks better buying prices, Trusted adds 1 silver per item sold and Honoured gives the best purchase prices. After visiting, you can check job progress in U from the road, even when the guildhall is closed.
+
+**Scope.** Northgate has six residents and four speakers. Services use dialogue panels in the outdoor village. The village runs on the camp clock. Rest at the inn is instant. Buildings are scenery with navigation footprints. You can build and harvest in the pass. Return with N and **March home** or take Edric’s return contract.
+
+## Your first expedition
+
+1. Press **N** to open the expedition journal. Time stops while you read it. Choose **Accept and march** to meet Edric and escort his cart north. For an independent expedition, use **Scout north** or move your scouts by hand.
+2. Journal march orders select the whole company, cancel current work and set duties to Manual. Escort orders also select Box formation and walking speed. If the game was already paused, press **Space**. Use **WASD** or click the minimap to pan away. **Follow party** tracks your selected group.
+3. Keep a companion alongside the green diamond. Edric waits when you leave him behind. **Regroup** or **Guard cart** sends the company back to him and continues the journey. If you leave the road for treasure, use **N** and **Continue escort** to resume.
+4. Contact with a patrol pauses the fight. Select the Reaver in the enemy list to focus attacks, then press **Space**. Use **Z** to brace and right-click a fallen ally to give aid. When the cart is in danger, keep the enemy away from it. Eight seconds of uncontested looting costs you the cargo. A lost fight sends you back to camp. Rest and retry the unpaid leg from **N**.
+5. After victory, **Guard cart** resumes the escort. Choose **Resume** instead to take a detour. Victory puts equipment on the shared rack. Approach each chest to collect its silver and two meals. A **March** button appears beside each known site in the journal. Look for a third cache off the western side of the road between the two camps.
+6. Reaching Northgate earns **34 silver**. Open **N** again for a return contract worth **26 silver**. The return ends at the roadside pickup point. **March home** takes you to the watchfire. Reassign camp duties with **J**.
+
+The northern woods share a continuous map with Briarwood. Scouting uncovers terrain permanently. Camera movement alone reveals nothing. Moving patrols drop out of sight at distance. Cleared bands stay defeated. Each cache and escort leg pays once per settlement. There are two patrols, two camps and one road. Building and gathering are confined to the original pass. The escort cart follows the road and has no collision or individual health bar. Its cargo can be lost to plunder. Time, hunger and injuries persist during travel. Camp inventories and the market remain accessible outside combat.
+
+## Hire both travelling recruits on the first day
+
+1. Press **M** to meet Marta. Open **Contracts** and accept Bridge repairs. You start with 32 silver. The market pauses the clock. Close it with M or Esc.
+2. With the original four selected, right-click a pine. Wait for them to bring eight timber to the rack. Only delivered goods count.
+3. Before 18:00, press M, open Contracts again and click **Deliver**. Five timber earns 21 silver. Now you have 53 silver.
+4. Under **Recruit**, hire Rowan and Ansel. Click once to see the fee and again to confirm. Rowan, a bow user in a gambeson, costs 24 silver. Ansel, an axeman with a buckler and mail, costs 28. Both are permanent hires with a single fee. You have one silver left.
+5. Click **View roadside stop** to find the recruits. They join in hiring order. Use 5 and 6 to select them, unless those keys already recall groups. Tab selects everyone. Use J to give them duties and L to change their equipment. They have the same needs as the original company. Allow for six beds and extra meals.
+
+## Travelling merchants
+
+M opens the market from anywhere outside a raid. You can also click the silver coin over the trading spot. A green dot on the Market button means trade is open. Trading starts at 08:00 and normally ends at 18:00. Marta the provisioner and Oswin the ironmonger alternate days. Their wares, prices and supply orders differ. You can inspect a closed market, then leave the panel to let time advance.
+
+**Trade** buys or sells one unit per click. Purchases cost silver and depend on the trader's stock. Sales use the trader's finite purse. Timber and stone go into the shared stockpile, meals into the pantry and equipment onto the shared rack. To sell a companion's spare gear, return it to the rack in L. You can also sell loot after a victory. A new visit brings fresh goods and 100 silver in merchant funds.
+
+**Contracts** pay the listed reward once on full delivery. The order draws supplies from the same storage as trade. Accepting an order reserves no goods. Unfinished orders expire at closing with no penalty. Buyer rewards are independent of the trader's purse. During raids, trade stops and game time still counts toward deadlines.
+
+**Marketplace** costs five timber and two stone. Select builders, press B, click View camp clearing and choose the Marketplace at the bottom of the list. Rotate with R before placement. A finished stall moves trading into camp, increases the price you receive by one silver per item and reduces many purchase prices. It also keeps the market open until 21:00. Only one stall can be built.
+
+## Try the armoury and archery
+
+In a new camp, Hugo carries a hunting bow and has an axe and buckler in his pack. Aldric wears mail. Edwin and Aldric carry swords and Elsbeth has a short blade. All three melee fighters have bucklers. The rack holds a spare bow and a gambeson.
+
+1. Press **L** to open Gear. The world pauses. Click a portrait or use 1–6. The arrows beside the preview rotate the character.
+2. Select Elsbeth and click **Take** beside Hunting bow, then Gambeson. She now joins Hugo as a second archer. Her short blade and buckler stay in her pack.
+3. Close with L or Esc. Press **V**. Click the third raider button to change Cutthroat to Bowman. Choose Sound the horn.
+4. Start with the whole company selected. Click the Reaver row to focus attacks. Press Space. Watch the arrows fly and the quiver marks beneath the health bars empty. Pause and select your two archers if you want to redirect their shots while the melee fighters hold the line.
+5. Win to recover three items. Open L after the encounter to issue them. A defeat awards no loot.
+
+## Equipment and crafting
+
+Pack counts include worn items. Gear has its own inventory separate from the four resource spaces in I. **Take** transfers a rack item to the selected companion and equips it. **Equip** switches to a piece already in their pack. **Rack** returns a spare, shield or armour piece to the shared rack. Switch weapons before returning the current one. Equipping a bow automatically stows a buckler. Switching back to melee equips an owned buckler.
+
+**Craft** spends delivered materials immediately, adds one piece to the rack and updates the stockpile. The highlighted companion gets Smithing XP. The price shown includes their Smithing discounts. The table below gives base costs and weapon values. Crafting uses camp stock without another building or a worker queue. Crafting, gear transfers and the creator are unavailable during a raid. Gear changes apply to the field model and carry over when editing Edwin.
+
+| Item | Timber | Stone | Effect |
+| --- | ---: | ---: | --- |
+| Arming sword | 3 | 2 | 20 damage every 1.55 s |
+| War axe | 2 | 2 | 24 damage every 1.85 s |
+| Short blade | 1 | 1 | 16 damage every 1.18 s |
+| Hunting bow | 3 | 0 | 27 damage every 2.05 s, up to 7.5 m |
+| Buckler | 2 | 1 | Halves incoming damage while braced |
+| Gambeson | 2 | 0 | Reduces damage by 15% |
+| Mail shirt | 3 | 4 | Reduces damage by 30% |
+
+Armour applies after shield protection. Archers get eight arrows at the start of each raid. They switch to a backup knife within 1.45 metres or when their quiver empties. The bow needs both hands. Z lets archers hold their ground without a shield bonus. Shots require a clear path on the navigation grid. Arrows aim at the target's position when released, so moving targets can evade them. Shots only damage the intended target.
+
+Victory places a mail shirt, a war axe and the third enemy's bow or short blade on the rack. The result screen lists the recovered gear. The creator's sidearm and clothing remain cosmetic. Combat damage and protection follow Gear.
+
+## Defend Briarwood Pass
+
+Press **V** and choose **Sound the horn** to start a repeatable raid. The practice raid is available when everyone is in the pass and there is no active escort. The northern patrols engage on contact. Starting the fight wakes sleepers, cancels current orders and leaves all standing duties, packs, delivered supplies and construction progress intact. The company fights from its current position. The game pauses for your opening orders.
+
+1. With the whole company selected, right-click the Reaver on the road or click his row in Raiders. Press Space to let the fight play out. Use Space again any time to pause and redirect individual fighters. Try ½× for a slower battle.
+2. Watch the little gold bars under the health bars. They fill as a fighter prepares to strike. Moving clear before impact can avoid damage. Keep your company close so the front fighter has support. V centres the camera on the fight again.
+3. Press Z to brace the selected fighters. They hold position and attack enemies within reach. A buckler halves incoming damage while braced. Right-click the ground to move, right-click an enemy to pursue, or press X to stop and return to automatic defence. Idle melee fighters engage enemies within three metres. Archers can engage from farther away. Shift queues ground movement. Attack, brace and aid orders replace the selected fighters' current actions.
+4. If someone falls, select a standing companion and right-click the red cross or fallen body. The nearest selected helper moves in and starts with a three-second revival to 35 HP. First aid ranks and invested Resolve reduce this time. First aid specialists restore 50 HP. Cover the helper. A fighter below 50 HP moves 20% slower and deals 20% less damage.
+5. Defeat the Captain, Reaver and the chosen third raider. The raiders win if everyone falls or the stockpile loot timer fills. The timer fills in eight seconds and recedes when the raiders leave the supplies. Losing costs up to three meals. Fallen companions get back up at 20 HP after the battle. There is no permanent death.
+
+Choose **Manage recovery**, click Sleep for an injured companion and press Space. A bed restores three HP per second even when rest is already full. Companions with standing duties seek a bed between tasks when injured below 50 HP. You can build extra beds before another raid. A rematch keeps current HP and stock.
+
+Injuries, food and rest persist between camp and combat. Camp tools, building and the creator reopen after combat. You can use K during the battle.
+
+## First evening in camp
+
+1. Press Space to pause, then J to open Company duties. Give Edwin the Woodcutter duty, Elsbeth Miner, Aldric Forager and Hugo Cook. Press J to close and Space to resume. Click Briarwood Pass to look at the camp.
+2. Press B to build. A Hearth cottage costs 8 timber and 4 stone and sleeps two. A Camp cot costs 2 timber. Those plus the starting tent give the original four a bed each. The storehouse objective is optional. The original rack already accepts deliveries.
+3. Select a builder or a group and place each building on clear ground. The party works together. Companions resume their duties after direct orders. For a dedicated builder, choose Builder in J. Builders seek unfinished sites.
+4. Try 8× to watch night fall. Use J to give someone a meal or send them to a free bed. The gold and blue-green bars under each portrait show food and rest. Both turn red below 20%.
+5. Press K to save. On a later launch, press K again and choose Load for that slot.
+
+## Food, sleep and duties
+
+A day takes 6 minutes 24 seconds at 1×. At 8× it takes 48 seconds. The simulation stops for Space, the controls guide, the creator, the market, armoury, records, road journal, village services and save ledger. The Jobs, Build and Packs panels allow time to pass unless paused.
+
+Right-click a berry marker to gather one portion per worker. Each patch holds six portions and regrows eight game hours after it empties. Foragers repeat the job. Berries go straight to the shared pantry. Right-click the watchfire or use Cook with selected in J. Each batch costs two portions and makes three meals, or four with a Cooking specialisation. Cooks pause production at 12 or more meals. A hungry companion automatically eats at 35% food when a meal is available. Each meal restores up to 65 points.
+
+Right-click the tent, cottage or cot to sleep there. Sleep in J finds a free bed. Beds are reserved while travelling and released on waking or cancellation. Workers with standing duties seek a bed below 24% rest between tasks. Manual companions sleep on request. Low food or rest slows movement by 20%. There is no starvation damage. Indoor sleepers disappear into the shelter. Cot sleepers lie on the cot. The number on a bed marker counts reservations.
+
+Changing a duty replaces current orders. Woodcutters and miners start with automatic tools and hauling. You can change these in Packs. X clears duties and orders for selected companions. They keep their packs.
+
+## Saving a settlement
+
+K opens three local slots under the Godot user data folder in files named briarwood_1.dat through briarwood_3.dat. Confirm before overwriting or loading. Saves include the leader look, camera, groups, time, pause, jobs and queues, needs, deliveries, depleted resources, buildings and work in progress. Menus and unplaced previews are transient. A fresh launch starts a new camp until you load a slot. There is no autosave. You can load v0.5 through v1.0 slots. Older companies keep their existing world and start with fresh level 1 records. Use a different slot for the first v1.1 save to keep the original intact. Pre-armoury saves retain the original melee kits. Pre-market camps start with 32 silver. The v1.1 format records personal experience, attributes, focus choices, morale, loyalty, history, daily bonuses and arrow ownership as well as village jobs, reputation, rumours, local goods, upgrades, explored ground, caches, patrol victories, escort progress and field battles. New saves also preserve recruits in order, silver, trader stock and purse, contract progress and the marketplace. They include combatants, HP, targeting, movement, attack timing, first aid, plunder, gear, loot, ammunition and arrows in flight.
+
+## Build your first storehouse
+
+1. Click Edwin's portrait, then Shift-click Elsbeth. Right-click the log marker on a pine. They automatically equip axes.
+2. Select Aldric and Hugo the same way. Right-click the stone marker on a boulder. Press R to run or select 2× for faster travel.
+3. Let both teams work. They carry materials back to camp when their packs fill or the resource runs out. Click Stockpile to centre the camera on the rack. The top bar counts only delivered supplies.
+4. When you have 6 timber and 4 stone in storage, press Tab, then B. Click **View camp clearing** and **Place** next to Storehouse. Move the preview over clear ground near the centre of the view. Press R to rotate. A green preview means you can left-click to place it. Red means the site is too close to an obstacle, road, map edge, companion or destination.
+5. The selected companions walk to the site and build together. You can stop and later right-click the hammer icon to finish. Costs are deducted just once at placement. A finished storehouse accepts deliveries and shortens local hauling trips.
+
+The lantern post costs 2 timber and 1 stone. It lights a small area around the post. Right-click or press Escape to cancel a preview before committing supplies. There is no demolition or refund after placement.
+
+## Packs and supplies
+
+Press I to inspect the company packs. The four squares beside each name show actual cargo. Each pine yields 8 timber and each rock yields 6 stone. Tools do not consume pack space. Auto equips the right tool for each job. Fixing the tool to Axe or Pick restricts the companion to compatible gathering orders. Building automatically equips a hammer.
+
+Switch delivery to Manual to keep gathered items in a pack. T sends selected carriers to the original stockpile. You can also right-click the rack or a finished storehouse. All depots share the same materials. Automatic haulers use the nearest depot and return to an unfinished resource until it is depleted. Stop cancels existing orders and keeps cargo. Minimap orders are always movement commands.
+
+## Controls
+
+| Action | Input |
+| --- | --- |
+| Open or close the controls guide | H or F1 |
+| Select one | Left-click a companion or portrait |
+| Select several | Drag a rectangle with the left button |
+| Add or toggle | Shift + drag to add, Shift + click to toggle |
+| Select all or clear | Tab or Esc |
+| Assign and recall groups | Ctrl + 1–9 to assign, then 1–9 to recall. Unassigned keys 1–6 select individual characters |
+| Move to the ground or map | Right-click |
+| Queue movement, gathering or delivery | Shift + right-click |
+| Company records, skills, attributes and history | P outside combat. In the creator, P opens outfits |
+| Northgate services, quests and travel | U outside combat |
+| North Road journal and escort | N outside combat |
+| Trade, contracts and recruitment | M outside combat |
+| Equipment, transfers and crafting | L outside combat |
+| Start a raid / focus the current fight | V |
+| Focus attacks | Right-click a raider or left-click a row in Raiders |
+| Brace / release | Z / X |
+| Give aid | Right-click a downed ally with a standing fighter selected |
+| Duties, meals and sleep / local saves | J / K |
+| Forage, cook or rest | Right-click a berry patch, watchfire or bed |
+| Packs / manual unloading | I / T |
+| Build / rotate preview / cancel | B / R / Esc |
+| Switch between walking and running | R or the Walk/Run button |
+| Cancel orders for selected characters | X or Stop |
+| Change formation for the next order | G or Box, Line, Column |
+| Pan | WASD or left-click the minimap |
+| Orbit and tilt | Middle mouse drag, or Q and E to orbit |
+| Zoom | Mouse wheel |
+| Focus | F, double-click a portrait, or click the objective to view camp |
+| Toggle tactical pause | Space |
+| Game speed | ½×, 1×, 2× and 8× buttons or minus and plus |
+| Edit Edwin's appearance and return | C or the Creator / Company buttons |
+
+The dotted lines show the current route and links between queued destinations. A formation assigns destination slots. Characters can break ranks to navigate. Map bounds are marked by dashed lines. Foreground trees hide their crowns when they obstruct companions.
+
+## Character workshop
+
+Press C and use Body, Hair, Attire or Gear. P opens the four reference outfits. Drag to rotate, scroll to zoom and use 1–3 for full, portrait or overhead views. R randomizes the look. Switching hairstyles uncovers the head. Choosing a cloak colour adds a short cloak if neither cap nor cloak was visible.
+
+Returning to Company applies the appearance to Edwin and keeps existing orders. Save Character or S writes a single appearance slot to user://character.json for the next launch. This is shared with the earlier workshop. Save replaces the previous appearance. Use K in Company mode for a full settlement save. Loading a settlement restores its leader without overwriting the separate character file.
+
+## Technical notes
+
+- labour.gd coordinates work, inventory transfers and construction. craft.gd creates tools, baskets, a storage rack, building stages and lights. Gathering nodes and buildings use the same obstacles as navigation. Depleted nodes leave a stump or rubble behind.
+
+- workshop.gd switches between the game and the original creator. The layout uses 1440 by 900 design coordinates, scaled to the window.
+- figure.gd and builder.gd generate the meshes in centimetres. marcher.gd generates a 13-bone Skeleton3D with vertex weights and procedural idle, walking and running motion.
+- road.gd defines scenery and obstacle footprints. trails.gd manages a 25 cm A* grid with diagonal corner checks. company.gd manages destination assignment, queues, crowd movement and the tactical camera. company_hud.gd renders portraits, the map and the controls.
+- raid.gd resolves attacks after a wind-up with a final distance and line-of-sight check. Companions may briefly overlap when another member blocks the only exit. Some clothing combinations may clip during movement.
+- Cinzel and EB Garamond include their SIL Open Font Licenses in fonts/.
+
+## Verification
+
+After importing, run these commands from the project folder with the Godot executable on your PATH. The nine controls tests need a graphical display.
+
+```
+godot --headless --script res://tests/routes.gd
+godot --headless --script res://tests/resources.gd
+godot --headless --script res://tests/settlement.gd
+godot --headless --script res://tests/raid.gd
+godot --headless --script res://tests/armoury.gd
+godot --headless --script res://tests/market.gd
+godot --headless --script res://tests/expedition.gd
+godot --headless --script res://tests/village.gd
+godot --headless --script res://tests/progression.gd
+godot --resolution 1440x900 --script res://tests/progression_controls.gd
+godot --resolution 1440x900 --script res://tests/village_controls.gd
+godot --resolution 1440x900 --script res://tests/expedition_controls.gd
+godot --resolution 1440x900 --script res://tests/market_controls.gd
+godot --resolution 1440x900 --script res://tests/gear_controls.gd
+godot --resolution 1440x900 --script res://tests/raid_controls.gd
+godot --resolution 1440x900 --script res://tests/camp_controls.gd
+godot --resolution 1440x900 --script res://tests/work_controls.gd
+godot --resolution 1440x900 --script res://tests/controls.gd
+```
