@@ -3,7 +3,8 @@
 **Current milestone** — Seasonal farming and trade<br>
 **Entry point** — `project.godot` → `workshop.tscn` → `workshop.gd`  
 **Tested runtime** — Godot 4.7.2 standard edition, GDScript, Compatibility renderer  
-**State** — Playable single-player prototype. Save format 15 reads versions 5–15. No follow-up milestone has been approved.
+**State** — Playable single-player prototype. Save format 15 reads versions 5–15.<br>
+**Next milestone** — v1.4.0 personal combat. See the [project roadmap](ROADMAP.md) for the plan and first playtest.
 
 ## Start here in a new session
 
@@ -38,7 +39,9 @@ The project declares Godot 4.4 features. Use 4.7.2 to reproduce this release. Ot
 
 ## Creative direction and scope
 
-Lead a small medieval company. The player chooses who learns a trade, who fights, who rests and when to take a risky journey. Preserve the high, rotatable tactical camera, individual and group orders, real-time play with tactical pause, and the persistent connection between camp life, travel and battle. Keep the setting grounded, with danger from people and scarcity. There is no magic.
+The long-term goal is a full medieval life simulation in which one protagonist can live an entire life without combat. Focus new features for the rest of v1.x exclusively on real-time combat. Preserve existing civilian play, company management and the connection between camp life, travel and battle. Keep the setting grounded, with danger from people and scarcity. There is no magic.
+
+In v1.3.3 the player directs a small company through individual and group orders. For v1.4.0 introduce direct protagonist control in combat and adapt the high, rotatable camera to follow the player. Keep tactical pause optional. The controls and simulation details below describe v1.3.3.
 
 The art is original, faceted low-poly 3D. The hair uses stepped shapes. Bodies are articulated skinned meshes with the slimmer v0.2 proportions. Preserve readable silhouettes at tactical distance, muted cloth colours, warm daylight, dark forest greens and brass accents. The creator is a close-up view of the same character language. The stepped look comes from mesh geometry. Avoid large changes to scale, rig proportions or the camera without checking both modes.
 
@@ -274,15 +277,15 @@ Expect PASS output or `failures: 0` from routes. Check for script errors as well
 
 This is a finite sandbox with a flat map, one pass, one road and one outdoor village. There are no interiors, multiplayer, permanent death, dismissals, wages or building relocation. Armoury crafting, trade and inn effects are immediate. Workshop orders take time. Hunting uses snares. There are no roaming animals. Seasons follow a fixed calendar. Workshop goods can be traded with travelling merchants. Northgate has its own narrower catalogue. Camp supplies are shared remotely. Only wood, stone and berries renew in place. Stumps and rubble keep their footprints. Berries regrow. Cart movement follows the road without vehicle collision. Battles have three enemies, with no friendly fire. Characters can briefly overlap in bottlenecks. Some equipment and clothing combinations clip during motion. The build has no finished audio pass. Long campaigns, balance beyond the sample runs, other operating systems and standalone exports remain unverified.
 
-A useful next playtest is to compare a generalist against a specialist through one camp day, a raid and a return trip. Record how often points are earned, whether spending is understandable and whether shortages change the chosen duties. Compare both replies to a story by reloading a spare slot. Check whether the effects feel distinct. Movement and equipment clipping also remain open for work. The next milestone is open.
+For a regression check, compare a generalist against a specialist through one camp day, a raid and a return trip. Record how often points are earned, whether spending is understandable and whether shortages change the chosen duties. Compare both replies to a story by reloading a spare slot. Check whether the effects feel distinct. Movement and equipment clipping also remain open for work.
 
 ### Packaging checklist
 
 1. Update `config/version` in `project.godot`, README and this handoff. Keep save schema changes explicit.
 2. Run the simulation and control tests. Check both four- and six-person layouts. Verify representative old slots before claiming compatibility.
-3. From the repository root, package the committed source with `git archive --format=zip --prefix=Crown/ -o ../Crown-Hearth-v1.3.3.zip HEAD` using the intended new filename. Exclude local saves, scratch files, logs and exports. Retain both Markdown files, the fonts and their licences.
+3. From the repository root, package the committed source with `git archive --format=zip --prefix=Crown/ -o ../Crown-Hearth-v1.3.3.zip HEAD` using the intended new filename. Exclude local saves, scratch files, logs and exports. Retain README.md, HANDOVER.md, ROADMAP.md, the fonts and their licences.
 4. Extract to a clean directory, import, launch with F5, test a new camp and a save round trip. Keep the previous release and original saves intact.
 
 ### Suggested message for a new chat
 
-> I’m continuing Crown & Hearth from this v1.3.3 Godot source repository. Read HANDOVER.md and README.md first. Use the existing project and preserve its medieval low-poly art, tactical company controls and save compatibility. Check the current build before changing it. My next priority is [describe the feature or playtest]. Deliver the updated source ZIP with both Markdown files updated, test results and any remaining limitations.
+> I’m continuing Crown & Hearth from this v1.3.3 Godot source repository. Read ROADMAP.md, HANDOVER.md and README.md first. Use the existing project and preserve its medieval low-poly art, civilian gameplay and save compatibility. Check the current build before changing it. My next priority is v1.4.0 personal combat. Deliver the updated source ZIP with the project documentation, test results and any remaining limitations.

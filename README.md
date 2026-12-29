@@ -2,6 +2,8 @@
 
 A real-time tactical company and settlement prototype for four to six companions in Godot 4. Tested with Godot 4.7.2, standard edition, Compatibility renderer. No external assets or add-ons are needed.
 
+The [project roadmap](ROADMAP.md) covers the long-term vision for a medieval life simulation where combat is optional, and the combat milestones planned for the rest of v1.x. This guide covers the playable v1.3.3 build.
+
 ## Start playing
 
 In Godot Project Manager, choose **Import** and open `project.godot` from the repository root. Press F5 to play. The world and characters are generated at runtime, so the editor scene looks empty before you press Play.

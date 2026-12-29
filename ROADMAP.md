@@ -1,0 +1,110 @@
+# Crown & Hearth • A life in the medieval world
+
+**You play one person. You can live a full life without fighting a single battle.** If you do take up arms, you can serve in someone else's ranks, command an army or hand your banner to a trusted general and fight beside old friends.
+
+The current [v1.3.3 player guide](README.md) describes what works today. **The rest of v1.x focuses exclusively on combat, starting with personal combat in v1.4.0.** The milestones below are plans. Controls, balance and battle sizes need playtesting.
+
+## The world beyond v1.x
+
+The long-term goal is a full medieval life simulation with hundreds of jobs and quests and a world of villages, towns, wilderness and distant places to explore. Ordinary work, relationships, discovery and local ambitions should each give players reasons to keep playing for years of game time.
+
+Imagine apprenticing at a mill, finding a new grain supplier when the river floods, settling a dispute over water rights and eventually running the mill yourself. A travelling surveyor might spend the same season mapping a safer pass, finding a missing boundary stone and earning the trust of two villages. Either life could sustain a whole campaign.
+
+Use these questions to judge future features.
+
+- Can someone earn a living, master a trade, build a home and gain standing through peaceful work alone?
+- Can a traveller discover new places and complete substantial quest lines without mandatory fights, military rank or a companion fighting on their behalf?
+- When war reaches a region, can civilians take a safer road, negotiate passage, relocate or pursue different work?
+- Can a soldier leave service and return to ordinary life with the same skills, possessions and relationships?
+
+Keep existing farming, crafting, trading, travel and settlement play working throughout v1.x. Expand civilian careers, quests, exploration and broader politics after v1.x. Avoid making military service a prerequisite for civilian progression. Today's North Road patrol encounters are one example to revisit when designing peaceful travel.
+
+## The combat roadmap
+
+The current game runs in real time with tactical pause. Encounters start paused. Players select company members and give orders, then fighters handle attacks automatically. The company has four to six members and faces three enemies. Keep the existing equipment, weapon timing, arrows, injuries, aid and experience as the starting point.
+
+| Version | Focus | Playable goal |
+| --- | --- | --- |
+| v1.4.0 | Personal combat | Fight a bandit directly. Move, aim, strike, block, dodge and manage stamina while the camera follows the protagonist. |
+| v1.4.1 | Companions | Fight alongside autonomous companions. Give quick orders to one person or the group and let them protect or rescue each other. |
+| v1.4.2 | Skirmishes | Face different enemy types and group sizes. Break enemy morale, pursue, retreat or accept surrender. |
+| v1.5.0 | Military companies | Recruit, equip and pay soldiers. Promote veterans, form units and assign officers. |
+| v1.5.1 | Mercenary service | Join a lord's battle as a soldier or captain. Receive orders, earn pay and trust, and gain responsibility for a detachment. |
+| v1.6.0 | Large battles | Fight among hundreds, command formations, bring in reinforcements or delegate the battle to a general. |
+| v1.7.0 | Feudal military service | Muster levies, answer a liege's summons and establish who commands allied forces in offensive and defensive battles. |
+| v1.8.0 | Sieges | Assault or defend fortifications using siege equipment, provisions and relief forces. |
+
+Introduce cavalry once infantry movement and formations work reliably. Keep contracts, wages, vassalage, alliances and supplies in v1.x limited to what battles and military service require.
+
+## Fighting as one person
+
+The character created at the start remains the protagonist throughout the campaign. Use Edwin's existing customisable slot as the starting point. Keep the elevated, rotatable 3D camera, with a closer follow distance for duels and a wider view for commanding. Let players give orders while time runs. Tactical pause can remain optional. There are no turns.
+
+### Proposed battle controls
+
+| Input | Action |
+| --- | --- |
+| WASD and mouse | Move and aim |
+| Left click or hold | Strike, charge a heavy attack or draw a bow |
+| Right mouse button | Block |
+| Space and Shift | Dodge and sprint respectively |
+| Q and E | Bash or kick, and interact or revive respectively |
+| Hold Tab | Give companion orders |
+| Hold Ctrl and use number keys | Choose a formation and issue an order |
+| Mouse wheel | Zoom |
+
+These bindings apply in combat only. Before implementing them, resolve conflicts with camera movement, rotation, selection and pause. Preserve familiar company controls at camp. Test whether optional slow motion helps with complex orders while keeping full-speed play possible.
+
+Weapon reach, timing, stamina and positioning should make a duel readable and being surrounded dangerous. A fighter who steps out of reach during a wind-up can avoid the hit. A shield raised in time can save a wounded fighter.
+
+**First playtest for v1.4.0** — Start a duel with one bandit in Briarwood Pass. Win by reading an attack, stepping aside and countering. Repeat with a shield, then a bow. Check that the player can fight without pausing, retain injuries and experience, save and reload, and return to camp with the usual controls. Repeat with companions present to check camera visibility and target selection.
+
+## Companions and command
+
+Companions act according to their roles. Aldric might guard the protagonist, Hugo cover the road and Elsbeth tend the wounded. Use a quick order wheel for **Follow me**, **Hold here**, **Attack my target**, **Protect me**, **Defend this area**, **Help wounded**, **Fall back** and **Fight freely**. The player stays in control of the protagonist.
+
+### Who gives the orders?
+
+Authority comes from the current contract, oath, appointed command and troops entrusted to the player. Track it separately from personal fighting skill. A veteran can enlist as a regular soldier. A vassal can lead a personal retinue while taking orders from a marshal.
+
+| Situation | Player's authority |
+| --- | --- |
+| Hired as an individual | Follow a captain's orders and direct any personal companions allowed to join. |
+| Hired as a company or summoned as a vassal | Command the contingent brought to battle and any units explicitly assigned by the lord. |
+| Appointed to lead a wing | Direct the assigned formations while the army commander sets the overall objective. |
+| Leading an independent attack or defending one's own force | Command the available army personally, delegate selected formations or appoint a general to run the battle. |
+| Serving as marshal or ruler | Assign officers and generals across multiple forces. Choose where to serve personally. |
+
+For example, a lord orders the player to hold the left flank and protect the archers. If the captain falls, the lord might entrust twelve survivors to the player. Holding the line could earn a permanent command. Abandoning it could cost trust. Capture, ransom and rescue give a defeat consequences beyond a lost battle.
+
+### Leading and delegating
+
+An army commander can lead from the front, direct troops from the rear, appoint a general and fight as an individual, or send troops without attending. A general can be a companion or a promoted ordinary soldier. Give officers distinct judgement. Aldric might preserve a defensive line, Sigrid pursue a retreating enemy and Hugo seek high ground for archers.
+
+For a force of 220, give Aldric 120 infantry under two sergeants, Hugo 60 archers and Sigrid 40 riders. The player gives three officers objectives. Each officer maintains formation and assigns local tasks. Soldiers handle immediate movement, defence and attacks.
+
+Offer orders to follow, hold, advance, charge, flank, form a shield wall, protect archers, retreat, rally or act independently. Show which officer is in command and what each formation is doing. Let the player resume command of delegated troops when entitled to do so.
+
+## Battle outcomes and scale
+
+Casualties, a fallen captain, encirclement, hunger, exhaustion and unpaid wages can break morale. A respected leader fighting nearby, a rally or arriving reinforcements can restore it. Allow formations to flee or surrender. Account for survivors, wounded, dead, prisoners and scattered troops after battle. Carry injuries, experience, equipment and losses back into the campaign.
+
+Use existing farms, workshops, trade and seasons as sources of provisions, equipment, pay and supply pressure for armies. Preserve their value for civilians regardless of whether the player ever recruits a soldier.
+
+### Engineering and performance tests
+
+The three-enemy assumptions in [raid.gd](raid.gd) and exhaustive formation slot assignments in [company.gd](company.gd) suit small groups. Keep the personal roster separate from army formations. Share character identity, equipment and progression with the campaign.
+
+- Move formations along shared routes and assign stable positions within ranks. Search nearby fighters using a spatial grid.
+- Simulate nearby fighters in full detail. Test less frequent decisions and simpler animation at a distance, then group simulation for remote formations. Preserve casualties, morale and orders when changing detail.
+- Benchmark the same battle from close up and zoomed out. Record hardware, frame times, simulation cost and behaviour at bottlenecks. Verify that moving the camera cannot change the outcome by itself.
+
+| Test size | What to verify |
+| --- | --- |
+| 20 vs 20 | Readable attacks, spacing and formation movement |
+| 50 vs 50 | Officers execute orders and units avoid crowding |
+| 100 vs 100 | Morale, routs, reinforcement and command handover |
+| 250 vs 250 | Sustained large battle with responsive personal controls |
+| 500 vs 500 | Stretch performance experiment after measuring smaller battles |
+
+These sizes are benchmark targets. The current prototype has yet to demonstrate them.
