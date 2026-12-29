@@ -258,10 +258,23 @@ func roster_panel():
 			line(Vector2(x+2,789),Vector2(x+173,789),GOLD,2)
 			jewel(Vector2(x+87,789),6,LIGHT)
 
+func company_orders():
+	roster_panel()
+	panel(Rect2(26,789,308,88))
+	text_at("%d companions"%game.selected.size() if game.raid.active else "%d selected"%game.selected.size(),37,819,284,18,GOLD,DISPLAY)
+	button("all",Rect2(34,831,92,38),"All",false,15)
+	button("focus",Rect2(133,831,93,38),"Focus",false,15)
+	button("halt",Rect2(233,831,93,38),"Stop",false,15)
+	panel(Rect2(1105,789,309,88))
+	text_at("Formation",1110,819,154,17,GOLD,DISPLAY)
+	button("gait",Rect2(1265,797,141,31),"Run   [R]" if game.run else "Walk   [R]",game.run,15)
+	for i in 3:
+		button("form/"+str(i),Rect2(1113+i*99,831,95,38),game.FORMS[i],game.form==i,15)
+
 func guide():
 	draw_rect(Rect2(0,0,1440,900),Color("050a09ab"))
 	panel(Rect2(374,115,692,670),INK,GOLD)
-	text_at("Company controls",374,182,692,32,LIGHT,DISPLAY)
+	text_at("Combat controls" if game.raid.active else "Company controls",374,182,692,32,LIGHT,DISPLAY)
 	var rows=[
 		["Select or draw a box","Left click or drag"],
 		["Add to selection","Shift + click or drag"],
@@ -280,13 +293,31 @@ func guide():
 		["Build / rotate / cancel","B / R / Esc"],
 		["Jobs, meals, sleep / saves","J / K"],
 		["Forage / cook / sleep","Right-click berries, pot or bed"],
-		["Raid / brace / attack or aid","V / Z / right-click a fighter"],
+		["Duel or raid / combat help","V / H in battle"],
 		["Equip and craft gear","L outside combat"],
 		["Trade, contracts and hiring","M outside combat"],
 		["North Road and escorts","N outside combat"],
 		["Northgate village","U outside combat"],
 		["Company records","P outside combat"],
 		["Production / almanac","Y / O outside combat"]]
+	if game.raid.active:
+		rows=[
+			["Move / sprint","WASD / hold Shift"],
+			["Face an enemy","Aim with the mouse"],
+			["Strike / heavy attack","Click / hold and release"],
+			["Draw bow / fire","Hold left / release"],
+			["Block from the front","Hold right with buckler"],
+			["Bash / interrupt","Q at close range"],
+			["Dodge / backstep","Space with / without WASD"],
+			["Revive nearby ally","E, stay beside them"],
+			["Pause / resume","P"],
+			["Orbit / zoom","Middle drag / wheel"],
+			["Select companions","Portraits or 2–6"],
+			["Select all companions","Tab"],
+			["Focus attacks","Click a raider row"],
+			["Move, attack or aid","Ctrl + right-click"],
+			["Brace / release orders","Z / X"],
+			["Save or load","K"]]
 	for i in rows.size():
 		var y=205+20*i
 		text_at(rows[i][0],421,y,279,22,FADED,TEXT,HORIZONTAL_ALIGNMENT_LEFT)
@@ -332,24 +363,17 @@ func _draw():
 	if not game.raid.active:
 		stock_panel()
 		if not game.work.panel and game.work.recipe<0 and not game.raid.debrief: trail_shortcuts()
-	roster_panel()
-	panel(Rect2(26,789,308,88))
-	text_at("%d selected"%game.selected.size(),37,819,284,18,GOLD,DISPLAY)
-	button("all",Rect2(34,831,92,38),"All",false,15)
-	button("focus",Rect2(133,831,93,38),"Focus",false,15)
-	button("halt",Rect2(233,831,93,38),"Stop",false,15)
-	panel(Rect2(1105,789,309,88))
-	text_at("Formation",1110,819,154,17,GOLD,DISPLAY)
-	button("gait",Rect2(1265,797,141,31),"Run   [R]" if game.run else "Walk   [R]",game.run,15)
-	for i in 3:
-		button("form/"+str(i),Rect2(1113+i*99,831,95,38),game.FORMS[i],game.form==i,15)
+	if not game.raid.duel:
+		company_orders()
 	var note=""
 	if game.hint_time>0: note=game.hint
-	elif game.raid.active:
-		note="Right-click to attack, move or give aid"
 	elif game.work.recipe>=0: note="Click to place    •    R rotate    •    Esc cancel"
-	elif not game.raid.result and game.clock<11 and not game.paused and not game.members.any(func(m):return m.current!=null or m.jobs): note="Right-click a pine or rock to gather supplies"
-	if note and not game.raid.debrief and not game.work.panel:
+	elif not game.raid.active and not game.raid.result and game.clock<11 and not game.paused and not game.members.any(func(m):return m.current!=null or m.jobs): note="Right-click a pine or rock to gather supplies"
+	if game.raid.active:
+		if game.raid.duel: draw_set_transform(Vector2(0,88))
+		player_bar(note)
+		if game.raid.duel: draw_set_transform(Vector2.ZERO)
+	elif note and not game.raid.debrief and not game.work.panel:
 		panel(Rect2(494,724,452,42))
 		text_at(note,494,752,452,21,IVORY)
 	if game.raid.debrief and not game.help and not game.work.panel and game.work.recipe<0:
@@ -605,7 +629,7 @@ func camp_bar():
 	button("speed/3",Rect2(798,76,54,38),"8x",game.rate==3 and not game.paused,17)
 	if game.paused:
 		panel(Rect2(589,121,263,34))
-		text_at("Paused   •   Orders open" if not game.raid.active else "Space to resume",589,144,263,19,LIGHT)
+		text_at("Paused   •   Orders open" if not game.raid.active else "P to resume",589,144,263,19,LIGHT)
 	if game.raid.active: return
 	panel(Rect2(876,76,319,38))
 	var counts=pantry_labels()
@@ -733,27 +757,70 @@ func briefing():
 	text_at("Protect the stockpile. Eight seconds of looting costs up to three meals.",360,320,720,21,FADED)
 	line(Vector2(390,346),Vector2(1050,346))
 	var hints=[
-		["Right-click a raider","Send the selected fighters after one target."],
-		["Z   •   Hold position","Bucklers halve damage while holding."],
-		["Right-click a fallen ally","Send the nearest selected fighter to help."],
-		["Space   •   Pause","Give orders before the fight or between blows."]]
+		["WASD   •   Shift to sprint","Move Edwin. Aim at a fighter with your mouse."],
+		["Left mouse","Click to strike. Hold for a heavy blow or bow shot."],
+		["Right mouse   •   Space","Block with a buckler or dodge out of reach."],
+		["P   •   Pause or play","Order companions by clicking an enemy row."]]
 	for i in 4:
 		var y=383+i*43
 		text_at(hints[i][0],395,y,242,20,GOLD,TEXT,HORIZONTAL_ALIGNMENT_LEFT)
 		text_at(hints[i][1],633,y,449,20,IVORY,TEXT,HORIZONTAL_ALIGNMENT_LEFT)
 	line(Vector2(390,541),Vector2(1050,541))
-	text_at("Starting cancels current orders. Click below to switch the third raider.",380,576,680,21,FADED)
+	text_at("A duel pits Edwin alone against the Captain. Injuries count. No loot.",380,576,680,21,FADED)
 	button("archers",Rect2(463,588,513,34),"Third raider    •    Bowman" if game.raid.enemy_bow else "Third raider    •    Cutthroat",game.raid.enemy_bow,15)
-	button("close",Rect2(408,634,264,51),"Return to camp",false,17)
-	button("begin",Rect2(695,634,337,51),"Sound the horn",true,18)
+	button("close",Rect2(376,634,145,51),"Cancel",false,17)
+	button("duel",Rect2(531,634,201,51),"Duel captain",false,16)
+	button("begin",Rect2(742,634,319,51),"Sound the horn",true,18)
+
+func player_bar(note):
+	var r=game.raid
+	var p=r.player
+	var f=r.states[0]
+	var hero=r.unit(0)
+	var state="Ready"
+	if hero.health<=0: state="Down"
+	elif p.charging:
+		state="Drawing" if f.ranged else "Charging"
+		if p.charge>=(r.wind_time(0) if f.ranged else p.CHARGE): state="Release!"
+	elif f.guard: state="Blocking"
+	elif f.aid>=0: state="First aid"
+	elif p.dash_time>0: state="Dodge"
+	elif f.cool>0: state="%.1f s"%f.cool
+	panel(Rect2(344,697,746,77),INK,GOLD)
+	text_at("Edwin",354,724,99,18,LIGHT,DISPLAY)
+	text_at("%d HP"%ceili(hero.health),458,724,87,19,IVORY)
+	meter(366,734,168,hero.health,REST_COLOR)
+	text_at("Stamina   %d"%int(p.stamina),557,724,190,19,GOLD)
+	meter(557,734,190,p.stamina,GOLD)
+	var weapon=game.gear.NAMES[hero.weapon_id]
+	if r.is_archer(0): weapon="Bow   •   %d"%f.ammo if p.can_draw() else "Short blade"
+	text_at(weapon,760,724,175,19,IVORY)
+	text_at(state,937,724,141,18,LIGHT,DISPLAY)
+	var progress=1.0-clampf(f.cool/r.attack_period(0),0,1)
+	if p.charging: progress=p.charge/(r.wind_time(0) if f.ranged else p.CHARGE)
+	meter(768,734,302,100*progress,LIGHT)
+	if not note:
+		note="WASD move    •    Left strike    •    Right block    •    Space dodge    •    P pause"
+		if hero.health<=0: note="Select a companion, then Ctrl + right-click Edwin to give aid"
+	text_at(note,356,763,722,19,FADED)
 
 func battlefield():
 	var r=game.raid
 	pins.clear()
 	var hovered=r.pick(game.cursor)
+	var hero=r.unit(0)
+	if hero.health>0:
+		var p=r.player
+		var tint=REST_COLOR if r.states[0].guard else LIGHT
+		var tip=hero.point+p.aim*94
+		var side=p.aim.orthogonal()*11
+		var base=tip-p.aim*20
+		circle_world(hero.point,47,tint,2.4)
+		draw_colored_polygon(PackedVector2Array([game.project(tip,4),game.project(base+side,4),game.project(base-side,4)]),tint)
 	for i in r.states.size():
 		var m=r.unit(i)
 		var f=r.states[i]
+		if r.duel and i>0 and i<r.first_foe: continue
 		if m.health<=0:
 			if i<r.first_foe:
 				var pin=game.project(m.point,57)
@@ -798,12 +865,15 @@ func battlefield():
 	crossed(Vector2(54,54),RED)
 	var trail=game.trail
 	var field=trail.battle>=0
-	text_at("Road ambush" if field else "Bandit raid",79,64,230,24,IVORY,DISPLAY,HORIZONTAL_ALIGNMENT_LEFT)
-	text_at(("Defend the cart" if trail.at_risk() else "Defeat the patrol") if field else "Protect the stockpile",43,96,263,21,GOLD,TEXT,HORIZONTAL_ALIGNMENT_LEFT)
+	text_at("Duel" if r.duel else ("Road ambush" if field else "Bandit raid"),79,64,230,24,IVORY,DISPLAY,HORIZONTAL_ALIGNMENT_LEFT)
+	text_at(("Defend the cart" if trail.at_risk() else "Defeat the patrol") if field else ("Defeat the Captain" if r.duel else "Protect the stockpile"),43,96,263,21,GOLD,TEXT,HORIZONTAL_ALIGNMENT_LEFT)
 	button("raid",Rect2(26,123,141,38),"Focus   [V]",false,15)
-	button("guard",Rect2(26,170,141,38),"Brace   [Z]",false,15)
+	if not r.duel: button("guard",Rect2(26,170,141,38),"Brace   [Z]",false,15)
 	panel(Rect2(344,26,224,88))
-	if field and not trail.at_risk():
+	if r.duel:
+		text_at("Single combat",344,61,224,18,GOLD,DISPLAY)
+		text_at("No loot at stake",344,91,224,21,IVORY)
+	elif field and not trail.at_risk():
 		text_at(trail.TITLES[trail.battle],344,61,224,18,GOLD,DISPLAY)
 		text_at("Patrol    •    %d standing"%r.count_alive(r.first_foe,r.states.size()),344,91,224,21,IVORY)
 	else:
@@ -811,15 +881,16 @@ func battlefield():
 		text_at("Secure" if r.plunder<=0 else "Looting    %.1f s"%(r.LOOT_TIME-r.plunder),344,81,224,21,REST_COLOR if r.plunder<=0 else RED)
 		draw_rect(Rect2(363,91,186,6),Color("303631"))
 		draw_rect(Rect2(363,91,186*(1-r.plunder/r.LOOT_TIME),6),REST_COLOR if r.plunder<=0 else RED)
-	panel(Rect2(876,26,319,166))
-	text_at("Raiders",890,52,286,16,RED,DISPLAY)
-	for j in 3:
+	var enemies=Rect2(876,26,319,88 if r.duel else 166)
+	panel(enemies)
+	text_at("Opponent" if r.duel else "Raiders",890,52,286,16,RED,DISPLAY)
+	for j in r.foes.size():
 		var i=r.first_foe+j
 		var b=r.unit(i)
 		var y=62+j*41
 		var row=Rect2(887,y,297,36)
 		var active=game.selected.any(func(k):return r.states[k].lock==i)
-		if b.health>0:
+		if b.health>0 and not r.duel:
 			areas["attack/"+str(i)]=row
 			if active or row.has_point(game.cursor) or hovered==i:
 				panel(row,Color("472622"),RED)
@@ -827,13 +898,13 @@ func battlefield():
 		draw_rect(Rect2(1008,y+16,104,5),Color("422e26"))
 		draw_rect(Rect2(1008,y+16,104*b.health/r.max_hp(i),5),RED)
 		text_at(str(ceili(b.health)) if b.health>0 else "Out",1119,y+24,53,18,FADED)
-	areas["raiders"]=Rect2(876,26,319,166)
+	areas["raiders"]=enemies
 
 func aftermath():
 	var r=game.raid
 	var pad=(game.members.size()-4)*73
 	var box=Rect2(393-pad,494,654+pad*2,257)
-	var tint=GOLD if r.result.ends_with("secured") else RED
+	var tint=GOLD if r.result.ends_with("secured") or r.result=="Duel won" else RED
 	panel(box,INK,tint)
 	crossed(Vector2(450,532),tint)
 	crossed(Vector2(990,532),tint)

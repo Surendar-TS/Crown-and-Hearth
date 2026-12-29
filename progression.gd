@@ -178,6 +178,7 @@ func aftermath(won):
 	var field=game.trail.battle
 	var place=game.trail.TITLES[field] if field>=0 else "Briarwood Pass"
 	for i in records.size():
+		if game.raid.duel and i!=0: continue
 		var down=game.members[i].health<=0
 		if won: records[i].wins+=1
 		update_spirit(i,(8 if won else -12)-(8 if down else 0),2 if won else -3)

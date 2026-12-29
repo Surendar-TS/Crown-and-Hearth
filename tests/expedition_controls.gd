@@ -46,8 +46,8 @@ func test():
 	assert(game.work.panel=="")
 	await settle()
 	mouse(Vector2(1025,123))
-	assert(game.raid.states[0].lock==5)
-	key(KEY_SPACE)
+	assert(game.raid.states[0].lock==-1 and game.raid.states[1].lock==5)
+	key(KEY_P)
 	for j in 1800:
 		game.step(1.0/60)
 		if not game.raid.active: break

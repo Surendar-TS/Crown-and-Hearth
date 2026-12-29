@@ -14,6 +14,9 @@ const POWER=[22,26,16]
 const PERIOD=[1.7,1.98,1.25]
 const REACH=[114,107,94]
 const Gear=preload("res://armoury.gd")
+const Personal=preload("res://personal.gd")
+var player
+var duel=false
 var enemy_bow=false
 var shots=[]
 var models=[]
@@ -66,22 +69,26 @@ func spawn():
 	goal=game.nav.free_slot(Vector2(692,-125),[])
 	var trail=game.trail
 	if trail.at_risk(): goal=trail.cart_point()
-	for j in 3:
+	for j in (1 if duel else 3):
 		var b=make_bandit(j,enemy_bow)
 		add_child(b)
 		b.health=max_hp(first_foe+j)
 		b.point=trail.bands[trail.battle][j].point if trail.battle>=0 else game.nav.free_slot(STARTS[j],[])
+		if duel:
+			b.point=game.nav.free_slot(game.members[0].point+Vector2.UP*325,game.members.map(func(m):return m.point))
 		foes.append(b)
 	for i in first_foe+foes.size():
 		states.append(make_state())
 		if i<first_foe: states[i].ammo=game.gear.quiver(i)
 		var kind=game.gear.kits[i].weapon if i<first_foe else [0,1,3 if enemy_bow else 2][i-first_foe]
+		if duel and i>0 and i<first_foe: unit(i).hide()
 		unit(i).arm(kind,i>=first_foe)
 		states[i].ranged=is_archer(i)
 		unit(i).battle_pose(states[i],wind_time(i))
 
-func begin():
+func begin(solo=false):
 	if active: return
+	duel=solo
 	game.work.panel=""
 	game.work.cancel_preview()
 	game.dragging=false
@@ -96,24 +103,16 @@ func begin():
 	spawn()
 	game.paused=true
 	game.rate=1
-	game.distance=1430
+	player=Personal.new(self)
+	game.distance=850 if duel else 1250
 	game.pitch=0.74
-	game.orbit=-0.19
+	game.orbit=-1.18 if duel else -0.19
+	player.aim=unit(0).point.direction_to(foes[0].point)
+	unit(0).rotation.y=atan2(player.aim.x,player.aim.y)
+	if duel: foes[0].rotation.y=unit(0).rotation.y+PI
 	game.action("all")
-	focus()
-	game.tell("Right-click a raider to attack")
-
-func focus():
-	var points=[]
-	for i in range(first_foe,states.size()):
-		if unit(i).health>0: points.append(unit(i).point)
-	if points:
-		var center=Vector2.ZERO
-		for p in points: center+=p
-		center/=points.size()
-		var id=nearest(center,0,first_foe,INF)
-		if id>=0: center=center.lerp(unit(id).point,0.5)
-		game.center_at(center)
+	game.center_at(unit(0).point)
+	game.tell("Aim with the mouse   •   H for combat controls")
 
 func count_alive(first,last):
 	var n=0
@@ -148,6 +147,7 @@ func command(id=-1,guard=false):
 	if not active: return
 	var n=0
 	for i in game.selected:
+		if i==0 or duel: continue
 		if unit(i).health<=0: continue
 		game.work.cancel(unit(i))
 		clear_order(i)
@@ -162,6 +162,7 @@ func aid(id):
 	var helper=-1
 	var dist=INF
 	for i in game.selected:
+		if i==0 or duel: continue
 		var d=unit(i).point.distance_to(unit(id).point)
 		if unit(i).health>0 and d<dist:
 			helper=i
@@ -193,7 +194,14 @@ func status(i):
 	if m.health<=0: return "Down"
 	if not active: return "Injured" if m.health<50 else ""
 	var f=states[i]
+	if duel and i>0 and i<first_foe: return "Watching"
 	if f.aid>=0: return "Giving aid"
+	if i==0:
+		if player.dash_time>0: return "Dodging"
+		if player.charging: return "Drawing" if f.ranged else "Charging"
+		if f.guard: return "Blocking"
+		if f.wind>0: return "Striking"
+		return "You"
 	if m.targets: return "Moving"
 	if f.ranged: return "Aiming" if f.wind>0 else ("Holding" if f.guard else "Archer")
 	if f.guard: return "Braced"
@@ -218,6 +226,13 @@ func tick(dt):
 		if m.health<=0: continue
 		if i<first_foe and m.targets: continue
 		m.speed=0
+		if i==0:
+			player.tick(dt)
+			continue
+		if duel and i<first_foe: continue
+		if f.get("stun",0)>0:
+			f.stun=maxf(0,f.stun-dt)
+			continue
 		if f.aid>=0:
 			if unit(f.aid).health>0: clear_order(i)
 			else:
@@ -231,6 +246,7 @@ func tick(dt):
 			continue
 		if f.lock>=0 and unit(f.lock).health<=0: f.lock=-1
 		var target=f.lock
+		if duel: target=0
 		if target==-1:
 			var search=600 if i>=first_foe else (reach(i)+1 if f.guard else 300)
 			if is_archer(i) and f.ammo>0: search=Gear.REACH[3]+1
@@ -260,9 +276,11 @@ func tick(dt):
 	for i in first_foe+foes.size():
 		var m=unit(i)
 		m.animate(dt)
-		m.battle_pose(states[i],wind_time(i))
+		m.battle_pose(player.pose() if i==0 else states[i],wind_time(i))
+	if unit(0).health>0 and game.focus!=unit(0).point:
+		game.center_at(unit(0).point)
 	if not count_alive(first_foe,states.size()): finish(true)
-	elif not count_alive(0,first_foe) or plunder>=LOOT_TIME: finish(false)
+	elif not count_alive(0,1 if duel else first_foe) or plunder>=LOOT_TIME: finish(false)
 
 func in_range(a,b,r):
 	return a.distance_to(b)<=r and game.nav.visible_line(a,b)
@@ -289,7 +307,7 @@ func approach(i,p,dt):
 		if not game.nav.clear_at(q) or not game.nav.visible_line(m.point,q): continue
 		var cost=q.distance_to(f.route[0])
 		for j in states.size():
-			if j==i or unit(j).health<=0: continue
+			if j==i or unit(j).health<=0 or (duel and j>0 and j<first_foe): continue
 			var d=q.distance_to(unit(j).point)
 			if d<79: cost+=1.65*(79-d)
 		if cost<best:
@@ -324,12 +342,13 @@ func strike(i,j):
 		shoot(i,j)
 		return
 	if victim.health<=0 or not in_range(m.point,victim.point,reach(i)+9): return
-	damage(j,power(i),m.point.lerp(victim.point,0.57))
+	damage(j,power(i),m.point.lerp(victim.point,0.57),m.point)
 	game.career.hit(i,j,false)
 
-func damage(j,amount,impact):
+func damage(j,amount,impact,source=null):
 	var victim=unit(j)
 	var blocked=states[j].guard and victim.shield_on
+	if blocked and j==0: blocked=player.blocks(source)
 	if blocked: amount=ceili(amount*0.5)
 	if j<first_foe: amount=maxi(1,roundi(amount*(100-game.gear.reduction(j))/100.0))
 	victim.health=maxf(0,victim.health-amount)
@@ -338,9 +357,10 @@ func damage(j,amount,impact):
 	if victim.health==0:
 		game.work.cancel(victim)
 		clear_order(j)
+		if j==0: player.release_inputs()
 		if j<first_foe:
 			game.career.records[j].downs+=1
-			game.tell(title(j)+" down   •   Right-click to give aid")
+			game.tell(title(j)+" down   •   Ctrl + right-click for aid")
 
 func finish(won):
 	if not active: return
@@ -350,20 +370,26 @@ func finish(won):
 	models.clear()
 	shots.clear()
 	game.career.aftermath(won)
-	if won: game.gear.reward(enemy_bow)
+	if won and not duel: game.gear.reward(enemy_bow)
 	debrief=true
 	result="Pass secured" if won else "Camp overrun"
-	var lost=0 if won or game.trail.battle>=0 else mini(3,game.life.meals)
+	if duel: result="Duel won" if won else "Duel lost"
+	var lost=0 if duel or won or game.trail.battle>=0 else mini(3,game.life.meals)
 	game.life.meals-=lost
 	var wounded=0
 	for m in game.members:
 		game.work.cancel(m)
 		if m.health<=0: m.health=20
+		m.show()
 		m.disarm()
 		if m.health<100: wounded+=1
 		m.next_job=game.clock+1.0
 	report=("%d wounded   •   Sleep to heal"%wounded) if won else ("%d meals lost   •   Sleep to heal"%lost)
 	if game.trail.battle>=0: game.trail.resolve(won)
+	if duel: report="Edwin   •   %d HP remaining   •   Sleep to heal"%ceili(unit(0).health)
+	duel=false
+	player=null
+	game.action("all")
 	for b in foes: b.queue_free()
 	foes.clear()
 	states.clear()
@@ -373,6 +399,8 @@ func finish(won):
 
 func capture():
 	var data={"shots":shots,"enemy_bow":enemy_bow,"debrief":debrief,"active":active,"result":result,"report":report,"plunder":plunder,"states":states,"enemies":[]}
+	data.duel=duel
+	if active: data.player=game.saves.values(player,Personal.SAVE)
 	for b in foes:
 		data.enemies.append(game.saves.values(b,["point","rotation","health","gait","breath","speed","sprint","blend"]))
 	return data
@@ -384,14 +412,28 @@ func restore(data):
 	report=data.report
 	plunder=data.plunder
 	if not data.active: return
+	duel=data.get("duel",false)
 	spawn()
-	states=data.states
+	states=data.states.duplicate(true)
+	player=Personal.new(self)
+	if data.has("player"):
+		game.saves.apply_values(player,data.player,Personal.SAVE)
+	else:
+		# Retire the old AI pursuit, retaining any swing already committed.
+		game.work.cancel(unit(0))
+		var f=states[0]
+		f.lock=-1
+		f.target=-1
+		f.guard=false
+		if f.wind>0 and f.victim>=first_foe:
+			player.aim=unit(0).point.direction_to(data.enemies[f.victim-first_foe].point)
+		game.action("all")
 	for state in states:
 		if not state.has("ammo"):
 			state.ammo=Gear.QUIVER
 			state.ranged=false
 	for shot in data.get("shots",[]): add_shot(shot)
-	for j in 3:
+	for j in (1 if duel else 3):
 		var values=data.enemies[j]
 		game.saves.apply_values(foes[j],values,values.keys())
 	for i in first_foe+foes.size():
@@ -427,10 +469,22 @@ func shoot(i,j):
 	var src=unit(i)
 	var dst=unit(j)
 	if states[i].ammo<=0 or dst.health<=0 or not in_range(src.point,dst.point,Gear.REACH[3]): return
+	fire_arrow(i,j,src.point.direction_to(dst.point))
+
+func fire_arrow(i,j,direction):
+	var src=unit(i)
+	var dest=unit(j).point if j>=0 else src.point+direction*Gear.REACH[3]
+	# A shot aimed into empty ground stops at the first obstruction.
+	if j<0:
+		for d in range(10,Gear.REACH[3],10):
+			var p=src.point+direction*d
+			if not game.nav.clear_at(p):
+				dest=p
+				break
 	states[i].ammo-=1
-	var origin=src.point+src.point.direction_to(dst.point)*52
-	var shot={"owner":i,"to":dst.point,"from":origin,"time":0.0,"target":j,"damage":power(i),
-		"duration":maxf(0.14,origin.distance_to(dst.point)/1230.0)}
+	var origin=src.point+direction*minf(52,src.point.distance_to(dest)*0.5)
+	var shot={"owner":i,"to":dest,"from":origin,"time":0.0,"target":j,"damage":power(i),
+		"duration":maxf(0.14,origin.distance_to(dest)/1230.0)}
 	add_shot(shot)
 
 func add_shot(shot):
@@ -459,9 +513,9 @@ func fly(dt):
 		if shot.time<shot.duration:
 			place_shot(shot,models[n])
 			continue
-		var victim=unit(shot.target)
-		if victim.health>0 and victim.point.distance_to(shot.to)<=55:
-			damage(shot.target,shot.damage,victim.point)
+		var victim=unit(shot.target) if shot.target>=0 else null
+		if victim and victim.health>0 and victim.point.distance_to(shot.to)<=55:
+			damage(shot.target,shot.damage,victim.point,shot.from)
 			game.career.hit(shot.get("owner",-1),shot.target,true)
 		else:
 			marks.append({"point":shot.to,"amount":0,"age":0.0})

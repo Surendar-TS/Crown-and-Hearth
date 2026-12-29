@@ -372,6 +372,10 @@ func battle_pose(f,wind_time):
 	show_kit(false)
 	if quiver:
 		for i in 8: quiver.get_child(i+1).visible=i<f.get("ammo",8)
+	if f.has("dodge"):
+		rig.set_bone_pose_rotation(1,Quaternion(Vector3.RIGHT,0.1+0.55*f.dodge))
+		rig.set_bone_pose_rotation(2,Quaternion(Vector3.RIGHT,-0.3*f.dodge))
+		return
 	if using_bow:
 		bow_pose(f,wind_time)
 		return
@@ -380,6 +384,12 @@ func battle_pose(f,wind_time):
 	var follow=smoothstep(0.7,1.0,swing)
 	if f.follow>0:
 		follow=smoothstep(0,0.31,f.follow)
+	if f.get("bash",false):
+		var thrust=follow if f.follow>0 else 1.0-f.wind/0.19
+		rig.set_bone_pose_rotation(1,Quaternion.from_euler(Vector3(0.12+0.22*thrust,-0.58*thrust,0)))
+		rig.set_bone_pose_rotation(11,Quaternion(Vector3.LEFT,0.8+0.64*thrust))
+		rig.set_bone_pose_rotation(12,Quaternion(Vector3.LEFT,0.85-0.7*thrust))
+		return
 	var recoil=sin(PI*f.hit/0.22)
 	var aid=0.8 if f.tending>0 else 0.0
 	var block=1.0 if f.guard else 0.0

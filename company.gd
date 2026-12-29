@@ -136,10 +136,10 @@ func center_at(p):
 	focus=nav.bound(p)
 	frame()
 
-func ground_point(screen):
+func ground_point(screen,height=0.0):
 	var ray=cam.project_ray_origin(screen)
 	var direction=cam.project_ray_normal(screen)
-	var at=ray-direction*ray.y/direction.y
+	var at=ray-direction*(ray.y-height)/direction.y
 	return Vector2(at.x,at.z)
 
 func project(p,height=0.0):
@@ -159,7 +159,7 @@ func pick(pos):
 func _process(dt):
 	if not active: return
 	get_parent().lighting(life.hour())
-	if not help and work.panel not in ["saves","raid","gear","market","trail","village","records","almanac"]:
+	if not raid.active and not help and work.panel not in ["saves","raid","gear","market","trail","village","records","almanac"]:
 		var move=Vector2(
 			int(Input.is_key_pressed(KEY_D))-int(Input.is_key_pressed(KEY_A)),
 			int(Input.is_key_pressed(KEY_S))-int(Input.is_key_pressed(KEY_W)))
@@ -330,6 +330,7 @@ func centroid(ids):
 func roster(ids,additive=false):
 	if not additive: selected.clear()
 	for id in ids:
+		if raid.active and (id==0 or raid.duel): continue
 		if additive and selected.has(id) and ids.size()==1:
 			selected.erase(id)
 		elif not selected.has(id):
@@ -417,6 +418,8 @@ func action(id,shift=false,double=false):
 	if raid.active and parts[0] in ["records","stories","record","village","town","trail","market","gear","editor","build","packs","jobs","deposit","cook","rest","role","works","production","batch","catalogue","almanac"]:
 		tell("Camp duties resume after the raid")
 		return
+	if raid.active and parts[0] in ["pause","help","saves"]:
+		raid.player.release_inputs()
 	match parts[0]:
 		"records","stories":
 			dragging=false
@@ -468,14 +471,14 @@ func action(id,shift=false,double=false):
 			if gear.order(parts[0],index) and parts[0]!="craft": hud.show_outfit()
 		"spin_kit": hud.turn_outfit(index)
 		"raid":
-			if raid.active: raid.focus()
+			if raid.active: center_at(members[0].point)
 			elif trail.escorting or members.any(func(m):return m.point.y < -1900): tell("Return to the pass before a raid")
 			else:
 				dragging=false
 				rotating=false
 				work.toggle("raid")
 		"archers": raid.enemy_bow=not raid.enemy_bow
-		"begin": raid.begin()
+		"begin","duel": raid.begin(id=="duel")
 		"continue_road":
 			action("resume")
 			if trail.escorting: action("escort")
@@ -552,6 +555,12 @@ func action(id,shift=false,double=false):
 			trail.follow=false
 			center_at(Road.CAMP)
 
+func _notification(what):
+	if what==NOTIFICATION_APPLICATION_FOCUS_OUT and active and raid.active:
+		raid.player.release_inputs()
+		paused=true
+		rotating=false
+
 func input_event(e):
 	if e is InputEventKey and e.echo: return
 	if work.panel=="almanac":
@@ -611,9 +620,14 @@ func input_event(e):
 		if e is InputEventMouseMotion: cursor=e.position
 		if e is InputEventMouseButton and e.pressed and e.button_index==MOUSE_BUTTON_LEFT:
 			var hit_id=hud.hit(e.position)
-			var options=["write","read","confirm","back","close"] if work.panel=="saves" else ["close","begin","archers"]
+			var options=["write","read","confirm","back","close"] if work.panel=="saves" else ["close","begin","duel","archers"]
 			if hit_id.get_slice("/",0) in options: action(hit_id)
 		return
+	if raid.active and not help and e is InputEventKey:
+		if raid.player.key(e): return
+		if e.pressed and e.keycode==KEY_P:
+			action("pause")
+			return
 	if e is InputEventKey and e.pressed and not e.echo:
 		var key=e.keycode
 		if key in [KEY_H,KEY_F1] or (help and key==KEY_ESCAPE):
@@ -676,6 +690,14 @@ func input_event(e):
 	if e.button_index==MOUSE_BUTTON_MIDDLE:
 		rotating=e.pressed and not help
 		return
+	if raid.active and not help and e.button_index in [MOUSE_BUTTON_LEFT,MOUSE_BUTTON_RIGHT]:
+		if not e.pressed:
+			raid.player.mouse(e)
+			return
+		if hit=="" and not e.ctrl_pressed:
+			raid.player.mouse(e)
+			return
+		if e.ctrl_pressed and e.button_index==MOUSE_BUTTON_LEFT: return
 	if e.button_index==MOUSE_BUTTON_LEFT and not e.pressed and dragging:
 		dragging=false
 		if help: return

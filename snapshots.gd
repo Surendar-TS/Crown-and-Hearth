@@ -1,7 +1,7 @@
 extends RefCounted
 ## A slot contains values only. Rebind jobs by kind and map position after
 ## regenerating terrain, completed facilities and navigation footprints.
-const VERSION=15
+const VERSION=16
 const Production=preload("res://production.gd")
 const MATERIALS=["stock","spent","refined","goals","renewed"]
 const WORLD=["clock","selected","groups","paused","rate","form","run","reached","inside","focus","orbit","pitch","distance"]
@@ -138,7 +138,7 @@ func read_slot(i):
 	hash.update(payload)
 	if hash.finish()!=digest: return null
 	var data=bytes_to_var(payload)
-	if not data is Dictionary or data.get("version") not in [5,6,7,8,9,10,11,12,13,14,VERSION]: return null
+	if not data is Dictionary or data.get("version") not in [5,6,7,8,9,10,11,12,13,14,15,VERSION]: return null
 	if data.version>=10:
 		if not data.has("village") or not preload("res://village.gd").valid(data.village): return null
 	if data.version>=9:
@@ -167,10 +167,30 @@ func read_slot(i):
 			if not owner is int or owner< -1 or owner>=count+3: return null
 	if data.units.size()!=count or data.berries.size()!=4: return null
 	if data.version>=7 and data.gear.kits.size()!=count: return null
-	if data.version>=6 and data.battle.active and data.battle.states.size()!=count+3: return null
+	if data.version>=6 and data.battle.active:
+		var battle=data.battle
+		var foes=3
+		if data.version>=16:
+			if not battle.get("duel") is bool or not valid_player(battle.get("player")): return null
+			if battle.duel:
+				if data.trail.battle>=0: return null
+				foes=1
+		elif battle.has("duel") or battle.has("player"): return null
+		if battle.states.size()!=count+foes or battle.enemies.size()!=foes: return null
+		for shot in battle.get("shots",[]):
+			if shot.target< -1 or shot.target>=count+foes or shot.get("owner",-1)>=count+foes: return null
 	for unit in data.units:
 		if not unit.has_all(UNIT+["task","jobs"]) or unit.jobs.size()!=unit.targets.size(): return null
 	return data
+
+func valid_player(p):
+	if not p is Dictionary or not p.has_all(preload("res://personal.gd").SAVE): return false
+	for k in ["stamina","regen_wait","dash_time"]:
+		if not p[k] is float or not is_finite(p[k]) or p[k]<0: return false
+	if p.stamina>100 or p.regen_wait>0.55 or p.dash_time>preload("res://personal.gd").DASH_TIME: return false
+	for k in ["aim","dash"]:
+		if not p[k] is Vector2 or not p[k].is_finite() or p[k].length()>1.001: return false
+	return p.heavy is bool and p.bash is bool
 
 func valid_camp(data):
 	if not data.materials is Dictionary or not data.materials.has_all(MATERIALS): return false

@@ -79,7 +79,7 @@ func test():
 	mouse(Vector2(853,660))
 	await settle()
 	mouse(Vector2(1007,121))
-	assert(game.raid.states[5].lock==7 and game.raid.states[0].lock==7)
+	assert(game.raid.states[5].lock==7 and game.raid.states[0].lock==-1 and game.raid.states[1].lock==7)
 	key(KEY_M)
 	assert(game.work.panel=="")
 	print("PASS shop, payment, confirmed hiring, roster, jobs, armoury, build and six-fighter targeting")
