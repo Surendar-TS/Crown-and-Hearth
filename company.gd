@@ -10,6 +10,7 @@ var career=preload("res://progression.gd").new()
 var village=preload("res://village.gd").new()
 var trail=preload("res://expedition.gd").new()
 var market=preload("res://market.gd").new()
+var production=preload("res://production.gd").new()
 var life=preload("res://settlement.gd").new()
 var saves=preload("res://snapshots.gd").new()
 var gear=preload("res://armoury.gd").new()
@@ -63,6 +64,7 @@ func begin(camera,style):
 		work.setup(self)
 		add_child(life)
 		life.setup(self)
+		production.setup(self)
 		career.setup(self)
 		add_child(raid)
 		raid.game=self
@@ -193,6 +195,7 @@ func step(dt):
 	clock+=dt
 	if floori(clock/life.HOUR)!=hour: career.hourly()
 	work.effects()
+	production.tick()
 	life.tick(dt)
 	market.tick(dt)
 	road.fire.scale.y=1.0+0.1*sin(clock*14)+0.08*cos(clock*19)
@@ -408,7 +411,7 @@ func order(at,append=false):
 func action(id,shift=false,double=false):
 	var parts=id.split("/")
 	var index=int(parts[1]) if parts.size()>1 else 0
-	if raid.active and parts[0] in ["records","stories","record","village","town","trail","market","gear","editor","build","packs","jobs","deposit","cook","rest","role","works"]:
+	if raid.active and parts[0] in ["records","stories","record","village","town","trail","market","gear","editor","build","packs","jobs","deposit","cook","rest","role","works","production","batch","catalogue"]:
 		tell("Camp duties resume after the raid")
 		return
 	match parts[0]:
@@ -483,6 +486,11 @@ func action(id,shift=false,double=false):
 			work.panel=""
 			work.cancel_preview()
 			help=not help
+		"production":
+			production.note=""
+			work.toggle("production")
+		"batch": production.action(parts[1],int(parts[2]) if parts.size()>2 else 0,shift)
+		"catalogue": work.industry=index==1
 		"jobs","packs","build": work.toggle(parts[0])
 		"saves":
 			dragging=false
@@ -609,6 +617,7 @@ func input_event(e):
 		if key==KEY_J: action("jobs")
 		if key==KEY_K: action("saves")
 		if key==KEY_I: action("packs")
+		if key==KEY_Y: action("production")
 		if key==KEY_B: action("build")
 		if key==KEY_T: action("deposit",e.shift_pressed)
 		if key==KEY_R and work.recipe>=0:

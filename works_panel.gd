@@ -71,7 +71,10 @@ func benefit(t,level):
 		1: return "%.2f m light radius"%((345+155*(level-1))/100.0)
 		2: return "%d beds"%(1+level)
 		3: return "Heal %d HP per second"%(3+2*(level-1))
-		_: return "Market open until %d:00"%(20+level)
+		4: return "Market open until %d:00"%(20+level)
+		5: return "Wheat in %d h, vegetables in %d h"%[w.game.production.hours(5,level),w.game.production.hours(5,level,1)]
+		8: return "Reset snares in %d h"%w.game.production.hours(8,level)
+		_: return "%d%% of base processing time"%(120-20*level)
 
 func building(t):
 	h.button("works/browse/-1",Rect2(362,492,42,38),"<")
@@ -82,7 +85,7 @@ func building(t):
 		h.text_at("Demolish this site?",357,566,412,19,h.RED,h.DISPLAY)
 		h.text_at("Recover %d timber and %d stone"%[refund[0],refund[1]],358,601,410,20,h.IVORY)
 		h.text_at("plus %d planks and %d cut stone."%[refund[2],refund[3]],358,627,410,20,h.IVORY)
-		h.text_at("Orders at this site will end.",358,653,410,18,h.FADED)
+		h.text_at("Standing crops will be lost." if t.crop>=0 else "Orders at this site will end.",358,653,410,18,h.FADED)
 		h.button("works/confirm",Rect2(363,674,191,44),"Confirm",true,16)
 		h.button("works/back",Rect2(570,674,193,44),"Keep",false,16)
 		return

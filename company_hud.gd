@@ -10,6 +10,7 @@ const FADED=Color("cac4ae")
 const MAP=Rect2(1234,31,174,174)
 const MAP_CENTER=Vector2(1321,118)
 var game
+var production_panel=preload("res://production_panel.gd").new()
 var works=preload("res://works_panel.gd").new()
 var book=preload("res://record_book.gd").new()
 var pins=[]
@@ -283,9 +284,10 @@ func guide():
 		["Trade, contracts and hiring","M outside combat"],
 		["North Road and escorts","N outside combat"],
 		["Northgate village","U outside combat"],
-		["Company records","P outside combat"]]
+		["Company records","P outside combat"],
+		["Production orders","Y outside combat"]]
 	for i in rows.size():
-		var y=205+21*i
+		var y=205+20*i
 		text_at(rows[i][0],421,y,279,22,FADED,TEXT,HORIZONTAL_ALIGNMENT_LEFT)
 		text_at(rows[i][1],705,y,312,22,IVORY,TEXT,HORIZONTAL_ALIGNMENT_RIGHT)
 	text_at("Orders can be issued while paused.",400,686,640,21,GOLD)
@@ -354,6 +356,7 @@ func _draw():
 	if game.work.panel=="packs": pack_panel()
 	if game.work.panel=="build": build_panel()
 	if game.work.panel=="jobs": job_panel()
+	if game.work.panel=="production": production_panel.draw(self)
 	if game.work.panel=="saves":
 		save_panel()
 		return
@@ -416,7 +419,7 @@ func pin_point(t):
 	var h=87
 	if t.kind==0: h=145 if t.mesh.visible else 170
 	if t.kind==1: h=t.extent.x*1.3*t.mesh.scale.y
-	if t.kind==2: h=[225,185,260,80,240][t.recipe] if t.progress>0.28 else 63
+	if t.kind==2: h=[225,185,260,80,240,92,330,260,245,176][t.recipe] if t.progress>0.28 else 63
 	if t.kind==3: h=210 if t==game.work.depots[0] else 302
 	if t.kind==5: h=165
 	if t.kind==6: h={"Cot":92,"Cottage":354,"Tent":210}[t.label]
@@ -431,7 +434,7 @@ func resource_marks():
 		if (t.kind in [0,1,4] and t.left==0) or (t.kind==2 and t.done): continue
 		var p=pin_point(t)
 		if not Rect2(23,101,1388,652).has_point(p): continue
-		if p.x>1200 and p.y<(488 if game.trail.escorting else 361) or p.x<345 and p.y<374 or p.y<137: continue
+		if p.x>1200 and p.y<(488 if game.trail.escorting else 361) or p.x<345 and p.y<423 or p.y<137: continue
 		near.append([t,p,p.distance_squared_to(Vector2(720,430))])
 	near.sort_custom(func(a,b): return a[2]<b[2])
 	var counts=[0,0,0,0,0,0,0]
@@ -453,10 +456,19 @@ func resource_marks():
 		if t.kind==2:
 			draw_rect(Rect2(p.x-33,p.y+23,66,7),INK)
 			draw_rect(Rect2(p.x-32,p.y+24,64*t.progress,5),GOLD)
+	for site in game.work.sites:
+		if site.crop<0: continue
+		var pos=game.project(site.pos,99)
+		if not Rect2(80,140,1280,575).has_point(pos) or (pos.x<380 and pos.y<430): continue
+		if pos.x>1175 and pos.y<(488 if game.trail.escorting else 361): continue
+		var hours=ceili((site.due-game.clock)/game.life.HOUR)
+		panel(Rect2(pos-Vector2(48,14),Vector2(96,28)),INK,REST_COLOR if hours<=0 else EDGE)
+		text_at("Ripe" if hours<=0 else "%d h"%hours,pos.x-45,pos.y+6,90,17,REST_COLOR if hours<=0 else LIGHT,DISPLAY)
 	for m in game.members:
-		if m.current==null or m.current.kind not in [0,1,4,5,7,8]: continue
+		if m.current==null or m.current.kind in [2,3,6]: continue
 		var duration=4.0 if m.current.kind==5 else (2.0 if m.current.kind==4 else 1.0)
-		if m.current.kind>=game.work.SAW: duration=game.work.batch_time()
+		if m.current.kind>=game.production.FIRST: duration=game.production.duration(m.current)
+		elif m.current.kind>=game.work.SAW: duration=game.work.batch_time()
 		var p=game.project(m.point,197)
 		panel(Rect2(p.x-24,p.y-3,48,6))
 		draw_rect(Rect2(p.x-23,p.y-2,46*minf(1,m.elapsed/duration),4),LIGHT)
@@ -476,7 +488,7 @@ func target_at(pos):
 			width=65 if t.mesh.visible else 26
 		elif t.kind==1: h=t.extent.x*t.mesh.scale.y
 		elif t.kind==3: h=118 if t==game.work.depots[0] else 215
-		elif t.kind==2: h=[170,160,235,50,215][t.recipe] if t.progress>=0.28 else 42
+		elif t.kind==2: h=[170,160,235,50,215,65,276,238,228,158][t.recipe] if t.progress>=0.28 else 42
 		elif t.kind==6: h={"Cottage":250,"Tent":170,"Cot":50}[t.label]
 		var p=game.project(t.pos,0)
 		var top=game.project(t.pos,h)
@@ -542,14 +554,16 @@ func build_panel():
 	var w=game.work
 	var r=Rect2(799,158,395,615)
 	panel(r,Color("101d1bfc"),GOLD)
-	text_at("Construction",820,195,302,23,LIGHT,DISPLAY,HORIZONTAL_ALIGNMENT_LEFT)
+	button("catalogue/0",Rect2(818,168,112,35),"Camp",not w.industry,15)
+	button("catalogue/1",Rect2(938,168,183,35),"Workshops",w.industry,15)
 	button("close",Rect2(1138,169,39,34),"X",false,16)
-	for k in w.RECIPES.size():
-		var y=219+k*100 if k<2 else 472+(k-2)*99
+	for row in 5:
+		var k=row+5 if w.industry else row
+		var y=219+row*100 if row<2 else 472+(row-2)*99
 		var spec=w.RECIPES[k]
 		line(Vector2(818,y-9),Vector2(1173,y-9),works.RULE)
 		text_at(spec.name,822,y+22,235,18,IVORY,DISPLAY,HORIZONTAL_ALIGNMENT_LEFT)
-		var detail=["Drop-off point","Lights the trail","2 beds","1 bed","Better prices"][k]
+		var detail=["Drop-off point","Lights the trail","2 beds","1 bed","Better prices","Wheat or vegetables","Grinds flour","Bakes bread","Meat and hides","Leather and gear"][k]
 		text_at(detail,996,y+80,172,18,FADED)
 		for j in 2:
 			icon(j,Vector2(836+71*j,y+57))
@@ -568,7 +582,7 @@ func camp_bar():
 	var l=game.life
 	var pane=game.work.panel
 	if not game.raid.active: button("jobs",Rect2(26,170,141,38),"Jobs   [J]",pane=="jobs",15)
-	button("saves",Rect2(26,217,141,38) if pane=="jobs" else Rect2(175,170,149,38),"Saves   [K]",false,15)
+	button("saves",Rect2(26,217,141,38) if pane in ["jobs","production"] else Rect2(175,170,149,38),"Saves   [K]",false,15)
 	panel(Rect2(589,76,204,38))
 	var p=Vector2(612,95)
 	if l.hour()<6 or l.hour()>=19:
@@ -618,7 +632,8 @@ func job_panel():
 		text_at(game.TITLES[i],323,y+24,109,17,IVORY,DISPLAY,HORIZONTAL_ALIGNMENT_LEFT)
 		var state=game.work.title(m)
 		if not state and m.health<100: state="%d HP"%ceili(m.health)
-		if not state and not m.targets and m.role>=6:
+		if not state and m.role==game.production.PRODUCER: state="Producer"
+		if not state and not m.targets and m.role in [6,7]:
 			var k=m.role-6
 			if game.work.refined[k]>=game.work.goals[k]: state="At target"
 			elif not game.work.stock[k]: state="Need "+game.work.NAMES[k].to_lower()
@@ -630,7 +645,7 @@ func job_panel():
 			text_at(["Food","Rest"][j]+"  %d%%"%roundi(value),441,y+19+j*34,104,17,col)
 			meter(446,y+25+j*34,93,value,col)
 		var columns=[562,656,785,899,993]
-		for j in l.ROLES.size():
+		for j in 8:
 			var duty=[0,1,2,6,3,4,5,7][j]
 			var x=columns[j%4]
 			var rect=Rect2(x,y+floori(j/4.0)*36,columns[j%4+1]-x-5,32)
@@ -688,7 +703,7 @@ func camp_header():
 	text_at(status,43,96,263,21,GOLD,TEXT,HORIZONTAL_ALIGNMENT_LEFT)
 	areas["camp"]=Rect2(26,26,298,88)
 	button("editor",Rect2(26,123,141,38),"Creator   [C]",false,15)
-	if game.work.panel!="jobs":
+	if game.work.panel not in ["jobs","production"]:
 		button("raid",Rect2(26,217,141,39),"Raid   [V]",false,15)
 		button("gear",Rect2(175,217,149,39),"Gear   [L]",false,15)
 
@@ -1025,7 +1040,11 @@ func coin(p,r=10.0):
 
 func market_shortcut():
 	var m=game.market
-	if game.work.panel=="jobs": return
+	if game.work.panel in ["jobs","production"]:
+		button("production",Rect2(26,264,174,38),"Production [Y]",game.work.panel=="production",15)
+		return
+	if game.work.panel in ["","build"] and game.work.recipe<0:
+		button("production",Rect2(26,359,298,38),"Production   [Y]",false,16)
 	button("market",Rect2(26,265,298,38),"",false)
 	text_at("Market  [M]",31,290,145,15,IVORY,DISPLAY)
 	coin(Vector2(200,283),9)
@@ -1045,7 +1064,7 @@ func market_shortcut():
 		panel(Rect2(353,672,734,39),INK,GOLD)
 		text_at(c.notice,353,698,734,20,LIGHT)
 	var p=game.project(m.location(),342 if m.stall else 198)
-	if not Rect2(32,166,1375,516).has_point(p) or (p.x<352 and p.y<379) or (p.x>1180 and p.y<245): return
+	if not Rect2(32,166,1375,516).has_point(p) or (p.x<352 and p.y<429) or (p.x>1180 and p.y<245): return
 	if not m.is_open() and not m.stall: return
 	areas["market/pin"]=Rect2(p-Vector2(22,22),Vector2(44,44))
 	draw_circle(p,20,INK)

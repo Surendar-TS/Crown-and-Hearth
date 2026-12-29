@@ -1,0 +1,52 @@
+extends "res://tests/camp_controls.gd"
+
+func click_action(id,shift=false):
+	assert(game.hud.areas.has(id),id)
+	mouse(game.hud.areas[id].get_center(),MOUSE_BUTTON_LEFT,shift)
+	await settle()
+
+func test():
+	scene=load("res://workshop.tscn").instantiate()
+	root.add_child(scene)
+	game=scene.company
+	game.set_physics_process(false)
+	var w=game.work
+	var p=game.production
+	await settle()
+	await click_action("production")
+	assert(w.panel=="production")
+	await click_action("batch/crew/0")
+	assert(game.members[0].role==p.PRODUCER)
+	await click_action("batch/add/0",true)
+	await click_action("batch/less/0")
+	assert(p.orders[0]==4)
+	await click_action("batch/build")
+	assert(w.panel=="build" and w.industry)
+	await click_action("catalogue/0")
+	assert(game.hud.areas.has("blueprint/0") and not w.industry)
+	await click_action("catalogue/1")
+	for i in range(5,10): assert(game.hud.areas.has("blueprint/"+str(i)))
+	w.stock=[3,1]
+	await click_action("blueprint/5")
+	assert(w.recipe==5 and w.panel=="")
+	key(KEY_ESCAPE)
+	game.market.enlist(1,Vector2(-130,90))
+	game.market.enlist(2,Vector2(180,20))
+	key(KEY_J)
+	await settle()
+	await click_action("production")
+	await click_action("batch/crew/5")
+	assert(game.members[5].role==p.PRODUCER)
+	await click_action("batch/crew/0")
+	assert(game.members[0].role==0)
+	key(KEY_Y)
+	assert(w.panel=="")
+	key(KEY_Y)
+	assert(w.panel=="production")
+	key(KEY_ESCAPE)
+	game.raid.begin()
+	await settle()
+	key(KEY_Y)
+	assert(w.panel=="")
+	print("PASS Production shortcuts, quantity modifiers, workshop tabs, blueprints, six crew and combat lock")
+	quit()

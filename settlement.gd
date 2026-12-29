@@ -2,10 +2,11 @@ extends Node
 ## Camp duties use the same queue as explicit player orders. Only idle workers
 ## look for another task. A bed is reserved from dispatch through waking up.
 const HOUR=16.0
+const HEARTH_POS=Vector2(1450,133)
 const FORAGE=4
 const COOK=5
 const REST=6
-const ROLES=["Manual","Woodcutter","Miner","Builder","Forager","Cook","Sawyer","Mason"]
+const ROLES=["Manual","Woodcutter","Miner","Builder","Forager","Cook","Sawyer","Mason","Producer"]
 var game
 var work
 var beds=[]
@@ -18,7 +19,7 @@ func setup(g):
 	game=g
 	work=g.work
 	bed(Vector2(1060,-260),Vector2(156,140),1,"Tent")
-	hearth={"pos":Vector2(1450,133),"extent":Vector2(58,58),"kind":COOK}
+	hearth={"pos":HEARTH_POS,"extent":Vector2(58,58),"kind":COOK}
 	work.targets.append(hearth)
 	for origin in [Vector2(540,-372),Vector2(-545,210),Vector2(1340,-720),Vector2(-810,-1010)]:
 		var p=g.nav.free_slot(origin,[])
@@ -89,6 +90,7 @@ func tick(dt):
 			6,7:
 				var k=m.role-6
 				if work.needs_batch(k): choices.append(work.benches[k])
+			8: game.production.dispatch(m)
 		dispatch(m,choices)
 
 func dispatch(m,choices):

@@ -192,7 +192,7 @@ func refresh_gear():
 	var using_tool=tool
 	if current!=null:
 		using_tool=current.kind
-		if using_tool>=7: using_tool=0 if using_tool==7 else 2
+		if using_tool in [7,8]: using_tool=0 if using_tool==7 else 2
 	equipment.visible=not armed and using_tool>=0 and using_tool<3
 	for i in 3:
 		equipment.get_child(i).visible=using_tool==i
@@ -210,7 +210,7 @@ func work_pose():
 	var f=fmod(elapsed,1.0)
 	var hit=smoothstep(0.0,0.52,f)-smoothstep(0.52,0.78,f)
 	var dip=1.0-hit
-	var low=kind in [1,2,4,5,7,8]
+	var low=kind not in [0,3]
 	rig.set_bone_pose_rotation(1,Quaternion.from_euler(Vector3((0.37 if low else 0.17)*dip,0.25*hit-0.15,0.04*hit)))
 	rig.set_bone_pose_rotation(2,Quaternion(Vector3.RIGHT,0.16))
 	rig.set_bone_pose_rotation(6,Quaternion(Vector3.LEFT,0.72+hit*1.13))

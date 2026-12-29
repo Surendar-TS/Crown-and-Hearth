@@ -1,7 +1,8 @@
 extends RefCounted
 ## A slot contains values only. Rebind jobs by kind and map position after
 ## regenerating terrain, completed facilities and navigation footprints.
-const VERSION=13
+const VERSION=14
+const Production=preload("res://production.gd")
 const MATERIALS=["stock","spent","refined","goals","renewed"]
 const WORLD=["clock","selected","groups","paused","rate","form","run","reached","inside","focus","orbit","pitch","distance"]
 const UNIT=["point","rotation","targets","route","running","goods","tool","auto_haul","elapsed","role","next_job","satiety","energy","speed","gait","breath","sprint","blend","waiting","squeezing","repath_delay","checkpoint","check_at","health"]
@@ -38,6 +39,7 @@ func capture(g):
 	data.trail=g.trail.capture()
 	data.village=g.village.capture()
 	data.careers=g.career.records
+	data.production=values(g.production,Production.SAVE)
 	data.label=g.life.stamp()+"    •    "
 	data.label+="Raid in progress" if g.raid.active else "%d people    •    %d silver"%[g.members.size(),g.market.silver]
 	data.style=g.styles[0]
@@ -46,7 +48,7 @@ func capture(g):
 	data.nodes=w.resources.map(func(t): return t.left)
 	data.regrowth=w.resources.map(func(t): return t.regrow)
 	data.berries=g.life.patches.map(func(t): return values(t,["left","regrow"]))
-	data.sites=w.sites.map(func(t): return values(t,["pos","recipe","turn","progress","tier"]))
+	data.sites=w.sites.map(func(t): return values(t,["pos","recipe","turn","progress","tier","crop","due"]))
 	data.units=[]
 	for m in g.members:
 		var unit=values(m,UNIT)
@@ -71,8 +73,10 @@ func restore(g,data):
 		p.left=data.berries[i].left
 		p.regrow=data.berries[i].regrow
 		p.mesh.get_node("Fruit").visible=p.left>0
+	if data.version>=14: apply_values(g.production,data.production,Production.SAVE)
 	for site in data.sites:
 		var t=w.create_site(site.pos,site.recipe,site.turn)
+		if data.version>=14: apply_values(t,site,["crop","due"])
 		t.progress=site.progress
 		t.done=t.progress>=1.0
 		t.tier=site.tier if data.version>=13 else int(t.done)
@@ -131,7 +135,7 @@ func read_slot(i):
 	hash.update(payload)
 	if hash.finish()!=digest: return null
 	var data=bytes_to_var(payload)
-	if not data is Dictionary or data.get("version") not in [5,6,7,8,9,10,11,12,VERSION]: return null
+	if not data is Dictionary or data.get("version") not in [5,6,7,8,9,10,11,12,13,VERSION]: return null
 	if data.version>=10:
 		if not data.has("village") or not preload("res://village.gd").valid(data.village): return null
 	if data.version>=9:
@@ -144,6 +148,7 @@ func read_slot(i):
 	if data.version>=7 and not data.has("gear"): return null
 	if data.version>=6 and not data.has("battle"): return null
 	if not data.has_all(WORLD+["style","materials","pantry","nodes","berries","sites","units","label"]): return null
+	if data.version>=14 and not Production.valid(data.get("production")): return null
 	if data.version>=13 and not valid_camp(data): return null
 	var count=4
 	if data.version>=8:
@@ -177,22 +182,45 @@ func valid_camp(data):
 		if not left is int or left<0 or left>8: return false
 		if not due is float or not is_finite(due) or due<0 or (left==0)!=(due>0): return false
 	if not data.sites is Array: return false
-	var positions=[]
+	var positions={}
 	var stall=false
 	for site in data.sites:
 		if not site is Dictionary or not site.has_all(["pos","recipe","turn","progress","tier"]): return false
 		if not site.pos is Vector2 or not site.pos.is_finite() or site.pos in positions: return false
-		positions.append(site.pos)
+		positions[site.pos]=site
 		if not site.recipe is int or site.recipe<0 or site.recipe>=preload("res://labour.gd").RECIPES.size(): return false
+		if not site.tier is int or site.tier<0 or site.tier>3: return false
+		if data.version<14 and site.recipe>=Production.FARM: return false
+		if data.version>=14:
+			if not site.get("crop") is int or site.crop not in [-1,0,1]: return false
+			if not site.get("due") is float or not is_finite(site.due) or site.due<0: return false
+			if site.crop>=0 and (site.recipe!=Production.FARM or site.due==0): return false
+			if site.due>0 and (site.tier==0 or (site.crop<0 and site.recipe!=Production.LODGE)): return false
 		if site.recipe==4:
 			if stall: return false
 			stall=true
 		if not site.turn is int or site.turn<0 or site.turn>3: return false
-		if not site.tier is int or site.tier<0 or site.tier>3: return false
 		if not site.progress is float or not is_finite(site.progress) or site.progress<0 or site.progress>1: return false
 		if (site.tier==0 and site.progress==1) or (site.tier==3 and site.progress<1): return false
+	if not data.units is Array: return false
 	for unit in data.units:
 		if not unit is Dictionary or not unit.get("role") is int or unit.role<0 or unit.role>=preload("res://settlement.gd").ROLES.size(): return false
+		if unit.role==Production.PRODUCER and data.version<14: return false
+		if not unit.get("jobs") is Array: return false
+		for ref_key in unit.jobs+[unit.get("task")]:
+			if not ref_key is Array: return false
+			if ref_key.is_empty(): continue
+			if ref_key.size()!=2 or not ref_key[0] is int or not ref_key[1] is Vector2: return false
+			if ref_key[0]<Production.FIRST: continue
+			var row=ref_key[0]-Production.FIRST
+			if data.version<14 or row>=Production.JOBS.size(): return false
+			var recipe=Production.JOBS[row].site
+			if recipe==Production.FIRE:
+				if ref_key[1]!=preload("res://settlement.gd").HEARTH_POS: return false
+			else:
+				var site=positions.get(ref_key[1])
+				if not site or not site.tier or site.recipe!=recipe: return false
+				if site.crop>=0 and site.crop!=row: return false
 	return true
 
 func inspect():

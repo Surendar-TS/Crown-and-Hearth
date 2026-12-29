@@ -1,10 +1,32 @@
-# Crown & Hearth v1.3.1 • Settlement foundations
+# Crown & Hearth v1.3.2 • Farming and production
 
 A real-time tactical company and settlement prototype for four to six companions in Godot 4. Tested with Godot 4.7.2, standard edition, Compatibility renderer. No external assets or add-ons are needed.
 
 ## Start playing
 
 In Godot Project Manager, choose **Import** and open `project.godot` from the repository root. Press F5 to play. The world and characters are generated at runtime, so the editor scene looks empty before you press Play.
+
+## Farming and production
+
+For a first harvest, grow vegetables and make stew. You only need **3 timber and 1 stone** delivered to camp.
+
+1. Select a builder. Press **B**, choose **Workshops** and place a **Farm** in the clearing. Keep the road clear. Press R to rotate the preview.
+2. Open **Production [Y]**. Click a companion’s name to give them the **Producer** duty. Changing duties cancels that person’s current orders, so let the builder finish first or choose someone else. Click their name again to return them to Manual.
+3. Click **+** once beside **Plant vegetables** and once beside **Vegetable stew**. The producer plants the field, waits five game hours, harvests three vegetables and cooks two at the watchfire. That makes three meals and leaves one vegetable. Use **8×** to watch the crop grow. Press Space to pause while planning.
+4. For bread, add a **Windmill** and **Bakery**. Queue one **Sow wheat**, two **Mill flour** and two **Bake bread** batches. One harvest yields four wheat, enough for ten meals. With a single field, planting waits until the previous crop is harvested.
+
+Use **+** and **−** for one batch or Shift-click for five. Each row holds up to 99 batches including work underway. A producer harvests ripe fields first, then cycles through orders and skips any that lack ingredients or a free workplace. Different people can work at different sites simultaneously. If a producer is interrupted, the unfinished batch stays on the list. To cancel it, stop the assigned worker with **X** and lower the quantity before another producer takes it. Sown crops remain in the ground until harvested or demolished.
+
+| Workplace | Build cost in timber / stone | What happens |
+| --- | --- | --- |
+| Farm | 3 / 1 | One plot grows 4 wheat in 7 hours or 3 vegetables in 5 hours |
+| Windmill | 5 / 3 | Grind 2 wheat into 2 flour |
+| Bakery | 4 / 3 | Bake 2 flour into 5 meals |
+| Hunting lodge | 5 / 2 | Check woodland snares for 2 meat and 1 hide. The first hunt is ready immediately. Snares reset after 6 hours |
+| Watchfire | Already in camp | Cook 2 vegetables into 3 meals or roast 1 meat for 2 meals |
+| Tannery | 3 / 2 | Tan 1 hide into 1 leather. Sew 2 leather into a gambeson for the shared rack in Gear [L] |
+
+The crew shares ingredients across camp. Hunting uses a trip to a nearby pine. Fields show seedlings, mature crops and a countdown. The Production screen lists supplies, missing ingredients, crew progress and remaining batches. Meals go straight to the pantry. A Cooking specialist adds one meal when baking, stewing or roasting. Explicit meal orders can take the pantry above the Cook duty’s usual 12-meal threshold.
 
 ## Settlement foundations
 
@@ -24,8 +46,13 @@ Each upgrade price below is **planks / cut stone**. The effects show tiers I, II
 | Hearth cottage | 4 / 2 | 6 / 4 | 2 → 3 → 4 beds |
 | Camp cot | 2 / 0 | 3 / 1 | Healing 3 → 5 → 7 HP per second |
 | Marketplace | 3 / 1 | 4 / 3 | Closing time 21:00 → 22:00 → 23:00 |
+| Farm | 2 / 1 | 3 / 2 | Wheat 7 → 6 → 5 hours, vegetables 5 → 4 → 3 hours |
+| Windmill | 3 / 2 | 5 / 3 | Milling takes 5 → 4 → 3 seconds |
+| Bakery | 2 / 2 | 3 / 3 | Baking takes 5 → 4 → 3 seconds |
+| Hunting lodge | 3 / 1 | 4 / 2 | Snares reset after 6 → 4 → 2 hours |
+| Tannery | 2 / 1 | 3 / 2 | Tanning and sewing take 100% → 80% → 60% of their base time |
 
-The best storehouse determines processing speed across camp. Workers use delivered supplies when they complete a batch. If you spend the last raw material elsewhere before then, the batch yields nothing. Planks and cut stone pay for upgrades only.
+The best storehouse determines plank and cut stone processing speed across camp. Workshop upgrades apply to that site. Crop and snare timers already running keep their original deadlines. Worker skills modify processing times. Workers use delivered supplies when they complete a batch. If you spend the last raw material elsewhere before then, the batch yields nothing. Planks and cut stone pay for upgrades only.
 
 **Demolish** shows the materials you will recover before you confirm. You get half the original and upgrade materials paid so far, rounded down per material. This also works on unfinished sites. Orders and reservations at that site end. The plot reopens, but move workers clear before rebuilding. Removing the marketplace restores roadside hours, which can end contracts early.
 
@@ -167,7 +194,7 @@ Injuries, food and rest persist between camp and combat. Camp tools, building an
 
 ## Food, sleep and duties
 
-A day takes 6 minutes 24 seconds at 1×. At 8× it takes 48 seconds. The simulation stops for Space, the controls guide, the creator, the market, armoury, records, road journal, village services and save ledger. The Jobs, Build and Packs panels allow time to pass unless paused.
+A day takes 6 minutes 24 seconds at 1×. At 8× it takes 48 seconds. The simulation stops for Space, the controls guide, the creator, the market, armoury, records, road journal, village services and save ledger. The Jobs, Build, Production and Packs panels allow time to pass unless paused.
 
 Right-click a berry marker to gather one portion per worker. Each patch holds six portions and regrows eight game hours after it empties. Foragers repeat the job. Berries go straight to the shared pantry. Right-click the watchfire or use Cook with selected in J. Each batch costs two portions and makes three meals, or four with a Cooking specialisation. Cooks pause production at 12 or more meals. A hungry companion automatically eats at 35% food when a meal is available. Each meal restores up to 65 points.
 
@@ -177,7 +204,7 @@ Changing a duty replaces current orders. Woodcutters and miners start with autom
 
 ## Saving a settlement
 
-K opens three local slots under the Godot user data folder in files named briarwood_1.dat through briarwood_3.dat. Confirm before overwriting or loading. Saves include the leader look, camera, groups, time, pause, jobs and queues, needs, deliveries, depleted resources, buildings and work in progress. Menus and unplaced previews are transient. A fresh launch starts a new camp until you load a slot. There is no autosave. You can load v0.5 through v1.2 slots. Earlier camps start with basic buildings, empty processed stores and fresh renewal timers on depleted nodes. New saves preserve tier progress, processing orders, targets, stocks and renewal deadlines. Versions before v1.1 keep their world and start with fresh level 1 records. Existing v1.1 records carry over and count toward stories at the next full hour outside combat. The new save format preserves waiting stories and permanent replies. Use a different slot for the first v1.3.1 save to keep the original intact. Pre-armoury saves retain the original melee kits. Pre-market camps start with 32 silver. Saves record personal experience, attributes, focus choices, morale, loyalty, history, daily bonuses and arrow ownership as well as village jobs, reputation, rumours, local goods, upgrades, explored ground, caches, patrol victories, escort progress and field battles. New saves also preserve recruits in order, silver, trader stock and purse, contract progress and the marketplace. They include combatants, HP, targeting, movement, attack timing, first aid, plunder, gear, loot, ammunition and arrows in flight.
+K opens three local slots under the Godot user data folder in files named briarwood_1.dat through briarwood_3.dat. Confirm before overwriting or loading. Saves include the leader look, camera, groups, time, pause, jobs and queues, needs, deliveries, depleted resources, buildings and work in progress. Menus and unplaced previews are transient. A fresh launch starts a new camp until you load a slot. There is no autosave. You can load v0.5 through v1.3.1 slots. These start with empty production stores and queues. New saves keep crops, snare timers, ingredients, batches and producer assignments. Camps from before v1.3.1 start with basic buildings, empty processed stores and fresh renewal timers on depleted nodes. New saves preserve tier progress, processing orders, targets, stocks and renewal deadlines. Versions before v1.1 keep their world and start with fresh level 1 records. Existing v1.1 records carry over and count toward stories at the next full hour outside combat. The new save format preserves waiting stories and permanent replies. Use a different slot for the first v1.3.2 save to keep the original intact. Pre-armoury saves retain the original melee kits. Pre-market camps start with 32 silver. Saves record personal experience, attributes, focus choices, morale, loyalty, history, daily bonuses and arrow ownership as well as village jobs, reputation, rumours, local goods, upgrades, explored ground, caches, patrol victories, escort progress and field battles. New saves also preserve recruits in order, silver, trader stock and purse, contract progress and the marketplace. They include combatants, HP, targeting, movement, attack timing, first aid, plunder, gear, loot, ammunition and arrows in flight.
 
 ## Build your first storehouse
 
@@ -216,6 +243,7 @@ Switch delivery to Manual to keep gathered items in a pack. T sends selected car
 | Focus attacks | Right-click a raider or left-click a row in Raiders |
 | Brace / release | Z / X |
 | Give aid | Right-click a downed ally with a standing fighter selected |
+| Production crew, ingredients and batch orders | Y outside combat. Shift-click + or − for five |
 | Duties, meals and sleep / local saves | J / K |
 | Forage, cook or rest | Right-click a berry patch, watchfire or bed |
 | Packs / manual unloading | I / T |
@@ -243,6 +271,7 @@ Returning to Company applies the appearance to Edwin and keeps existing orders. 
 
 ## Technical notes
 
+- production.gd manages fields, snares, station reservations, queues and outputs. production_panel.gd draws the order screen and production_art.gd builds the five workshop meshes.
 - labour.gd coordinates work, inventory transfers and construction. craft.gd creates tools, baskets, a storage rack, building stages and lights. Gathering nodes and buildings use the same obstacles as navigation. Depleted nodes leave a stump or rubble behind.
 
 - workshop.gd switches between the game and the original creator. The layout uses 1440 by 900 design coordinates, scaled to the window.
@@ -253,7 +282,7 @@ Returning to Company applies the appearance to Edwin and keeps existing orders. 
 
 ## Verification
 
-After importing, run these commands from the project folder with the Godot executable on your PATH. The eleven controls tests need a graphical display.
+After importing, run these commands from the project folder with the Godot executable on your PATH. The twelve controls tests need a graphical display.
 
 ```
 godot --headless --script res://tests/routes.gd
@@ -267,6 +296,8 @@ godot --headless --script res://tests/village.gd
 godot --headless --script res://tests/progression.gd
 godot --headless --script res://tests/stories.gd
 godot --headless --script res://tests/foundations.gd
+godot --headless --script res://tests/production.gd
+godot --resolution 1440x900 --script res://tests/production_controls.gd
 godot --resolution 1440x900 --script res://tests/foundations_controls.gd
 godot --resolution 1440x900 --script res://tests/stories_controls.gd
 godot --resolution 1440x900 --script res://tests/progression_controls.gd

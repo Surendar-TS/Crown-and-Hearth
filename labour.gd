@@ -2,6 +2,7 @@ extends Node
 ## Orders travel with their approach points in each marcher's movement queue.
 ## Only delivered materials are spendable. A site pays its cost once, at placement.
 const Craft=preload("res://craft.gd")
+const Industry=preload("res://production_art.gd")
 const WOOD=0
 const STONE=1
 const BUILD=2
@@ -14,7 +15,8 @@ const YIELD_COUNT=[8,6]
 const RENEW_HOURS=[24,36]
 # Each row is the plank and cut stone price for tiers II and III.
 const UPGRADES=[
-	[[3,2],[5,4]], [[1,1],[2,2]], [[4,2],[6,4]], [[2,0],[3,1]], [[3,1],[4,3]]]
+	[[3,2],[5,4]], [[1,1],[2,2]], [[4,2],[6,4]], [[2,0],[3,1]], [[3,1],[4,3]],
+	[[2,1],[3,2]], [[3,2],[5,3]], [[2,2],[3,3]], [[3,1],[4,2]], [[2,1],[3,2]]]
 const TIERS=["Site","I","II","III"]
 const NAMES=["Timber","Stone","Construction","Stockpile"]
 const TOOLS=["Axe","Pick","Hammer"]
@@ -23,7 +25,12 @@ const RECIPES=[
 	{"name":"Lantern post","cost":[2,1],"size":Vector2(76,86),"seconds":5.0},
 	{"name":"Hearth cottage","cost":[8,4],"size":Vector2(372,326),"seconds":15.0},
 	{"name":"Camp cot","cost":[2,0],"size":Vector2(98,206),"seconds":4.0},
-	{"name":"Marketplace","cost":[5,2],"size":Vector2(320,230),"seconds":10.0}
+	{"name":"Marketplace","cost":[5,2],"size":Vector2(320,230),"seconds":10.0},
+	{"name":"Farm","cost":[3,1],"size":Vector2(296,238),"seconds":8.0},
+	{"name":"Windmill","cost":[5,3],"size":Vector2(282,260),"seconds":13.0},
+	{"name":"Bakery","cost":[4,3],"size":Vector2(286,246),"seconds":10.0},
+	{"name":"Hunting lodge","cost":[5,2],"size":Vector2(294,254),"seconds":11.0},
+	{"name":"Tannery","cost":[3,2],"size":Vector2(270,212),"seconds":8.0}
 ]
 var game
 var resources=[]
@@ -34,6 +41,7 @@ var goals=[4,4]
 var renewed=[0,0]
 var depleted=[]
 var benches=[]
+var industry=false
 var site_index=0
 var confirm_remove=false
 var message=""
@@ -86,6 +94,7 @@ func cancel(m):
 
 func title(m):
 	if m.current!=null:
+		if m.current.kind>=game.production.FIRST: return game.production.title(m.current)
 		return ["Chopping","Mining","Building","Unloading","Foraging","Cooking","Sleeping","Sawing","Cutting"][m.current.kind]
 	if m.jobs and m.jobs[0]!=null and m.jobs[0].kind==DROP: return "Hauling"
 	return ""
@@ -127,7 +136,7 @@ func approach(m,target,from):
 
 func enqueue(m,t,front=false):
 	var start=m.point if front or not m.targets else m.targets.back()
-	var spot=approach(m,t,start)
+	var spot=approach(m,t.get("trap",t),start)
 	if not spot.is_finite():
 		game.tell("No clear approach here")
 		return false
@@ -188,9 +197,11 @@ func tick(m,dt):
 	if t==null: return
 	var who=game.members.find(m)
 	var c=game.career
-	var dir=t.pos-m.point
+	var dir=t.get("trap",t).pos-m.point
 	m.rotation.y=lerp_angle(m.rotation.y,atan2(dir.x,dir.y),minf(1,dt*14))
-	if t.kind>=SAW:
+	if t.kind>=game.production.FIRST:
+		game.production.perform(m,t,who,dt)
+	elif t.kind>=SAW:
 		process_goods(m,t.kind-SAW,who,dt)
 	elif t.kind>=4:
 		game.life.perform(m,t,dt)
@@ -290,7 +301,7 @@ func preview(k):
 	panel=""
 	recipe=k
 	quarter=0
-	ghost=Craft.new()
+	ghost=Industry.new() if k>=game.production.FARM else Craft.new()
 	game.road.add_child(ghost)
 	ghost.structure(k)
 	ghost.phase(1)
@@ -381,17 +392,20 @@ func apply_tier(t):
 			if t.recipe==2: t.service.capacity=1+t.tier
 			else: t.service.healing=3+2*(t.tier-1)
 		4: game.market.set_stall(t)
+	if t.recipe>=game.production.FARM: game.production.register(t,t.recipe)
 
 func create_site(p,k,turn):
 	var dims=RECIPES[k].size
 	var bounds=dims if turn%2==0 else Vector2(dims.y,dims.x)
-	var building=Craft.new()
+	var building=Industry.new() if k>=game.production.FARM else Craft.new()
 	game.road.add_child(building)
 	building.position=Vector3(p.x,0,p.y)
 	building.rotation.y=turn*PI/2
 	building.structure(k)
 	var t={"pos":p,"extent":bounds/2.0,"kind":BUILD,"recipe":k,"turn":turn,"mesh":building,"done":false,"progress":0.0}
 	game.nav.obstacle(p.x,p.y,bounds.x,bounds.y)
+	t.crop=-1
+	t.due=0.0
 	t.tier=0
 	t.service=null
 	sites.append(t)
@@ -492,6 +506,7 @@ func demolish(t):
 			completed-=1
 			depots.erase(t.service)
 		else: game.life.beds.erase(t.service)
+	if t.recipe>=game.production.FARM: game.production.unregister(t)
 	if t.recipe==4 and t.tier>0: game.market.set_stall(null)
 	var refund=salvage(t)
 	for k in 2:
