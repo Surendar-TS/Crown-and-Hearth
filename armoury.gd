@@ -55,10 +55,14 @@ func personal_damage(i,id):
 func cost_for(id):
 	return game.career.recipe(who,COST[id])
 
+func quiver(i):
+	return QUIVER+(2 if game.career.Stories.perk(game.career.records[i])=="quiver" else 0)
+
 func reduction(i):
-	if game.village.upgrades[2] and kits[i].armour>=5:
-		return 23 if kits[i].armour==5 else 38
-	return { -1:0, 5:15, 6:30 }[kits[i].armour]
+	var protection={-1:0, 5:15, 6:30}[kits[i].armour]
+	if game.village.upgrades[2] and kits[i].armour>=5: protection+=8
+	if game.career.Stories.perk(game.career.records[i])=="guard": protection+=5
+	return protection
 
 func order(op,id):
 	if game.raid.active or id<0 or id>=NAMES.size(): return false

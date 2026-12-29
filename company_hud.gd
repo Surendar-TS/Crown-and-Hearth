@@ -745,8 +745,9 @@ func battlefield():
 			draw_rect(Rect2(p.x-24,p.y+5,48*f.tending/r.game.career.aid_time(i),4),REST_COLOR)
 		if f.guard: jewel(p+Vector2(-32,0),5,GOLD)
 		if r.is_archer(i):
-			for j in 8:
-				draw_rect(Rect2(p.x-23+6*j,p.y+10,4,4),LIGHT if j<f.ammo else INK)
+			var capacity=r.Gear.QUIVER if hostile else game.gear.quiver(i)
+			for j in capacity:
+				draw_rect(Rect2(p.x-24+48.0*j/capacity,p.y+10,3 if capacity>8 else 4,4),LIGHT if j<f.ammo else INK)
 	for hit_mark in r.marks:
 		if hit_mark.has("impact") and hit_mark.age<0.19:
 			var center=game.project(hit_mark.impact,111)
@@ -955,6 +956,7 @@ func armoury_panel():
 		text_at(a.NAMES[id],558,y+25,168,21,IVORY,TEXT,HORIZONTAL_ALIGNMENT_LEFT)
 		var stats=a.STATS[id]
 		if id<4 and a.personal_damage(a.who,id)>a.DAMAGE[id]: stats=stats.replace(str(a.DAMAGE[id])+" damage",str(a.personal_damage(a.who,id))+" damage")
+		if id==a.BOW: stats="%d damage   •   %d arrows"%[a.personal_damage(a.who,id),a.quiver(a.who)]
 		if id>=5 and game.village.upgrades[2]: stats=["23% protection","38% protection"][id-5]
 		text_at(stats,558,y+47,175,16,FADED,TEXT,HORIZONTAL_ALIGNMENT_LEFT)
 		text_at(str(k.bag[id]),723,y+38,66,22,LIGHT if k.bag[id] else Color("838671"))
@@ -1022,8 +1024,13 @@ func market_shortcut():
 	if game.work.panel or game.work.recipe>=0: return
 	var c=game.career
 	var available=0
-	for profile in c.records: available+=c.points(profile)
-	button("records",Rect2(26,312,298,39),"Records   [P]"+("    +%d"%available if available else ""),available>0,16)
+	var ready=[]
+	for i in c.records.size():
+		available+=c.points(c.records[i])
+		if c.records[i].story==c.Stories.READY: ready.append(i)
+	button("records",Rect2(26,312,180 if ready else 298,39),"Records   [P]"+("   +%d"%available if available else ""),available>0,16)
+	if ready:
+		button("stories/"+str(ready[0]),Rect2(211,312,113,39),"Stories  %d"%ready.size(),true,15)
 	if c.notice and c.notice_until>game.clock and not game.raid.debrief:
 		panel(Rect2(353,672,734,39),INK,GOLD)
 		text_at(c.notice,353,698,734,20,LIGHT)

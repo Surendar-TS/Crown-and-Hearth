@@ -1,16 +1,16 @@
-# Crown & Hearth | v1.1 project handoff
+# Crown & Hearth | v1.2 project handoff
 
-**Current milestone** — Company records and personal progression  
+**Current milestone** — Companion stories and permanent choices<br>
 **Entry point** — `project.godot` → `workshop.tscn` → `workshop.gd`  
 **Tested runtime** — Godot 4.7.2 standard edition, GDScript, Compatibility renderer  
-**State** — Playable single-player prototype. Save format 11 reads versions 5–11. No follow-up milestone has been approved.
+**State** — Playable single-player prototype. Save format 12 reads versions 5–12. No follow-up milestone has been approved.
 
 ## Start here in a new session
 
 This folder contains the editable game, player guide, this handoff, scripts, assets, font licences and tests. Everything needed to continue development is in the repository root. The old conversation, earlier archives, screenshots and video are optional. Player saves live outside the project.
 
 1. Clone the repository to a writable directory. Keep the directory structure and filename case. In Godot Project Manager import `project.godot`. Wait for the first asset import and press **F5**. The mostly empty editor scene is expected. The world is created at runtime.
-2. Read [README.md](README.md) for the player guide, controls, recipes, quest walkthroughs and all 18 test commands. Read the sections below before changing saves, the roster or simulation timing.
+2. Read [README.md](README.md) for the player guide, controls, recipes, quest walkthroughs and all 20 test commands. Read the sections below before changing saves, the roster or simulation timing.
 3. Play the short check below. Run the relevant tests before and after making changes. A new game starts at every launch. Load an existing camp explicitly with **K**.
 4. Keep a clean copy of the source and a separate backup of any important saves. This repository contains a source release. It has no compiled executable, platform export presets, editor cache, external add-ons, server dependency or bundled personal saves.
 
@@ -28,6 +28,7 @@ The project declares Godot 4.4 features. Use 4.7.2 to reproduce this release. Ot
 
 - **Field** — The company starts at Briarwood Pass at 09:00 with four people, 32 silver, six berry portions, two meals and one bed. Click a portrait, right-click to give an order, Shift to queue, Tab for everyone and Space to pause. Try WASD, Q/E, the mouse wheel and F to centre. H opens help.
 - **Progression** — Select Edwin alone, right-click a fresh pine and allow two automatic hauling trips. Use 2× if desired. Eight timber should give him 48 Forestry XP. Press P. He should be level 2, Forestry rank 2, with one unspent point. Choose Forestry, open Attributes and confirm Strength. His starting sword should now show 21 damage. Check History. A bonus costs 5 silver and locks for that person until midnight.
+- **Stories** — Let the next full hour pass after Edwin earns Forestry rank 1. Click Stories. Pick one reply and switch profiles to cancel. Return to Edwin, choose a benefit and confirm. Look for the entry in History and hover the skill to check its new speed. Save and reload to verify the outcome.
 - **Camp** — Select a miner for a rock. Press B with builders selected. Place the storehouse off the road for six delivered timber and four stone. Stop and resume partway through. Look at each worker’s own Building XP. I opens packs and J sets duties. L opens the armoury. The highlighted crafter earns Smithing XP.
 - **Combat** — V opens the raid briefing. Call the raid, direct the group at the Reaver and press Space. Z braces. Right-click a downed ally with a standing helper selected. After the result, check Hugo’s Archery progress and the history of the helper. P is locked during an active fight.
 - **Persistence** — Save to a spare slot with K. Reload it and check the company, training, resources and clock. Switch to the creator with C and return to Company. Edwin’s appearance may change, but his record and equipment must survive.
@@ -54,10 +55,17 @@ The art is original, faceted low-poly 3D. The hair uses stepped shapes. Bodies a
 | 0.9 | Continuous North Road, scouting and fog, two patrols, three caches, Edric’s outbound and return escort |
 | 1.0 | Northgate village, six residents, four speakers, schedules, quests, reputation, forge patterns, local trade, inn and Sigrid |
 | 1.1 | Seven individual backgrounds and traits, nine learnable skills, levels, permanent attributes, two focus slots, morale, loyalty, milestones, Records UI and saved arrow ownership |
+| 1.2 | Seven companion stories, fourteen replies with lasting effects, a field shortcut, a fourth Records page and saved decisions |
 
-## v1.1 rules and balancing
+## Companion stories
 
-These are the current prototype tuning choices. The primary rules live in [progression.gd](progression.gd). [record_book.gd](record_book.gd) draws the three pages. The HUD displays level badges and an unspent point count. Opening P with one field selection inspects that person. With a group it remembers the last person viewed. Browsing does not change field orders or selection. Portraits, 1–6 and left/right keys select a record. The two buttons on the model turn it. Esc and P close the book. In the creator P still opens the outfit gallery.
+[README.md](README.md#companion-stories) lists each requirement and reward. [stories.gd](stories.gd) holds the dialogue, requirements and effect names by stable profile ID. Keep both profile and reply order stable. Each reply stores its label, effect key and ending. Progression checks eligibility in `hourly` outside combat. The clock starts at 09:00, so the first possible unlock is 10:00. No panel opens automatically. Simultaneous unlocks share the field counter. Records opens at Skills with P, and the Stories shortcut opens the first waiting story.
+
+`career.action("answer", index)` requires an open Story page and a waiting request. A second click on the same reply commits it and logs the decision. The story survives the twelve-entry history limit. Work bonuses add 0.15 to the matching multiplier. Damage and aid use personal career modifiers. Armoury computes protection and quiver size. Raid sets arrows on spawn and restores the saved remaining count on reload. The HUD uses the same capacities. See `tests/stories.gd` for checks of all fourteen effects.
+
+## Progression rules and balancing
+
+These are the current prototype tuning choices. The primary rules live in [progression.gd](progression.gd). [record_book.gd](record_book.gd) draws the four pages. The HUD displays level badges and an unspent point count. Opening P with one field selection inspects that person. With a group it remembers the last person viewed. Browsing does not change field orders or selection. Portraits, 1–6 and left/right keys select a record. The two buttons on the model turn it. Esc and P close the book. In the creator P still opens the outfit gallery.
 
 ### Identity
 
@@ -93,9 +101,9 @@ Only successful actions count. Orders, walking, hauling, missed swings and faile
 - Skill ranks 0–5 start at **0, 20, 40, 80, 130, 200** XP. Each skill caps at 200. Total XP is the sum of the nine values. Level is `min(10, 1 + floor(total / 40))`. Skills keep improving after level 10. A single mastered skill brings a beginner to level 6.
 - One point per level after the first, nine points maximum. Available points equal level minus one minus all investments. Each attribute accepts four investments. The second click confirms a permanent choice. Switching profiles or pages cancels the pending choice. No respec is implemented.
 - Rank 2 unlocks a specialisation. One combat skill (0–2) and one trade (3–8) may be active together. A new choice in a category replaces the old one at no cost. Bonuses apply only to the matching action.
-- Work speed uses an additive multiplier of `1 + 0.02 × attribute + 0.06 × rank + morale modifier + speed focus`. Cooking gains rank speed but its focus grants food. Construction credits the actual change in site progress times the recipe duration. The fractional remainder stays with each builder across interruptions, sites and saves.
+- Work speed uses an additive multiplier of `1 + 0.02 × attribute + 0.06 × rank + morale modifier + speed focus + story bonus`. Cooking gains rank speed but its focus grants food. Construction credits the actual change in site progress times the recipe duration. The fractional remainder stays with each builder across interruptions, sites and saves.
 - Smithing is instant. Rank 1 saves one timber on recipes costing three. Rank 3 also saves one stone if the base cost is at least two stone. Rank 5 extends the timber discount to recipes costing two timber. Focus can reduce timber by one more. The displayed price and actual deduction use the same function.
-- Invested Strength or Finesse adds one damage per point to melee or arrows respectively. Base attributes affect learning and work. The attack period is multiplied by `1 − 0.02 × matching rank`. First aid takes `3 − 0.2 × rank − 0.1 × invested Resolve` seconds. Forge patterns stack with personal bonuses. Injury penalties apply in combat after calculating full damage.
+- Invested Strength or Finesse adds one damage per point to melee or arrows respectively. Base attributes affect learning and work. The attack period is multiplied by `1 − 0.02 × matching rank`. First aid takes `3 − 0.2 × rank − 0.1 × invested Resolve − story bonus` seconds. Forge patterns stack with personal bonuses. Injury penalties apply in combat after calculating full damage.
 
 ### Morale, loyalty and history
 
@@ -113,7 +121,7 @@ Every simulated hour, sleeping gives +5 morale. Otherwise a healthy companion ge
 | Revive someone / be revived | +6 / +8 | +2 / +4 |
 | Pay 5 silver in History, once per person per day | +12 | +6 |
 
-History keeps the newest 12 milestones with camp timestamps, six per page. It records joining, ranks, levels, training, focus, bonuses, rescues and battle outcomes. Victory and times-downed totals are separate. A revived casualty still counts as having fallen. The short biography is fixed per identity. Frequent focus changes can push old events out of the rolling log.
+History keeps the newest 12 milestones with camp timestamps, six per page. It records joining, ranks, levels, training, focus, bonuses, story decisions, rescues and battle outcomes. Victory and times-downed totals are separate. A revived casualty still counts as having fallen. The short biography is fixed per identity. Frequent focus changes can push old events out of the rolling log.
 
 ## Source map
 
@@ -127,7 +135,7 @@ All paths below are relative to this folder. Scripts are loaded directly with `p
 | `marcher.gd` | One moving actor, 13-bone skeleton, weights, poses, locomotion, hand equipment, bow arm, health, needs and order state |
 | `company.gd` | Simulation owner. Start with `begin`, `_physics_process`, `step`, `input_event`, `action`, `order` and `plan` |
 | `company_hud.gd` | Drawn controls, hit regions, camera overlays, minimap, portraits, shared outfit viewport and panels |
-| `progression.gd`, `record_book.gd` | Profiles, learning, modifiers, history, validation and Records display. Look for `career` in the other scripts |
+| `progression.gd`, `stories.gd`, `record_book.gd` | Stories, profiles, learning, modifiers, history, validation and Records display. Look for `career` in the other scripts |
 | `road.gd`, `trails.gd` | Pass scenery, camp positions, obstacle footprints and A* grid. The grid script is distinct from the expedition system |
 | `labour.gd`, `craft.gd` | Order queues, approaches, extraction, hauling, costs, placement, staged construction, prop geometry, tools, arrows and lights |
 | `settlement.gd` | Camp clock, meals, rest, beds, foraging, cooking and idle duty dispatch |
@@ -159,7 +167,7 @@ initial supply = remaining nodes + carried goods + stock + spent + exports − i
 
 Deduct construction materials once at placement. Preserve site progress across Stop. A finished storehouse adds a depot, a lantern adds light, a cottage adds two beds, a cot adds one and a marketplace improves trade. Camps have one starting tent bed. Reservations include current and queued sleepers. A patch regrows eight game hours after depletion. Automatic work resumes between direct orders. A duty may trigger rest below 24 energy or 50 HP. Manual characters need explicit sleep orders.
 
-**Combat.** Companion indices precede three enemies. Always use `raid.first_foe`. Entering combat clears orders and preserves duties. Combatants can interrupt wind-ups. A melee hit checks range and line of sight again at impact. Bows have eight arrows per fight and a knife at close range or when empty. Shots store owner, target, original aim, travel time and damage separately from the mesh. A target moving more than 55 cm from aim evades the shot. The owner earns XP on impact. Never award again while restoring a shot. Blocking halves incoming damage before armour. Below 50 HP movement and outgoing damage are reduced by 20%. A lost fight can cost three meals. Unrevived companions get back up at 20 HP. Sleep heals three HP per second.
+**Combat.** Companion indices precede three enemies. Always use `raid.first_foe`. Entering combat clears orders and preserves duties. Combatants can interrupt wind-ups. A melee hit checks range and line of sight again at impact. Bows have eight arrows per fight (ten with Hugo’s quiver choice) and a knife at close range or when empty. Shots store owner, target, original aim, travel time and damage separately from the mesh. A target moving more than 55 cm from aim evades the shot. The owner earns XP on impact. Never award again while restoring a shot. Blocking halves incoming damage before armour. Below 50 HP movement and outgoing damage are reduced by 20%. A lost fight can cost three meals. Unrevived companions get back up at 20 HP. Sleep heals three HP per second.
 
 **Equipment and economy.** Personal bag counts include worn items. The rack contains unassigned gear. Creator clothing and sidearms are cosmetic. Gameplay damage and defence come from the kit, personal progression and village patterns at use time. Never bake modifiers into base items. Crafting increases `work.spent`. Victory loot goes to the rack once. Marta and Oswin alternate daily with a fresh purse of 100 silver. Orders use 0 available, 1 accepted, 2 paid and 3 expired. The travelling market opens 08:00–18:00, extended to 21:00 by the stall. The village market has its own stock and 120-silver purse. Both draw from the same camp inventory.
 
@@ -169,9 +177,9 @@ Deduct construction materials once at placement. Preserve site progress across S
 
 Use **K** for three local settlement slots. Overwriting and loading require confirmation. There is no autosave. Use Godot’s **Project → Open User Data Folder** to find `user://briarwood_1.dat`, `briarwood_2.dat` and `briarwood_3.dat`. The creator’s S key writes `user://character.json` independently. A settlement stores its own leader style. Loading a camp leaves the separate appearance file intact. Changing the project name changes the default user-data location.
 
-**Backup before migration.** Copy the slot files with the game closed. Open the original in v1.1 and write the result to another slot. Check the party, camp and jobs after reloading. An older game may reject a v1.1 slot. To roll back, use the previous build with the untouched backup. Moving only the project folder to another computer carries no saved playthrough.
+**Backup before migration.** Copy the slot files with the game closed. Open the original in v1.2 and write the result to another slot. Check the party, camp and jobs after reloading. An older game may reject a v1.2 slot. To roll back, use the previous build with the untouched backup. Moving only the project folder to another computer carries no saved playthrough.
 
-| Save version | Restore behaviour in v1.1 |
+| Save version | Restore behaviour in v1.2 |
 | --- | --- |
 | 5 | Camp, leader, clock, needs, tasks and building state. No active raid |
 | 6 | Adds battle state. Pre-7 characters receive the original melee loadouts and starter rack |
@@ -180,18 +188,19 @@ Use **K** for three local settlement slots. Overwriting and loading require conf
 | 9 | Includes expedition and battle context. Preserve the southern edge of the old 144 × 132 fog mask by adding 38 rows at the north |
 | 10 | Includes village progress, patterns, rumour, local stock and possible Sigrid hire |
 | 11 | Adds records in roster order and shooter index for new arrows. Versions 5–10 get level 1 records and a dated entry marking the start of recordkeeping. There is no retroactive XP. An old arrow can still hit but gives no credit without a known owner |
+| 12 | Adds integer `story` to each career. −2 means locked, −1 waiting, 0 or 1 the confirmed reply. Older saves start locked and use existing achievements at the next hourly check outside battle. Version 11 retains all career data |
 
-**Storage.** `snapshots.gd` captures value data, serialises it with Godot’s Variant format and prepends a 32-byte SHA-256 checksum for corruption detection. The writer flushes a temporary file before renaming it. Read checks include length, checksum, version, required collections, hire uniqueness, roster sizes, paired jobs, valid profile IDs, XP and point limits, focus category and unlocks, log structure and arrow owner bounds. Treat these as local game files. The checksum does not authenticate a sender.
+**Storage.** `snapshots.gd` captures value data, serialises it with Godot’s Variant format and prepends a 32-byte SHA-256 checksum for corruption detection. The writer flushes a temporary file before renaming it. Read checks include length, checksum, version, required collections, hire uniqueness, roster sizes, paired jobs, valid profile IDs, XP and point limits, focus category and unlocks, log structure, story state and arrow owner bounds. Treat these as local game files. The checksum does not authenticate a sender.
 
 **Load sequence.** Workshop constructs a fresh company and map. Restore world values, pantry, resource depletion and sites with their obstacles. Recreate hires in order. Install career records or initialise older ones. Restore unit fields and resolve task references by kind and map position. Apply gear, expedition and village state before spawning an active battle. Rebuild meshes from values. Finally swap companies and dispose of the old one. Tests that retain references must bind them again after loading.
 
-**Career payload.** Each record stores `id`, nine `skills`, three `spent` values, two `focus` indices (−1 means empty), `morale`, `loyalty`, `paid` (zero-based market day or −1), `work` (fractional build credit), `wins`, `downs` and `log` rows of timestamp and text. Levels, points, traits and effective stats are derived. Open panels, pending training confirmations, notifications and unplaced previews are transient.
+**Career payload.** Each record stores `id`, `story`, nine `skills`, three `spent` values, two `focus` indices (−1 means empty), `morale`, `loyalty`, `paid` (zero-based market day or −1), `work` (fractional build credit), `wins`, `downs` and `log` rows of timestamp and text. Levels, points, traits and effective stats are derived. Open panels, pending training and story confirmations, notifications and unplaced previews are transient.
 
-**Compatibility hazards.** Resource quantities depend on original map order. Keep northern decorations out of the labour array. Stable positions matter for existing queued work. Do not reorder IDs for recipes, skills, gear or recruits without explicit conversion. If changing the schema, bump the format, keep a reader for 11, update validation and test earlier versions with copies. Reordering initialisation can break hire identities, a field battle’s cargo target or the first timestamp.
+**Compatibility hazards.** Resource quantities depend on original map order. Keep northern decorations out of the labour array. Stable positions matter for existing queued work. Do not reorder IDs for recipes, skills, gear or recruits without explicit conversion. If changing the schema, bump the format, keep readers through 12, update validation and test earlier versions with copies. Reordering initialisation can break hire identities, a field battle’s cargo target or the first timestamp.
 
 ## Verification and release
 
-The v1.1 gameplay code was imported from a clean archive and run on Linux in Godot 4.7.2 using Compatibility rendering. All **nine simulation scripts and nine graphical scripts passed**. The last packaging step updated the Markdown. Separate migration checks loaded one sample from each version 5 through 10, opened Records and wrote and read a version 11 slot. Cases included a v0.9 ambush, a v1.0 Sigrid hire and an in-flight arrow without an owner. Historical fixtures are outside the project. Coverage is limited to those samples.
+All **ten simulation scripts and ten graphical scripts passed** on Linux in Godot 4.7.2 with the Compatibility renderer for graphics. The v1.2 migration check used a six-person save created in v1.1 during a raid. The new build loaded the battle, preserved the roster and XP, resolved Edwin’s story after victory and reloaded the resulting version 12 save. Earlier v1.1 migration checks loaded one sample from each version 5 through 10, opened Records and wrote and read a version 11 slot. Cases included a v0.9 ambush, a v1.0 Sigrid hire and an in-flight arrow without an owner. Historical fixtures are outside the project. Coverage is limited to those samples.
 
 [README.md](README.md#verification) lists all commands. Use a debug-capable Godot editor binary so GDScript assertions run. The graphical scripts require a display at 1440 × 900. The `--audio-driver Dummy` flag is fine for these tests. Example focused checks after import follow.
 
@@ -211,6 +220,7 @@ godot --resolution 1440x900 --audio-driver Dummy --script res://tests/progressio
 | Road | expedition | expedition_controls | Fog, both legs, field reload, cargo loss, retry and single payouts |
 | Village | village | village_controls | Rumours, dialogue, quests, schedules, patterns and inn healing capped at 100 |
 | Careers | progression | progression_controls | Cancelled work, personal XP, shared building credit, save parity, shooter, revivals, six records, bonuses, caps, confirmation and modal pause |
+| Stories | stories | stories_controls | Hourly and battle gates, shortcut, confirmation, four and six portraits, perks, history rollover, migration and saved ammunition |
 
 Expect PASS output or `failures: 0` from routes. Check for script errors as well as exit status. An assertion can leave the engine running. Use a timeout in automation. Tests use separate slot prefixes. For new save tests, follow the unique prefix and cleanup pattern in `tests/market.gd`. The route run recorded 128 close pair observations below 44 cm over 20,551 simulation steps with zero failed routes. This is a remaining movement issue.
 
@@ -225,15 +235,15 @@ Expect PASS output or `failures: 0` from routes. Check for script errors as well
 
 This is a finite sandbox with a flat map, one pass, one road and one outdoor village. There are no interiors, multiplayer, permanent death, dismissals, wages, demolition or refunds. Crafting, trade and inn effects are immediate. Camp supplies are shared remotely. Wood and stone are finite. Stumps and rubble keep their footprints. Berries regrow. Cart movement follows the road without vehicle collision. Battles have three enemies, with no friendly fire. Characters can briefly overlap in bottlenecks. Some equipment and clothing combinations clip during motion. The build has no finished audio pass. Long campaigns, balance beyond the sample runs, other operating systems and standalone exports remain unverified.
 
-A useful next playtest is to compare a generalist against a specialist through one camp day, a raid and a return trip. Record how often points are earned, whether spending is understandable and whether shortages change the chosen duties. A possible v1.2 is a small set of companion events tied to those experiences. Another option is to spend the milestone on movement and equipment clipping. Both are proposals. The next milestone is open.
+A useful next playtest is to compare a generalist against a specialist through one camp day, a raid and a return trip. Record how often points are earned, whether spending is understandable and whether shortages change the chosen duties. Compare both replies to a story by reloading a spare slot. Check whether the effects feel distinct. Movement and equipment clipping also remain open for work. The next milestone is open.
 
 ### Packaging checklist
 
 1. Update `config/version` in `project.godot`, README and this handoff. Keep save schema changes explicit.
 2. Run the simulation and control tests. Check both four- and six-person layouts. Verify representative old slots before claiming compatibility.
-3. From the repository root, package the committed source with `git archive --format=zip --prefix=Crown/ -o ../Crown-Hearth-v1.1.zip HEAD` using the intended new filename. Exclude local saves, scratch files, logs and exports. Retain both Markdown files, the fonts and their licences.
+3. From the repository root, package the committed source with `git archive --format=zip --prefix=Crown/ -o ../Crown-Hearth-v1.2.zip HEAD` using the intended new filename. Exclude local saves, scratch files, logs and exports. Retain both Markdown files, the fonts and their licences.
 4. Extract to a clean directory, import, launch with F5, test a new camp and a save round trip. Keep the previous release and original saves intact.
 
 ### Suggested message for a new chat
 
-> I’m continuing Crown & Hearth from this v1.1 Godot source repository. Read HANDOVER.md and README.md first. Use the existing project and preserve its medieval low-poly art, tactical company controls and save compatibility. Check the current build before changing it. My next priority is [describe the feature or playtest]. Deliver the updated source ZIP with both Markdown files updated, test results and any remaining limitations.
+> I’m continuing Crown & Hearth from this v1.2 Godot source repository. Read HANDOVER.md and README.md first. Use the existing project and preserve its medieval low-poly art, tactical company controls and save compatibility. Check the current build before changing it. My next priority is [describe the feature or playtest]. Deliver the updated source ZIP with both Markdown files updated, test results and any remaining limitations.

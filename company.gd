@@ -408,16 +408,17 @@ func order(at,append=false):
 func action(id,shift=false,double=false):
 	var parts=id.split("/")
 	var index=int(parts[1]) if parts.size()>1 else 0
-	if raid.active and parts[0] in ["records","record","village","town","trail","market","gear","editor","build","packs","jobs","deposit","cook","rest","role"]:
+	if raid.active and parts[0] in ["records","stories","record","village","town","trail","market","gear","editor","build","packs","jobs","deposit","cook","rest","role"]:
 		tell("Camp duties resume after the raid")
 		return
 	match parts[0]:
-		"records":
+		"records","stories":
 			dragging=false
 			rotating=false
 			work.toggle("records")
-			career.page=0
-			career.show_member(selected[0] if selected.size()==1 else career.who)
+			career.page=career.Stories.PAGE if parts[0]=="stories" else 0
+			var member=selected[0] if selected.size()==1 else career.who
+			career.show_member(index if parts[0]=="stories" else member)
 		"record": career.action(parts[1],int(parts[2]) if parts.size()>2 else 0)
 		"village":
 			dragging=false

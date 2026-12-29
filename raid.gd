@@ -74,6 +74,7 @@ func spawn():
 		foes.append(b)
 	for i in first_foe+foes.size():
 		states.append(make_state())
+		if i<first_foe: states[i].ammo=game.gear.quiver(i)
 		var kind=game.gear.kits[i].weapon if i<first_foe else [0,1,3 if enemy_bow else 2][i-first_foe]
 		unit(i).arm(kind,i>=first_foe)
 		states[i].ranged=is_archer(i)
@@ -309,7 +310,7 @@ func tend(i,dt):
 	face(m,ally.point,dt)
 	f.tending+=dt
 	if f.tending>=game.career.aid_time(i):
-		ally.health=50 if game.career.records[i].focus[0]==game.career.AID else 35
+		ally.health=game.career.aid_health(i)
 		game.career.rescue(i,f.aid)
 		ally.rig.transform=Transform3D.IDENTITY
 		marks.append({"point":ally.point,"amount":-ally.health,"age":0.0})

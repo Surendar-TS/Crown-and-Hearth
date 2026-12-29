@@ -1,7 +1,7 @@
 extends RefCounted
 ## A slot contains values only. Rebind jobs by kind and map position after
 ## regenerating terrain, completed facilities and navigation footprints.
-const VERSION=11
+const VERSION=12
 const WORLD=["clock","selected","groups","paused","rate","form","run","reached","inside","focus","orbit","pitch","distance"]
 const UNIT=["point","rotation","targets","route","running","goods","tool","auto_haul","elapsed","role","next_job","satiety","energy","speed","gait","breath","sprint","blend","waiting","squeezing","repath_delay","checkpoint","check_at","health"]
 var prefix="user://briarwood_"
@@ -78,7 +78,10 @@ func restore(g,data):
 		t.mesh.phase(t.progress)
 		if t.progress>=1: w.complete(t)
 	if data.version>=8: g.market.restore(data.market)
-	if data.version>=11: g.career.records=data.careers.duplicate(true)
+	if data.version>=11:
+		g.career.records=data.careers.duplicate(true)
+		if data.version==11:
+			for p in g.career.records: p.story=g.career.Stories.LOCKED
 	else:
 		for i in g.career.records.size():
 			g.career.records[i].log.clear()
@@ -128,7 +131,7 @@ func read_slot(i):
 	hash.update(payload)
 	if hash.finish()!=digest: return null
 	var data=bytes_to_var(payload)
-	if not data is Dictionary or data.get("version") not in [5,6,7,8,9,10,VERSION]: return null
+	if not data is Dictionary or data.get("version") not in [5,6,7,8,9,10,11,VERSION]: return null
 	if data.version>=10:
 		if not data.has("village") or not preload("res://village.gd").valid(data.village): return null
 	if data.version>=9:
@@ -148,7 +151,7 @@ func read_slot(i):
 			if (id not in [0,1] and not (id==2 and data.version>=10)) or data.market.hires.count(id)!=1: return null
 			count+=1
 	if data.version>=11:
-		if not data.has("careers") or not preload("res://progression.gd").valid(data.careers,data.market.hires): return null
+		if not data.has("careers") or not preload("res://progression.gd").valid(data.careers,data.market.hires,data.version): return null
 		for shot in data.battle.get("shots",[]):
 			var owner=shot.get("owner",-1)
 			if not owner is int or owner< -1 or owner>=count+3: return null

@@ -1,6 +1,7 @@
 extends RefCounted
 ## Career data lives beside the roster, never on a replaceable character rig.
 ## The first four IDs and the three hire IDs are stable across saved games.
+const Stories=preload("res://stories.gd")
 const NAMES=["Edwin","Elsbeth","Aldric","Hugo","Rowan","Ansel","Sigrid"]
 const SKILLS=["Melee","Archery","First aid","Forestry","Mining","Building","Foraging","Cooking","Smithing"]
 const ATTRS=["Strength","Finesse","Resolve"]
@@ -36,6 +37,7 @@ var records=[]
 var who=0
 var page=0
 var pending=-1
+var answer=-1
 var note=""
 var notice=""
 var notice_until=0.0
@@ -45,7 +47,7 @@ func setup(g):
 	for i in 4: join_member(i)
 
 func join_member(id):
-	records.append({"id":id,"skills":[0,0,0,0,0,0,0,0,0],"spent":[0,0,0],"focus":[-1,-1],
+	records.append({"id":id,"story":Stories.LOCKED,"skills":[0,0,0,0,0,0,0,0,0],"spent":[0,0,0],"focus":[-1,-1],
 		"morale":65,"loyalty":55,"paid":-1,"work":0.0,"wins":0,"downs":0,"log":[]})
 	log_event(records.size()-1,"Joined the company" if id>=4 else "Founded the company at Briarwood")
 
@@ -89,6 +91,11 @@ func hourly():
 		if p.morale>=80: update_spirit(i,0,1)
 		elif p.morale<35: update_spirit(i,0,-2)
 
+		if p.story==Stories.LOCKED and not game.raid.active and Stories.eligible(self,p):
+			p.story=Stories.READY
+			notice=game.TITLES[i]+" has a story to tell    •    Records   [P]"
+			notice_until=game.clock+4.0
+
 func learn(i,s,base):
 	var p=records[i]
 	var old_level=level(p)
@@ -125,7 +132,8 @@ func work_rate(i,s):
 	var aptitude=stat(p,0 if s in [WOOD,STONE,BUILD] else 1)
 	var spirit=0.1 if p.morale>=80 else (-0.15 if p.morale<35 else 0.0)
 	var specialist=0.2 if p.focus[1]==s and s!=COOK else 0.0
-	return 1.0+0.02*aptitude+0.06*rank_of(p,s)+spirit+specialist
+	var story=0.15 if s>=WOOD and s<=COOK and Stories.perk(p)==Stories.WORK[s-WOOD] else 0.0
+	return 1.0+0.02*aptitude+0.06*rank_of(p,s)+spirit+specialist+story
 
 func recipe(i,base):
 	var p=records[i]
@@ -140,7 +148,8 @@ func recipe(i,base):
 func damage_bonus(i,ranged):
 	var p=records[i]
 	var s=BOW if ranged else MELEE
-	return p.spent[1 if ranged else 0]+(3 if p.focus[0]==s else 0)
+	var story=2 if Stories.perk(p)==("bow" if ranged else "melee") else 0
+	return p.spent[1 if ranged else 0]+(3 if p.focus[0]==s else 0)+story
 
 func recovery(i,ranged):
 	var p=records[i]
@@ -148,7 +157,11 @@ func recovery(i,ranged):
 
 func aid_time(i):
 	var p=records[i]
-	return 3.0-0.2*rank_of(p,AID)-0.1*p.spent[2]
+	return 3.0-0.2*rank_of(p,AID)-0.1*p.spent[2]-(0.4 if Stories.perk(p)=="aid" else 0.0)
+
+func aid_health(i):
+	var p=records[i]
+	return (50 if p.focus[0]==AID else 35)+(10 if Stories.perk(p)=="heal" else 0)
 
 func hit(i,j,ranged):
 	if i>=0 and i<records.size() and j>=records.size():
@@ -173,6 +186,7 @@ func aftermath(won):
 func show_member(i):
 	who=i
 	game.hud.book.offset=0
+	answer=-1
 	pending=-1
 	note=""
 	game.hud.show_outfit(i)
@@ -182,9 +196,21 @@ func action(op,id):
 	var p=records[who]
 	note=""
 	if op!="train": pending=-1
+	if op!="answer": answer=-1
 	match op:
 		"member": show_member(id)
 		"page": page=id
+		"answer":
+			if page!=Stories.PAGE or p.story!=Stories.READY or id not in [0,1]: return
+			if answer!=id:
+				answer=id
+				note="Confirm this choice to make it permanent, or choose the other reply."
+				return
+			answer=-1
+			p.story=id
+			var tale=Stories.TALES[p.id]
+			log_event(who,tale.title+"   •   "+tale.choices[id][0])
+			notice=""
 		"log": game.hud.book.offset=1-game.hud.book.offset
 		"study":
 			if rank_of(p,id)<2:
@@ -219,11 +245,13 @@ func action(op,id):
 			note="Bonus paid    •    Up to 12 morale and 6 loyalty gained."
 			log_event(who,"Received a company bonus of 5 silver")
 
-static func valid(data,hires):
+static func valid(data,hires,version=12):
 	if not data is Array or data.size()!=4+hires.size(): return false
 	for i in data.size():
 		var p=data[i]
 		if not p is Dictionary or not p.has_all(["id","skills","spent","focus","morale","loyalty","paid","work","wins","downs","log"]): return false
+		if version>=12:
+			if not p.get("story") is int or p.story<Stories.LOCKED or p.story>1: return false
 		if p.id!=(i if i<4 else 4+hires[i-4]): return false
 		if not p.skills is Array or p.skills.size()!=SKILLS.size(): return false
 		if not p.spent is Array or p.spent.size()!=3 or not p.focus is Array or p.focus.size()!=2: return false

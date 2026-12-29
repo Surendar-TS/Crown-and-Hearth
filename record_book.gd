@@ -1,6 +1,7 @@
 extends RefCounted
 ## Painted by CompanyHUD. Keep all hit regions in the parent control so
 ## keyboard, mouse and window scaling share one coordinate system.
+const Stories=preload("res://stories.gd")
 const GREEN=Color("8ec9ae")
 const RULE=Color("525944")
 const FILL=Color("192a25")
@@ -53,22 +54,28 @@ func draw(hud):
 		h.draw_texture_rect(h.portraits[i].get_texture(),Rect2(x+5,151,60,60),false)
 		left(g.TITLES[i],x+73,175,span-88,18,h.IVORY,true)
 		left("Level %d"%c.level(row),x+73,201,span-89,19,h.GOLD if chosen else h.FADED)
+		if row.story==Stories.READY:
+			h.jewel(Vector2(x+span-31,167),11,GREEN)
+			h.text_at("!",x+span-43,173,24,18,DARK,h.DISPLAY)
 		if c.points(row)>0:
 			h.jewel(Vector2(x+span-31,195),11,h.GOLD)
 			h.text_at("+",x+span-43,201,24,19,DARK,h.DISPLAY)
 	portrait()
 	hover=-1
-	for i in 3:
-		var label=["Skills","Attributes","History"][i]
+	for i in 4:
+		var label=["Skills","Attributes","Story","History"][i]
+		if i==Stories.PAGE and p.story==Stories.READY: label+="   !"
 		if i==1 and c.points(p)>0: label+="   +%d"%c.points(p)
-		h.button("record/page/"+str(i),Rect2(505+i*273,239,264,48),label,c.page==i,18)
+		h.button("record/page/"+str(i),Rect2(505+i*205,239,195,48),label,c.page==i,18)
 	match c.page:
 		0: skills()
 		1: attributes()
-		2: history()
+		Stories.PAGE: story()
+		3: history()
 	h.line(Vector2(125,778),Vector2(1315,778))
 	var tip=["Reach rank 2, then choose one combat and one trade specialisation. Switch them freely.",
 		"Each level earns one permanent point. Invest up to four points per attribute.",
+		"Stories marked with ! can wait. Each companion can keep one permanent benefit.",
 		"Use the arrows or number keys to browse companions. The last twelve milestones are kept."][c.page]
 	if hover>=0: tip=c.PRACTICE[hover]+"    •    "+effect(hover)+"    •    "+c.FOCUS[hover]+" when focused"
 	elif c.note: tip=c.note
@@ -120,7 +127,7 @@ func symbol(s,at):
 func effect(s):
 	var rank=c.rank_of(p,s)
 	if s<=1: return "%d%% shorter attack cooldown"%(2*rank)
-	if s==2: return "%.1f seconds to revive"%c.aid_time(c.who)
+	if s==2: return "%.1f seconds to revive to %d HP"%[c.aid_time(c.who),c.aid_health(c.who)]
 	if s==8:
 		if rank==0: return "Rank 1 saves timber on large recipes"
 		if rank<3: return "Save 1 timber on 3-timber recipes"
@@ -210,3 +217,43 @@ func history():
 	left("A daily bonus adds 12 morale and 6 loyalty.",505,728,531,20,h.FADED)
 	if p.paid!=g.market.day(): h.button("record/bonus",Rect2(1057,685,258,50),"Pay 5 silver",false,16)
 	else: h.text_at("Paid today",1055,718,260,17,GREEN,h.DISPLAY)
+
+func story():
+	var tale=Stories.TALES[p.id]
+	var locked=p.story==Stories.LOCKED
+	var ready=p.story==Stories.READY
+	var status="A story awaits" if ready else ("To unlock" if locked else "Remembered")
+	var tint=h.GOLD if locked else GREEN
+	h.panel(Rect2(505,308,810,229),Color("1c302a"),RULE)
+	h.jewel(Vector2(564,368),38,h.EDGE)
+	h.jewel(Vector2(564,368),35,DARK)
+	symbol(c.KNACK[p.id],Vector2(564,368))
+	left(status,623,353,660,16,tint,true)
+	left(tale.title,622,392,660,29,h.LIGHT,true)
+	h.line(Vector2(533,417),Vector2(1287,417),RULE)
+	if locked:
+		left(tale.task+".",535,461,752,24,h.IVORY)
+		left("Check back on the next full hour outside battle.",535,500,752,21,h.FADED)
+	else:
+		for j in 3: left(tale.lines[j],535,453+j*30,752,23,h.IVORY)
+	if p.story>=0:
+		var reply=tale.choices[p.story]
+		h.panel(Rect2(505,555,810,199),FILL,h.EDGE)
+		left(reply[0],535,605,748,22,h.GOLD,true)
+		left(reply[2],535,649,748,24,h.IVORY)
+		h.line(Vector2(535,676),Vector2(1285,676),RULE)
+		left(Stories.EFFECTS[reply[1]],535,723,748,22,GREEN)
+		return
+	for j in 2:
+		var reply=tale.choices[j]
+		var x=505+j*412
+		var chosen=c.answer==j
+		h.panel(Rect2(x,555,398,199),Color("27372a") if chosen else FILL,h.GOLD if chosen else RULE)
+		h.text_at(reply[0],x+10,602,378,19,h.LIGHT,h.DISPLAY)
+		h.text_at(Stories.EFFECTS[reply[1]],x+8,645,382,21,GREEN)
+		if ready:
+			h.button("record/answer/"+str(j),Rect2(x+52,678,294,49),"Confirm" if chosen else "Choose",chosen,17)
+		else:
+			h.line(Vector2(x+57,701),Vector2(x+119,701),RULE)
+			h.line(Vector2(x+279,701),Vector2(x+341,701),RULE)
+			h.text_at("Locked",x+119,707,160,16,h.FADED,h.DISPLAY)

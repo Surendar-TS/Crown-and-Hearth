@@ -1,4 +1,4 @@
-# Crown & Hearth v1.1 • Company records
+# Crown & Hearth v1.2 • Companion stories
 
 A real-time tactical company and settlement prototype for four to six companions in Godot 4. Tested with Godot 4.7.2, standard edition, Compatibility renderer. No external assets or add-ons are needed.
 
@@ -8,16 +8,35 @@ In Godot Project Manager, choose **Import** and open `project.godot` from the re
 
 ## Meet the company
 
-Select Edwin alone, right-click a pine with eight timber left and let him finish both loads. Leave his tool and hauling on Auto. At the starting values he earns 48 Forestry XP, reaching rank 2 and level 2. You can speed up time during the walk. Press **P** or click **Records** outside combat. The number beside Records shows how many points the company has to spend.
+Select Edwin alone, right-click a pine with eight timber left and let him finish both loads. Leave his tool and hauling on Auto. At the starting values he earns 48 Forestry XP, reaching rank 2 and level 2. You can speed up time during the walk. Press **P** or click **Records** outside combat. A plus sign beside Records shows how many points the company has to spend.
 
 1. **Skills** shows what this person has practised. Hover a skill to see how to train it. Click Forestry to specialise for +20% chopping speed. Each character can have one combat and one trade specialisation. Reaching rank 2 unlocks the choice. Switching among unlocked skills is free. Use **J** to assign work separately.
 2. **Attributes** offers a permanent point at each new level. Click Train and then Confirm on Strength to add 1 melee damage and speed up physical work. Finesse improves arrow damage, foraging and cooking. Resolve helps preserve morale and shortens revivals. You can invest four points per attribute. There is no respec.
-3. **History** shows the companion’s background, victories, times downed and twelve most recent milestones. A 5-silver bonus raises morale by up to 12 and loyalty by up to 6 once per person per day. Bonuses are optional.
-4. Browse with the portraits, number keys or left and right arrow keys. Click the small arrows beside the model to turn it. P or Esc returns you to the field with your original selection and pause state. Use **K** to save.
+3. **Story** shows a personal request, its requirements and two possible benefits. A green **!** marks a companion with a story ready.
+4. **History** shows the companion’s background, victories, times downed and twelve most recent milestones. A 5-silver bonus raises morale by up to 12 and loyalty by up to 6 once per person per day. Bonuses are optional.
+5. Browse with the portraits, number keys or left and right arrow keys. Click the small arrows beside the model to turn it. P or Esc returns you to the field with your original selection and pause state. Use **K** to save.
 
 Everyone starts at level 1. Every 40 XP across the nine skills grants a level up to 10. Each skill has five ranks at 20, 40, 80, 130 and 200 XP. A companion’s trait grants +2 XP for a particular skill. Actual work, hits, successful crafting and revivals count. Hauling and giving orders earn no XP. A missed arrow earns nothing.
 
 High morale (80+) speeds up work. Low morale (below 35) slows it. Keep everyone fed, rested and healthy. Loyalty changes over time with morale. At 70+ loyalty a character learns faster. Below 30 they learn slower. Nobody deserts. For exact modifiers, the source map, save migration and the next development session, read [HANDOVER.md](HANDOVER.md).
+
+## Companion stories
+
+Have Edwin chop four timber from a pine. That gives him enough Forestry XP for **The millwright’s mark**. Let the clock reach the next full hour outside battle, then click **Stories** beside Records. You can also press **P**, select Edwin and open **Story**. The shortcut counts waiting stories and opens the first one in roster order.
+
+Each companion has one story. Click **Choose** to preview a reply, then **Confirm** to keep its benefit permanently. Changing companions, switching pages or leaving Records cancels an unconfirmed reply. Waiting stories never expire. Nothing interrupts your orders, and you can read the ending again even after the entry drops out of History.
+
+| Companion | What opens the story | First reply | Second reply |
+| --- | --- | --- | --- |
+| Edwin | Rank 1 in Forestry or Building | +15% chopping speed | +15% building speed |
+| Elsbeth | Rank 1 in Foraging or Cooking | +15% cooking speed | Revive allies with 10 extra HP |
+| Aldric | Win a battle | +5 percentage points of protection | +2 melee damage |
+| Hugo | Rank 1 in Archery | +2 arrow damage | Start each battle with 10 arrows |
+| Rowan | Company completes an escort leg, or Rowan reaches Forestry rank 1 | +15% chopping speed | +15% foraging speed |
+| Ansel | Rank 1 in Mining | +15% mining speed | +15% building speed |
+| Sigrid | Revive an ally or win a battle after joining | Revive allies 0.4 seconds faster | +5 percentage points of protection |
+
+Rank 1 takes 20 XP. The benefit applies only to that companion and stacks with training, specialisation and forge patterns. Speed bonuses add to base work speed. Protection applies even without armour. Rowan counts a trip completed before she joined.
 
 ## Visit Northgate
 
@@ -95,7 +114,7 @@ Pack counts include worn items. Gear has its own inventory separate from the fou
 | Gambeson | 2 | 0 | Reduces damage by 15% |
 | Mail shirt | 3 | 4 | Reduces damage by 30% |
 
-Armour applies after shield protection. Archers get eight arrows at the start of each raid. They switch to a backup knife within 1.45 metres or when their quiver empties. The bow needs both hands. Z lets archers hold their ground without a shield bonus. Shots require a clear path on the navigation grid. Arrows aim at the target's position when released, so moving targets can evade them. Shots only damage the intended target.
+Armour applies after shield protection. Archers start each battle with eight arrows, or ten for Hugo if he chose to fill his quiver. They switch to a backup knife within 1.45 metres or when their quiver empties. The bow needs both hands. Z lets archers hold their ground without a shield bonus. Shots require a clear path on the navigation grid. Arrows aim at the target's position when released, so moving targets can evade them. Shots only damage the intended target.
 
 Victory places a mail shirt, a war axe and the third enemy's bow or short blade on the rack. The result screen lists the recovered gear. The creator's sidearm and clothing remain cosmetic. Combat damage and protection follow Gear.
 
@@ -106,7 +125,7 @@ Press **V** and choose **Sound the horn** to start a repeatable raid. The practi
 1. With the whole company selected, right-click the Reaver on the road or click his row in Raiders. Press Space to let the fight play out. Use Space again any time to pause and redirect individual fighters. Try ½× for a slower battle.
 2. Watch the little gold bars under the health bars. They fill as a fighter prepares to strike. Moving clear before impact can avoid damage. Keep your company close so the front fighter has support. V centres the camera on the fight again.
 3. Press Z to brace the selected fighters. They hold position and attack enemies within reach. A buckler halves incoming damage while braced. Right-click the ground to move, right-click an enemy to pursue, or press X to stop and return to automatic defence. Idle melee fighters engage enemies within three metres. Archers can engage from farther away. Shift queues ground movement. Attack, brace and aid orders replace the selected fighters' current actions.
-4. If someone falls, select a standing companion and right-click the red cross or fallen body. The nearest selected helper moves in and starts with a three-second revival to 35 HP. First aid ranks and invested Resolve reduce this time. First aid specialists restore 50 HP. Cover the helper. A fighter below 50 HP moves 20% slower and deals 20% less damage.
+4. If someone falls, select a standing companion and right-click the red cross or fallen body. The nearest selected helper moves in and starts with a three-second revival to 35 HP. First aid ranks and invested Resolve reduce this time. First aid specialists restore 50 HP. Elsbeth’s bandages can add 10 HP to either amount. Cover the helper. A fighter below 50 HP moves 20% slower and deals 20% less damage.
 5. Defeat the Captain, Reaver and the chosen third raider. The raiders win if everyone falls or the stockpile loot timer fills. The timer fills in eight seconds and recedes when the raiders leave the supplies. Losing costs up to three meals. Fallen companions get back up at 20 HP after the battle. There is no permanent death.
 
 Choose **Manage recovery**, click Sleep for an injured companion and press Space. A bed restores three HP per second even when rest is already full. Companions with standing duties seek a bed between tasks when injured below 50 HP. You can build extra beds before another raid. A rematch keeps current HP and stock.
@@ -133,7 +152,7 @@ Changing a duty replaces current orders. Woodcutters and miners start with autom
 
 ## Saving a settlement
 
-K opens three local slots under the Godot user data folder in files named briarwood_1.dat through briarwood_3.dat. Confirm before overwriting or loading. Saves include the leader look, camera, groups, time, pause, jobs and queues, needs, deliveries, depleted resources, buildings and work in progress. Menus and unplaced previews are transient. A fresh launch starts a new camp until you load a slot. There is no autosave. You can load v0.5 through v1.0 slots. Older companies keep their existing world and start with fresh level 1 records. Use a different slot for the first v1.1 save to keep the original intact. Pre-armoury saves retain the original melee kits. Pre-market camps start with 32 silver. The v1.1 format records personal experience, attributes, focus choices, morale, loyalty, history, daily bonuses and arrow ownership as well as village jobs, reputation, rumours, local goods, upgrades, explored ground, caches, patrol victories, escort progress and field battles. New saves also preserve recruits in order, silver, trader stock and purse, contract progress and the marketplace. They include combatants, HP, targeting, movement, attack timing, first aid, plunder, gear, loot, ammunition and arrows in flight.
+K opens three local slots under the Godot user data folder in files named briarwood_1.dat through briarwood_3.dat. Confirm before overwriting or loading. Saves include the leader look, camera, groups, time, pause, jobs and queues, needs, deliveries, depleted resources, buildings and work in progress. Menus and unplaced previews are transient. A fresh launch starts a new camp until you load a slot. There is no autosave. You can load v0.5 through v1.1 slots. Versions before v1.1 keep their world and start with fresh level 1 records. Existing v1.1 records carry over and count toward stories at the next full hour outside combat. The new save format preserves waiting stories and permanent replies. Use a different slot for the first v1.2 save to keep the original intact. Pre-armoury saves retain the original melee kits. Pre-market camps start with 32 silver. Saves record personal experience, attributes, focus choices, morale, loyalty, history, daily bonuses and arrow ownership as well as village jobs, reputation, rumours, local goods, upgrades, explored ground, caches, patrol victories, escort progress and field battles. New saves also preserve recruits in order, silver, trader stock and purse, contract progress and the marketplace. They include combatants, HP, targeting, movement, attack timing, first aid, plunder, gear, loot, ammunition and arrows in flight.
 
 ## Build your first storehouse
 
@@ -163,7 +182,7 @@ Switch delivery to Manual to keep gathered items in a pack. T sends selected car
 | Assign and recall groups | Ctrl + 1–9 to assign, then 1–9 to recall. Unassigned keys 1–6 select individual characters |
 | Move to the ground or map | Right-click |
 | Queue movement, gathering or delivery | Shift + right-click |
-| Company records, skills, attributes and history | P outside combat. In the creator, P opens outfits |
+| Company records, skills, attributes, stories and history | P outside combat. In the creator, P opens outfits |
 | Northgate services, quests and travel | U outside combat |
 | North Road journal and escort | N outside combat |
 | Trade, contracts and recruitment | M outside combat |
@@ -207,7 +226,7 @@ Returning to Company applies the appearance to Edwin and keeps existing orders. 
 
 ## Verification
 
-After importing, run these commands from the project folder with the Godot executable on your PATH. The nine controls tests need a graphical display.
+After importing, run these commands from the project folder with the Godot executable on your PATH. The ten controls tests need a graphical display.
 
 ```
 godot --headless --script res://tests/routes.gd
@@ -219,6 +238,8 @@ godot --headless --script res://tests/market.gd
 godot --headless --script res://tests/expedition.gd
 godot --headless --script res://tests/village.gd
 godot --headless --script res://tests/progression.gd
+godot --headless --script res://tests/stories.gd
+godot --resolution 1440x900 --script res://tests/stories_controls.gd
 godot --resolution 1440x900 --script res://tests/progression_controls.gd
 godot --resolution 1440x900 --script res://tests/village_controls.gd
 godot --resolution 1440x900 --script res://tests/expedition_controls.gd
