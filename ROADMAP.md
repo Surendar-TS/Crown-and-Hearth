@@ -2,7 +2,7 @@
 
 **You play one person. You can live a full life without fighting a single battle.** If you do take up arms, you can serve in someone else's ranks, command an army or hand your banner to a trusted general and fight beside old friends.
 
-The current [v1.3.3 player guide](README.md) describes what works today. **The rest of v1.x focuses exclusively on combat, starting with personal combat in v1.4.0.** The milestones below are plans. Controls, balance and battle sizes need playtesting.
+The current [v1.4.0 player guide](README.md) describes what works today. **The rest of v1.x focuses exclusively on combat, with companion intelligence next in v1.4.1.** Later milestones are plans. Controls, balance and battle sizes need playtesting.
 
 ## The world beyond v1.x
 
@@ -21,11 +21,11 @@ Keep existing farming, crafting, trading, travel and settlement play working thr
 
 ## The combat roadmap
 
-The current game runs in real time with tactical pause. Encounters start paused. Players select company members and give orders, then fighters handle attacks automatically. The company has four to six members and faces three enemies. Keep the existing equipment, weapon timing, arrows, injuries, aid and experience as the starting point.
+The current game runs in real time with tactical pause. Encounters start paused. Edwin now fights under direct control. Selected companions handle attacks automatically. The company has four to six members and faces three enemies, or Edwin can duel the Captain alone. Keep the existing equipment, weapon timing, arrows, injuries, aid and experience as the starting point.
 
 | Version | Focus | Playable goal |
 | --- | --- | --- |
-| v1.4.0 | Personal combat | Fight a bandit directly. Move, aim, strike, block, dodge and manage stamina while the camera follows the protagonist. |
+| v1.4.0 | Personal combat (implemented) | Fight a bandit directly. Move, aim, strike, block, dodge and manage stamina while the camera follows the protagonist. |
 | v1.4.1 | Companions | Fight alongside autonomous companions. Give quick orders to one person or the group and let them protect or rescue each other. |
 | v1.4.2 | Skirmishes | Face different enemy types and group sizes. Break enemy morale, pursue, retreat or accept surrender. |
 | v1.5.0 | Military companies | Recruit, equip and pay soldiers. Promote veterans, form units and assign officers. |
@@ -53,7 +53,7 @@ The character created at the start remains the protagonist throughout the campai
 | Hold Ctrl and use number keys | Choose a formation and issue an order |
 | Mouse wheel | Zoom |
 
-These bindings apply in combat only. Before implementing them, resolve conflicts with camera movement, rotation, selection and pause. Preserve familiar company controls at camp. Test whether optional slow motion helps with complex orders while keeping full-speed play possible.
+The [current combat controls](README.md#try-personal-combat) use P for pause, Tab to select all companions and Ctrl + right-click to direct them. The command wheel and army formation shortcuts are future proposals. Camp controls stay separate. Test whether optional slow motion helps with complex orders while keeping full-speed play possible.
 
 Weapon reach, timing, stamina and positioning should make a duel readable and being surrounded dangerous. A fighter who steps out of reach during a wind-up can avoid the hit. A shield raised in time can save a wounded fighter.
 
@@ -93,7 +93,7 @@ Use existing farms, workshops, trade and seasons as sources of provisions, equip
 
 ### Engineering and performance tests
 
-The three-enemy assumptions in [raid.gd](raid.gd) and exhaustive formation slot assignments in [company.gd](company.gd) suit small groups. Keep the personal roster separate from army formations. Share character identity, equipment and progression with the campaign.
+The one- and three-enemy encounters in [raid.gd](raid.gd) and exhaustive formation slot assignments in [company.gd](company.gd) suit small groups. Keep the personal roster separate from army formations. Share character identity, equipment and progression with the campaign.
 
 - Move formations along shared routes and assign stable positions within ranks. Search nearby fighters using a spatial grid.
 - Simulate nearby fighters in full detail. Test less frequent decisions and simpler animation at a distance, then group simulation for remote formations. Preserve casualties, morale and orders when changing detail.

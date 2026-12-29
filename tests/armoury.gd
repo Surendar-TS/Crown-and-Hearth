@@ -72,9 +72,12 @@ func test():
 	bind_game()
 	for j in 100: g.step(1.0/60)
 	assert(g.saves.capture(g)==first)
+	# The leader no longer pursues targets on a companion order.
+	# Close on the bowman and strike when in reach.
 	var prior=a.rack.duplicate()
 	for j in 2400:
 		if not r.active: break
+		preload("res://tests/raid.gd").fight(g)
 		g.step(1.0/60)
 	assert(r.result=="Pass secured" and not r.models)
 	for id in [1,3,6]: assert(a.rack[id]==prior[id]+1)

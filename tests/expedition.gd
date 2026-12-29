@@ -55,6 +55,7 @@ func test():
 	var encounters=0
 	var reloaded=false
 	for j in 6300:
+		if g.raid.active: preload("res://tests/raid.gd").fight(g)
 		advance()
 		if j==840:
 			assert(t.seen!=initial and t.escorting and t.cart_z<t.START.y)

@@ -9,6 +9,7 @@ func test():
 	game=scene.company
 	game.set_physics_process(false)
 	var v=game.village
+	assert(game.gear.order("wear",3) and game.gear.order("wear",5))
 	await settle()
 	mouse(Vector2(1320,292))
 	await settle()
@@ -19,10 +20,13 @@ func test():
 	mouse(Vector2(291,694))
 	assert(game.work.panel=="" and game.members[0].targets[0].distance_to(v.SQUARE)<200)
 	for j in 6600:
+		if game.raid.active: preload("res://tests/raid.gd").fight(game)
 		game.step(1.0/60)
 		if game.paused:
 			if game.raid.active: game.raid.command(5)
-			else: game.action("march/7")
+			else:
+				game.action("march/7")
+				if not game.trail.cleared[1]: game.order(game.trail.CAMPS[1])
 			game.action("resume")
 		if v.local and not game.members.any(func(m):return m.targets): break
 	assert(v.local)

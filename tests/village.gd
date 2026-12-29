@@ -3,12 +3,15 @@ extends "res://tests/market.gd"
 func travel(id):
 	g.action("march/"+str(id))
 	for j in 7700:
+		if g.raid.active: preload("res://tests/raid.gd").fight(g)
 		g.step(1.0/60)
 		if g.paused:
 			if r.active: r.command(r.first_foe+1)
 			else:
 				assert(r.result.ends_with("secured"))
 				g.action("march/"+str(id))
+				# The second patrol can miss the party after the first skirmish.
+				if not g.trail.cleared[1]: g.order(g.trail.CAMPS[1])
 			g.action("resume")
 		if not g.members.any(func(person):return person.targets) and not r.active: return
 	assert(false,"Could not reach waypoint")
@@ -20,6 +23,7 @@ func test():
 	g.saves.prefix="user://test_gate_%s_"%Time.get_ticks_usec()
 	original=balance()
 	var v=g.village
+	assert(g.gear.order("wear",3) and g.gear.order("wear",5))
 	g.action("village")
 	g.action("town/page/3")
 	g.action("town/buy/0")
@@ -122,8 +126,14 @@ func test():
 	assert(g.members.size()==6 and g.TITLES[4]=="Sigrid" and g.TITLES[5]=="Ansel")
 	travel(4)
 	assert(g.reached and not g.village.local)
+	g.gear.who=0
+	assert(g.gear.order("wear",0))
 	r.begin()
-	assert(r.power(0)==24 and r.power(3)==31 and r.power(4)==24)
+	# Verify forge bonuses separately from any wounds carried home.
+	for i in [0,3,4]:
+		var base=31 if i==3 else 24
+		assert(g.gear.personal_damage(i,g.gear.kits[i].weapon)==base)
+		assert(r.power(i)==(roundi(base*0.8) if g.members[i].health<50 else base))
 	r.damage(4,100,g.members[4].point)
 	assert(g.members[4].health==38)
 	DirAccess.remove_absolute(g.saves.path(0))

@@ -98,3 +98,26 @@ func test():
 	DirAccess.remove_absolute(g.saves.path(0))
 	print("PASS raid, mid-swing replay, duties, injuries, healing, plunder, aid, brace and defeat")
 	quit()
+
+# Script the protagonist during longer campaign tests that require victory.
+static func fight(company):
+	var battle=company.raid
+	var actor=battle.unit(0)
+	if actor.health<=0: return
+	var enemy=battle.nearest(actor.point,battle.first_foe,battle.states.size(),INF)
+	if enemy<0: return
+	var target=battle.unit(enemy).point
+	company.cursor=company.project(target,90)
+	var v=(target-actor.point).rotated(company.orbit)
+	battle.player.keys.clear()
+	var reach=680 if battle.player.can_draw() else 105
+	if v.length()>reach:
+		if absf(v.x)>40: battle.player.keys[KEY_D if v.x>0 else KEY_A]=true
+		if absf(v.y)>40: battle.player.keys[KEY_S if v.y>0 else KEY_W]=true
+	elif battle.states[0].cool<=0:
+		for pressed in [true,false]:
+			var click=InputEventMouseButton.new()
+			click.button_index=MOUSE_BUTTON_LEFT
+			click.pressed=pressed
+			click.position=company.cursor
+			company.input_event(click)

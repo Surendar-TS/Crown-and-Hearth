@@ -280,7 +280,7 @@ func engage(i):
 	courier_speed=0
 	position_cart(0)
 	game.raid.begin()
-	game.tell("Ambush    •    Space to fight")
+	game.tell("Ambush    •    P to fight")
 
 func at_risk():
 	return battle>=0 and risk
