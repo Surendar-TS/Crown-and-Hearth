@@ -2,7 +2,7 @@
 
 **You play one person. You can live a full life without fighting a single battle.** If you do take up arms, you can serve in someone else's ranks, command an army or hand your banner to a trusted general and fight beside old friends.
 
-The current [v1.4.0 player guide](README.md) describes what works today. **The rest of v1.x focuses exclusively on combat, with companion intelligence next in v1.4.1.** Later milestones are plans. Controls, balance and battle sizes need playtesting.
+The current [v1.4.1 player guide](README.md) describes what works today. **The rest of v1.x focuses exclusively on combat, with skirmishes next in v1.4.2.** Later milestones are plans. Controls, balance and battle sizes need playtesting.
 
 ## The world beyond v1.x
 
@@ -21,12 +21,12 @@ Keep existing farming, crafting, trading, travel and settlement play working thr
 
 ## The combat roadmap
 
-The current game runs in real time with tactical pause. Encounters start paused. Edwin now fights under direct control. Selected companions handle attacks automatically. The company has four to six members and faces three enemies, or Edwin can duel the Captain alone. Keep the existing equipment, weapon timing, arrows, injuries, aid and experience as the starting point.
+The current game runs in real time with tactical pause. Encounters start paused. Edwin now fights under direct control. Companions fight according to their roles until given orders. The company has four to six members and faces three enemies, or Edwin can duel the Captain alone. Keep the existing equipment, weapon timing, arrows, injuries, aid and experience as the starting point.
 
 | Version | Focus | Playable goal |
 | --- | --- | --- |
 | v1.4.0 | Personal combat (implemented) | Fight a bandit directly. Move, aim, strike, block, dodge and manage stamina while the camera follows the protagonist. |
-| v1.4.1 | Companions | Fight alongside autonomous companions. Give quick orders to one person or the group and let them protect or rescue each other. |
+| v1.4.1 | Companion intelligence (implemented) | Fight alongside autonomous companions. Give quick orders to one person or the group and let them protect or rescue each other. |
 | v1.4.2 | Skirmishes | Face different enemy types and group sizes. Break enemy morale, pursue, retreat or accept surrender. |
 | v1.5.0 | Military companies | Recruit, equip and pay soldiers. Promote veterans, form units and assign officers. |
 | v1.5.1 | Mercenary service | Join a lord's battle as a soldier or captain. Receive orders, earn pay and trust, and gain responsibility for a detachment. |
@@ -53,7 +53,7 @@ The character created at the start remains the protagonist throughout the campai
 | Hold Ctrl and use number keys | Choose a formation and issue an order |
 | Mouse wheel | Zoom |
 
-The [current combat controls](README.md#try-personal-combat) use P for pause, Tab to select all companions and Ctrl + right-click to direct them. The command wheel and army formation shortcuts are future proposals. Camp controls stay separate. Test whether optional slow motion helps with complex orders while keeping full-speed play possible.
+The [current combat controls](README.md#try-personal-combat) use P for pause, a tap of Tab to select all companions, a hold of Tab for the [order wheel](README.md#give-companion-orders) and Ctrl + right-click for direct orders. Army formation shortcuts are a future proposal. Camp controls stay separate. Test whether optional slow motion helps with complex orders while keeping full-speed play possible.
 
 Weapon reach, timing, stamina and positioning should make a duel readable and being surrounded dangerous. A fighter who steps out of reach during a wind-up can avoid the hit. A shield raised in time can save a wounded fighter.
 
@@ -61,7 +61,9 @@ Weapon reach, timing, stamina and positioning should make a duel readable and be
 
 ## Companions and command
 
-Companions act according to their roles. Aldric might guard the protagonist, Hugo cover the road and Elsbeth tend the wounded. Use a quick order wheel for **Follow me**, **Hold here**, **Attack my target**, **Protect me**, **Defend this area**, **Help wounded**, **Fall back** and **Fight freely**. The player stays in control of the protagonist.
+In v1.4.1, Aldric guards Edwin, Hugo creates space for bow shots and Elsbeth tends the wounded. Players can change these roles and give individuals or groups eight orders from the wheel. The player stays in control of the protagonist.
+
+**First playtest for v1.4.2** — Fight two skirmishes with different enemy mixes and group sizes. Break one group’s morale and accept surrender. Retreat from the other. Check that each outcome resolves once and preserves the company’s injuries, equipment and roles.
 
 ### Who gives the orders?
 

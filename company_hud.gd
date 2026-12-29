@@ -261,7 +261,7 @@ func roster_panel():
 func company_orders():
 	roster_panel()
 	panel(Rect2(26,789,308,88))
-	text_at("%d companions"%game.selected.size() if game.raid.active else "%d selected"%game.selected.size(),37,819,284,18,GOLD,DISPLAY)
+	text_at("%d selected"%game.selected.size(),37,819,284,18,GOLD,DISPLAY)
 	button("all",Rect2(34,831,92,38),"All",false,15)
 	button("focus",Rect2(133,831,93,38),"Focus",false,15)
 	button("halt",Rect2(233,831,93,38),"Stop",false,15)
@@ -313,7 +313,8 @@ func guide():
 			["Pause / resume","P"],
 			["Orbit / zoom","Middle drag / wheel"],
 			["Select companions","Portraits or 2–6"],
-			["Select all companions","Tab"],
+			["All / open orders","Tap / hold Tab"],
+			["Change role","Click role beside a name"],
 			["Focus attacks","Click a raider row"],
 			["Move, attack or aid","Ctrl + right-click"],
 			["Brace / release orders","Z / X"],
@@ -393,6 +394,8 @@ func _draw():
 	if game.help:
 		areas.clear()
 		guide()
+	elif game.raid.active and not game.raid.duel:
+		game.orders.draw(self)
 
 func icon(kind,p,scale=1.0):
 	draw_set_transform(p,0,Vector2.ONE*scale)
@@ -802,6 +805,10 @@ func player_bar(note):
 	if not note:
 		note="WASD move    •    Left strike    •    Right block    •    Space dodge    •    P pause"
 		if hero.health<=0: note="Select a companion, then Ctrl + right-click Edwin to give aid"
+	var hit_id=hit(game.cursor)
+	if hit_id.begins_with("battle_role/") and not game.orders.open:
+		var id=int(hit_id.get_slice("/",1))
+		note=r.team.TIPS[r.team.role(id)]+"    •    Click to change role"
 	text_at(note,356,763,722,19,FADED)
 
 func battlefield():
@@ -829,6 +836,9 @@ func battlefield():
 				line(pin-Vector2(8,0),pin+Vector2(8,0),RED,5)
 				line(pin-Vector2(0,8),pin+Vector2(0,8),RED,5)
 			continue
+		if i in game.selected and f.order in [r.team.DEFEND,r.team.RETREAT]:
+			circle_world(f.post,30,GOLD)
+			jewel(game.project(f.post,8),5,LIGHT)
 		var hostile=i>=r.first_foe
 		var locked=hostile and game.selected.any(func(j):return r.states[j].lock==i)
 		var col=RED if hostile else REST_COLOR
@@ -868,6 +878,7 @@ func battlefield():
 	text_at("Duel" if r.duel else ("Road ambush" if field else "Bandit raid"),79,64,230,24,IVORY,DISPLAY,HORIZONTAL_ALIGNMENT_LEFT)
 	text_at(("Defend the cart" if trail.at_risk() else "Defeat the patrol") if field else ("Defeat the Captain" if r.duel else "Protect the stockpile"),43,96,263,21,GOLD,TEXT,HORIZONTAL_ALIGNMENT_LEFT)
 	button("raid",Rect2(26,123,141,38),"Focus   [V]",false,15)
+	if not r.duel: game.orders.roster(self)
 	if not r.duel: button("guard",Rect2(26,170,141,38),"Brace   [Z]",false,15)
 	panel(Rect2(344,26,224,88))
 	if r.duel:

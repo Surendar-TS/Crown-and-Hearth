@@ -15,6 +15,7 @@ var production=preload("res://production.gd").new()
 var life=preload("res://settlement.gd").new()
 var saves=preload("res://snapshots.gd").new()
 var gear=preload("res://armoury.gd").new()
+var orders=preload("res://orders.gd").new()
 var raid=preload("res://raid.gd").new()
 var work=preload("res://labour.gd").new()
 var road=Road.new()
@@ -159,6 +160,7 @@ func pick(pos):
 func _process(dt):
 	if not active: return
 	get_parent().lighting(life.hour())
+	orders.update(dt)
 	if not raid.active and not help and work.panel not in ["saves","raid","gear","market","trail","village","records","almanac"]:
 		var move=Vector2(
 			int(Input.is_key_pressed(KEY_D))-int(Input.is_key_pressed(KEY_A)),
@@ -420,7 +422,11 @@ func action(id,shift=false,double=false):
 		return
 	if raid.active and parts[0] in ["pause","help","saves"]:
 		raid.player.release_inputs()
+		if parts[0]!="pause": orders.cancel()
 	match parts[0]:
+		"orders": orders.show_wheel(self)
+		"battle_role": raid.team.cycle(index)
+		"recipient": roster([index],shift)
 		"records","stories":
 			dragging=false
 			rotating=false
@@ -558,6 +564,7 @@ func action(id,shift=false,double=false):
 func _notification(what):
 	if what==NOTIFICATION_APPLICATION_FOCUS_OUT and active and raid.active:
 		raid.player.release_inputs()
+		orders.cancel()
 		paused=true
 		rotating=false
 
@@ -623,6 +630,7 @@ func input_event(e):
 			var options=["write","read","confirm","back","close"] if work.panel=="saves" else ["close","begin","duel","archers"]
 			if hit_id.get_slice("/",0) in options: action(hit_id)
 		return
+	if raid.active and not raid.duel and not help and orders.input(self,e): return
 	if raid.active and not help and e is InputEventKey:
 		if raid.player.key(e): return
 		if e.pressed and e.keycode==KEY_P:

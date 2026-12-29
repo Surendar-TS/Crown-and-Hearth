@@ -16,6 +16,7 @@ const REACH=[114,107,94]
 const Gear=preload("res://armoury.gd")
 const Personal=preload("res://personal.gd")
 var player
+var team=preload("res://companions.gd").new(self)
 var duel=false
 var enemy_bow=false
 var shots=[]
@@ -50,7 +51,7 @@ func title(i):
 	return game.TITLES[i] if i<first_foe else NAMES[i-first_foe]
 
 func make_state():
-	return {"ammo":Gear.QUIVER,"ranged":false,"target":-1,"lock":-1,"guard":false,"aid":-1,"tending":0.0,
+	return {"order":team.FREE,"post":Vector2.ZERO,"ammo":Gear.QUIVER,"ranged":false,"target":-1,"lock":-1,"guard":false,"aid":-1,"tending":0.0,
 		"follow":0.0,"cool":0.0,"wind":0.0,"victim":-1,"hit":0.0,"route":[],"replan":0.0}
 
 func make_bandit(j,bow):
@@ -133,6 +134,8 @@ func nearest(p,first,last,limit):
 func clear_order(i):
 	if not active: return
 	var f=states[i]
+	f.order=team.FREE
+	f.post=Vector2.ZERO
 	f.lock=-1
 	f.target=-1
 	f.guard=false
@@ -159,6 +162,9 @@ func command(id=-1,guard=false):
 	elif id>=first_foe: game.tell("Focus attacks on the "+title(id))
 
 func aid(id):
+	if team.claimed(id):
+		game.tell(title(id)+" already has help")
+		return
 	var helper=-1
 	var dist=INF
 	for i in game.selected:
@@ -203,6 +209,8 @@ func status(i):
 		if f.wind>0: return "Striking"
 		return "You"
 	if m.targets: return "Moving"
+	if f.order!=team.FREE: return team.ORDERS[f.order]
+	if f.lock>=0: return "Attacking"
 	if f.ranged: return "Aiming" if f.wind>0 else ("Holding" if f.guard else "Archer")
 	if f.guard: return "Braced"
 	if f.wind>0: return "Striking"
@@ -215,6 +223,7 @@ func tick(dt):
 		if marks[i].age>0.72: marks.remove_at(i)
 	if not active: return
 	fly(dt)
+	if not duel: team.assign_rescues()
 	var looting=false
 	for i in first_foe+foes.size():
 		var f=states[i]
@@ -234,7 +243,7 @@ func tick(dt):
 			f.stun=maxf(0,f.stun-dt)
 			continue
 		if f.aid>=0:
-			if unit(f.aid).health>0: clear_order(i)
+			if unit(f.aid).health>0: end_aid(i)
 			else:
 				tend(i,dt)
 				continue
@@ -245,12 +254,13 @@ func tick(dt):
 				strike(i,f.victim)
 			continue
 		if f.lock>=0 and unit(f.lock).health<=0: f.lock=-1
-		var target=f.lock
-		if duel: target=0
-		if target==-1:
-			var search=600 if i>=first_foe else (reach(i)+1 if f.guard else 300)
-			if is_archer(i) and f.ammo>0: search=Gear.REACH[3]+1
-			target=nearest(m.point,0,first_foe,search) if i>=first_foe else nearest(m.point,first_foe,states.size(),search)
+		var target=-1
+		if i<first_foe:
+			target=team.decide(i,dt)
+		elif duel: target=0
+		else:
+			var search=Gear.REACH[3]+1 if is_archer(i) and f.ammo>0 else 600
+			target=nearest(m.point,0,first_foe,search)
 		if target!=f.target:
 			f.replan=0
 			f.target=target
@@ -293,7 +303,15 @@ func approach(i,p,dt):
 	var m=unit(i)
 	var f=states[i]
 	if f.replan<=0 or not f.route:
-		f.route=game.nav.path(m.point,p)
+		# Give companions heading to a post room to pass a stationary line.
+		var obstacles=[]
+		if i<first_foe and f.order in [team.FOLLOW,team.DEFEND,team.PROTECT,team.RETREAT]:
+			for j in first_foe:
+				if i==j or unit(j).health<=0: continue
+				var q=unit(j).point
+				if q.distance_to(m.point)<350 and q.distance_to(p)>80: obstacles.append(q)
+		f.route=game.nav.detour(m.point,p,obstacles) if obstacles else game.nav.path(m.point,p)
+		if obstacles and not f.route: f.route=game.nav.path(m.point,p)
 		f.replan=0.26
 	while f.route and m.point.distance_to(f.route[0])<6: f.route.pop_front()
 	if not f.route: return
@@ -318,6 +336,11 @@ func approach(i,p,dt):
 	m.speed=dest.distance_to(m.point)/dt
 	m.point=dest
 
+func end_aid(i):
+	var order=states[i].order
+	clear_order(i)
+	states[i].order=order
+
 func tend(i,dt):
 	var f=states[i]
 	var ally=unit(f.aid)
@@ -333,7 +356,7 @@ func tend(i,dt):
 		ally.rig.transform=Transform3D.IDENTITY
 		marks.append({"point":ally.point,"amount":-ally.health,"age":0.0})
 		game.tell(title(f.aid)+" back on their feet")
-		clear_order(i)
+		end_aid(i)
 
 func strike(i,j):
 	var m=unit(i)
@@ -365,6 +388,7 @@ func damage(j,amount,impact,source=null):
 func finish(won):
 	if not active: return
 	active=false
+	game.orders.cancel()
 	game.market.position_visitor(0)
 	for node in models: node.queue_free()
 	models.clear()
@@ -400,12 +424,14 @@ func finish(won):
 func capture():
 	var data={"shots":shots,"enemy_bow":enemy_bow,"debrief":debrief,"active":active,"result":result,"report":report,"plunder":plunder,"states":states,"enemies":[]}
 	data.duel=duel
+	data.roles=team.roles.duplicate()
 	if active: data.player=game.saves.values(player,Personal.SAVE)
 	for b in foes:
 		data.enemies.append(game.saves.values(b,["point","rotation","health","gait","breath","speed","sprint","blend"]))
 	return data
 
 func restore(data):
+	team.roles=data.get("roles",team.DEFAULTS).duplicate()
 	enemy_bow=data.get("enemy_bow",false)
 	result=data.result
 	debrief=data.get("debrief",false)
@@ -429,6 +455,9 @@ func restore(data):
 			player.aim=unit(0).point.direction_to(data.enemies[f.victim-first_foe].point)
 		game.action("all")
 	for state in states:
+		if not state.has("order"):
+			state.order=team.FREE
+			state.post=Vector2.ZERO
 		if not state.has("ammo"):
 			state.ammo=Gear.QUIVER
 			state.ranged=false

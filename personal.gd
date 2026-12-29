@@ -81,7 +81,7 @@ func key(event):
 			var distance=94.0
 			for i in range(1,raid.first_foe):
 				var ally=raid.unit(i)
-				if ally.health<=0 and raid.in_range(raid.unit(0).point,ally.point,distance):
+				if ally.health<=0 and not raid.team.claimed(i) and raid.in_range(raid.unit(0).point,ally.point,distance):
 					patient=i
 					distance=raid.unit(0).point.distance_to(ally.point)
 			if patient<0: game.tell("Stand beside a fallen companion")
@@ -198,7 +198,7 @@ func tick(dt):
 	if f.wind>0:
 		f.wind=maxf(0,f.wind-dt)
 		if f.wind==0: impact()
-	elif not game.rotating and game.hud.hit(game.cursor)=="": point_weapon()
+	elif not game.rotating and not game.orders.open and game.orders.pending<0 and game.hud.hit(game.cursor)=="": point_weapon()
 	if not charging and f.wind==0 and f.follow==0: f.ranged=can_draw()
 	if charging: charge=minf(raid.wind_time(0) if f.ranged else CHARGE,charge+dt)
 	var slow=charging or f.guard or f.wind>0

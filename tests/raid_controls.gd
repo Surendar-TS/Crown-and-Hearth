@@ -32,6 +32,10 @@ func test():
 	key(KEY_C)
 	assert(game.active and game.work.panel=="")
 	key(KEY_TAB)
+	var release=InputEventKey.new()
+	release.keycode=KEY_TAB
+	root.push_input(release,true)
+	assert(game.selected==[1,2,3])
 	mouse(Vector2(944,125))
 	key(KEY_P)
 	for j in 120: game._physics_process(1.0/60)
