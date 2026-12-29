@@ -7,6 +7,15 @@ const STONE=1
 const BUILD=2
 const DROP=3
 const CAP=4
+const SAW=7
+const CUT=8
+const REFINED=["Planks","Cut stone"]
+const YIELD_COUNT=[8,6]
+const RENEW_HOURS=[24,36]
+# Each row is the plank and cut stone price for tiers II and III.
+const UPGRADES=[
+	[[3,2],[5,4]], [[1,1],[2,2]], [[4,2],[6,4]], [[2,0],[3,1]], [[3,1],[4,3]]]
+const TIERS=["Site","I","II","III"]
 const NAMES=["Timber","Stone","Construction","Stockpile"]
 const TOOLS=["Axe","Pick","Hammer"]
 const RECIPES=[
@@ -20,6 +29,14 @@ var game
 var resources=[]
 var stock=[0,0]
 var spent=[0,0]
+var refined=[0,0]
+var goals=[4,4]
+var renewed=[0,0]
+var depleted=[]
+var benches=[]
+var site_index=0
+var confirm_remove=false
+var message=""
 var depots=[]
 var sites=[]
 var targets=[]
@@ -49,6 +66,12 @@ func setup(g):
 	rack.position=Vector3(774,0,-192)
 	depots.append({"pos":Vector2(774,-192),"kind":DROP,"extent":Vector2(71,51),"mesh":rack})
 	targets=depots.duplicate()+resources
+	for t in resources: t.regrow=0.0
+	# Keep the two work orders distinct from the drop-off at the same position.
+	for kind in [SAW,CUT]:
+		var bench={"pos":depots[0].pos,"extent":depots[0].extent,"kind":kind}
+		benches.append(bench)
+		targets.append(bench)
 
 func cancel(m):
 	m.current=null
@@ -63,7 +86,7 @@ func cancel(m):
 
 func title(m):
 	if m.current!=null:
-		return ["Chopping","Mining","Building","Unloading","Foraging","Cooking","Sleeping"][m.current.kind]
+		return ["Chopping","Mining","Building","Unloading","Foraging","Cooking","Sleeping","Sawing","Cutting"][m.current.kind]
 	if m.jobs and m.jobs[0]!=null and m.jobs[0].kind==DROP: return "Hauling"
 	return ""
 
@@ -167,7 +190,9 @@ func tick(m,dt):
 	var c=game.career
 	var dir=t.pos-m.point
 	m.rotation.y=lerp_angle(m.rotation.y,atan2(dir.x,dir.y),minf(1,dt*14))
-	if t.kind>=4:
+	if t.kind>=SAW:
+		process_goods(m,t.kind-SAW,who,dt)
+	elif t.kind>=4:
 		game.life.perform(m,t,dt)
 	elif t.kind<BUILD:
 		if m.tool!=-1 and m.tool!=t.kind:
@@ -184,18 +209,13 @@ func tick(m,dt):
 			m.goods[t.kind]+=1
 			c.learn(who,c.WOOD+t.kind,6)
 			m.refresh_gear()
-			if t.kind==STONE:
-				t.mesh.scale.y=0.23+0.77*t.left/6.0
-			elif t.left==0:
-				t.mesh.hide()
-				t.trunk.hide()
-				t.mesh.set_meta("felled",true)
+			update_node(t)
 			chips(m.point,dir,t.kind)
 			if t.left==0 or m.load_count()==CAP:
 				finish(m,m.auto_haul,m.auto_haul and t.left>0)
 	elif t.kind==DROP:
 		m.elapsed+=dt
-		if m.elapsed>=0.55:
+		if m.elapsed>=0.55-0.2*(t.get("tier",1)-1):
 			for k in 2: stock[k]+=m.goods[k]
 			last_gain="+%d timber    +%d stone"%m.goods
 			last_change=game.clock
@@ -208,10 +228,10 @@ func tick(m,dt):
 			return
 		m.elapsed+=dt
 		var before=t.progress
-		var seconds=RECIPES[t.recipe].seconds
+		var seconds=RECIPES[t.recipe].seconds*(1.0+0.25*t.tier)
 		t.progress=minf(1.0,t.progress+dt*c.work_rate(who,c.BUILD)/seconds)
 		c.contribution(who,(t.progress-before)*seconds)
-		t.mesh.phase(t.progress)
+		if t.tier==0: t.mesh.phase(t.progress)
 		if t.progress>=1.0:
 			complete(t)
 			game.tell(RECIPES[t.recipe].name+" complete")
@@ -246,6 +266,8 @@ func available(k):
 	return stock[0]>=c[0] and stock[1]>=c[1]
 
 func toggle(which):
+	confirm_remove=false
+	message=""
 	cancel_preview()
 	panel="" if panel==which else which
 
@@ -332,16 +354,33 @@ func place(p):
 	return true
 
 func complete(t):
+	if t.done: return
+	t.tier+=1
+	t.progress=1.0
 	t.done=true
-	if t.recipe==0:
-		completed+=1
-		var depot={"pos":t.pos,"extent":t.extent,"kind":DROP,"mesh":t.mesh}
-		depots.append(depot)
-		targets.append(depot)
-	elif t.recipe==4:
-		game.market.set_stall(t)
-	elif t.recipe>=2:
-		game.life.bed(t.pos,t.extent,2 if t.recipe==2 else 1,"Cottage" if t.recipe==2 else "Cot",t.mesh)
+	apply_tier(t)
+
+# Rebuild services from a saved tier without finishing a pending upgrade.
+func apply_tier(t):
+	if t.tier==0:
+		t.mesh.phase(t.progress)
+		return
+	t.mesh.phase(1)
+	t.mesh.improve(t.recipe,t.tier)
+	match t.recipe:
+		0:
+			if t.service==null:
+				completed+=1
+				t.service={"pos":t.pos,"extent":t.extent,"kind":DROP,"mesh":t.mesh}
+				depots.append(t.service)
+				targets.append(t.service)
+			t.service.tier=t.tier
+		2,3:
+			if t.service==null:
+				t.service=game.life.bed(t.pos,t.extent,1,"Cottage" if t.recipe==2 else "Cot",t.mesh)
+			if t.recipe==2: t.service.capacity=1+t.tier
+			else: t.service.healing=3+2*(t.tier-1)
+		4: game.market.set_stall(t)
 
 func create_site(p,k,turn):
 	var dims=RECIPES[k].size
@@ -353,6 +392,165 @@ func create_site(p,k,turn):
 	building.structure(k)
 	var t={"pos":p,"extent":bounds/2.0,"kind":BUILD,"recipe":k,"turn":turn,"mesh":building,"done":false,"progress":0.0}
 	game.nav.obstacle(p.x,p.y,bounds.x,bounds.y)
+	t.tier=0
+	t.service=null
 	sites.append(t)
+	site_index=sites.size()-1
 	targets.append(t)
 	return t
+
+func update_node(t):
+	if t.kind==STONE:
+		t.mesh.scale.y=0.23+0.77*t.left/6.0
+	if t.left==0:
+		if t.regrow<=0: t.regrow=game.clock+RENEW_HOURS[t.kind]*game.life.HOUR
+		depleted.append(t)
+		if t.kind==WOOD:
+			t.mesh.hide()
+			t.trunk.hide()
+			t.mesh.set_meta("felled",true)
+
+func replenish():
+	for j in range(depleted.size()-1,-1,-1):
+		var t=depleted[j]
+		if game.clock<t.regrow: continue
+		depleted.remove_at(j)
+		t.regrow=0.0
+		t.left=YIELD_COUNT[t.kind]
+		renewed[t.kind]+=t.left
+		if t.kind==WOOD:
+			t.mesh.remove_meta("felled")
+			t.mesh.show()
+			t.trunk.show()
+		else: update_node(t)
+
+func batch_time():
+	var best=1
+	for d in depots: best=maxi(best,d.get("tier",1))
+	return 5.0-best
+
+func reserved(k):
+	var count=0
+	for m in game.members:
+		if m.current==benches[k]: count+=1
+		count+=m.jobs.count(benches[k])
+	return count
+
+func needs_batch(k):
+	var pending=reserved(k)
+	return stock[k]>pending and refined[k]+pending<goals[k]
+
+func process_goods(m,k,who,dt):
+	var c=game.career
+	m.elapsed+=dt*c.work_rate(who,c.BUILD)
+	if m.elapsed<batch_time(): return
+	# Other uses of the shared stockpile take priority until the batch finishes.
+	if stock[k]>0:
+		stock[k]-=1
+		spent[k]+=1
+		refined[k]+=1
+		rack.set_stock(stock)
+		c.learn(who,c.BUILD,6)
+		last_gain="+1 "+("plank" if k==WOOD else "cut stone")
+		last_change=game.clock
+	else: game.tell("No "+NAMES[k].to_lower()+" left in storage")
+	finish(m)
+
+func upgrade_cost(t):
+	return UPGRADES[t.recipe][t.tier-1]
+
+func can_upgrade(t):
+	if not t.done or t.tier>=3: return false
+	var cost=upgrade_cost(t)
+	return refined[0]>=cost[0] and refined[1]>=cost[1]
+
+func salvage(t):
+	var raw=RECIPES[t.recipe].cost
+	var result=[floori(raw[0]*0.5),floori(raw[1]*0.5),0,0]
+	var paid=t.tier if not t.done else t.tier-1
+	for j in paid:
+		for k in 2: result[2+k]+=UPGRADES[t.recipe][j][k]
+	for k in 2: result[2+k]=floori(result[2+k]*0.5)
+	return result
+
+func demolish(t):
+	# Remove only orders tied to this footprint. Keep other queued work in order.
+	for m in game.members:
+		var working=m.current!=null and m.current.pos==t.pos
+		var reroute=false
+		for j in range(m.jobs.size()-1,-1,-1):
+			if m.jobs[j]!=null and m.jobs[j].pos==t.pos:
+				m.jobs.remove_at(j)
+				m.targets.remove_at(j)
+				if j==0: reroute=true
+		if reroute: m.route.clear()
+		if working: finish(m)
+		elif reroute and m.current==null: game.plan(m)
+	if t.service!=null:
+		targets.erase(t.service)
+		if t.recipe==0:
+			completed-=1
+			depots.erase(t.service)
+		else: game.life.beds.erase(t.service)
+	if t.recipe==4 and t.tier>0: game.market.set_stall(null)
+	var refund=salvage(t)
+	for k in 2:
+		stock[k]+=refund[k]
+		spent[k]-=refund[k]
+		refined[k]+=refund[2+k]
+	rack.set_stock(stock)
+	game.nav.remove_obstacle(Rect2(t.pos-t.extent,t.extent*2))
+	targets.erase(t)
+	sites.erase(t)
+	game.hud.pins.clear()
+	t.mesh.queue_free()
+	site_index=clampi(site_index,0,maxi(0,sites.size()-1))
+
+func manage(op,index):
+	if panel!="build" or game.raid.active: return
+	message=""
+	if op not in ["remove","confirm"]: confirm_remove=false
+	match op:
+		"more","less":
+			goals[index]=clampi(goals[index]+(1 if op=="more" else -1),0,99)
+			return
+		"make":
+			if not game.selected: message="Select a worker first."
+			elif game.members[game.selected[0]].current==benches[index] or game.members[game.selected[0]].jobs.has(benches[index]):
+				message="This worker already has that order."
+			elif stock[index]<=reserved(index): message="Deliver more "+NAMES[index].to_lower()+" first."
+			else:
+				var m=game.members[game.selected[0]]
+				cancel(m)
+				m.running=game.run
+				if enqueue(m,benches[index]): message=game.TITLES[game.selected[0]]+" assigned to the stockpile."
+			return
+	if not sites: return
+	var t=sites[site_index]
+	match op:
+		"browse": site_index=posmod(site_index+index,sites.size())
+		"locate":
+			panel=""
+			game.trail.follow=false
+			game.distance=950
+			game.center_at(t.pos)
+		"construct":
+			if not game.selected:
+				message="Select builders first."
+				return
+			if t.done:
+				if not can_upgrade(t):
+					message="Prepare the materials shown below."
+					return
+				var cost=upgrade_cost(t)
+				for k in 2: refined[k]-=cost[k]
+				t.progress=0.0
+				t.done=false
+			command(t)
+			message="Builders assigned." if game.members.any(func(m):return m.jobs.has(t)) else "No clear approach to this site."
+		"remove": confirm_remove=true
+		"confirm":
+			if not confirm_remove: return
+			confirm_remove=false
+			demolish(t)
+			message="Site cleared. Salvage returned to storage."

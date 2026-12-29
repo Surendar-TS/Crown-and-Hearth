@@ -408,7 +408,7 @@ func order(at,append=false):
 func action(id,shift=false,double=false):
 	var parts=id.split("/")
 	var index=int(parts[1]) if parts.size()>1 else 0
-	if raid.active and parts[0] in ["records","stories","record","village","town","trail","market","gear","editor","build","packs","jobs","deposit","cook","rest","role"]:
+	if raid.active and parts[0] in ["records","stories","record","village","town","trail","market","gear","editor","build","packs","jobs","deposit","cook","rest","role","works"]:
 		tell("Camp duties resume after the raid")
 		return
 	match parts[0]:
@@ -490,7 +490,10 @@ func action(id,shift=false,double=false):
 			saves.inspect()
 			work.toggle("saves")
 		"write","read","confirm","back": saves.action(self,parts[0],index)
-		"role": life.assign(members[index],int(parts[2]))
+		"works": work.manage(parts[1],int(parts[2]) if parts.size()>2 else 0)
+		"role":
+			var ids=selected if shift and selected else [index]
+			for i in ids: life.assign(members[i],int(parts[2]))
 		"eat": life.eat(members[index])
 		"rest": life.rest(members[index])
 		"cook": work.command(life.hearth,shift)

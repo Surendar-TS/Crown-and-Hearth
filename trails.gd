@@ -21,13 +21,24 @@ func _init():
 func obstacle(x,z,w,d):
 	var r=Rect2(x-0.5*w,z-0.5*d,w,d)
 	solids.append(r)
+	mark_cells(r,1)
+
+func remove_obstacle(r):
+	if r not in solids: return
+	solids.erase(r)
+	mark_cells(r,-1)
+
+# Clearance margins can overlap, even for disjoint building footprints.
+func mark_cells(r,delta):
 	var low=cell(r.position-Vector2.ONE*33)
 	var high=cell(r.end+Vector2.ONE*33)
 	for i in range(low.x,high.x+1):
 		for j in range(low.y,high.y+1):
 			var c=Vector2i(i,j)
-			grid.set_point_solid(c)
-			blocked[c]=true
+			var n=blocked.get(c,0)+delta
+			grid.set_point_solid(c,n>0)
+			if n>0: blocked[c]=n
+			else: blocked.erase(c)
 
 func cell(pt:Vector2)->Vector2i:
 	return Vector2i((bound(pt)/CELL).round())

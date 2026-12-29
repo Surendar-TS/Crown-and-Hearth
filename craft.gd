@@ -432,3 +432,33 @@ func wagon():
 	box(-52,194,-54,58,65,4,"286050")
 	for side in [-1,1]: box(-52,194,-54+side*3,25,25,3,GOLD,0.1,PI/4)
 	part("")
+
+# Give each successive improvement its own mesh so it survives later upgrades.
+func improve(kind,tier):
+	if kind==1:
+		get_node("Lamp").omni_range=345+155*(tier-1)
+	for level in range(2,tier+1):
+		var key="Tier"+str(level)
+		if has_node(key): continue
+		part(key)
+		var side=-1 if level==2 else 1
+		if kind==3:
+			for x in [-39,39]:
+				box(x,52,side*91,10,46,10,OAK)
+				box(x,76,side*91,14,10,14,GOLD,0.28)
+			box(0,52,side*85,89,6,11,"b6864a")
+		elif kind==1:
+			box(side*15,169,0,37,8,8,IRON)
+			box(side*28,149,0,5,35,4,BEAM)
+			box(side*28,119,0,18,27,20,"ffc86c",0.2)
+			for y in [103,135]: box(side*28,y,0,21,6,23,GOLD)
+		else:
+			var y={0:282,2:327,4:321}[kind]
+			var x=side*111 if kind==4 else 0
+			var z=0 if kind==4 else side*91
+			box(x,y+38,z,6,99,6,BEAM)
+			box(x,y+90,z,11,13,11,GOLD,0.3)
+			for j in 4:
+				box(x+side*(10+j*14),y+62-j*2,z+sin(j*1.5)*4,15,36-j*5,5,"236159" if level==2 else "9d412d")
+			box(x+side*16,y+61,z+2,12,12,8,"f7d17c",0.05,PI/4)
+		part("")

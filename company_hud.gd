@@ -10,6 +10,7 @@ const FADED=Color("cac4ae")
 const MAP=Rect2(1234,31,174,174)
 const MAP_CENTER=Vector2(1321,118)
 var game
+var works=preload("res://works_panel.gd").new()
 var book=preload("res://record_book.gd").new()
 var pins=[]
 var areas={}
@@ -426,6 +427,7 @@ func resource_marks():
 	if game.work.recipe>=0 or game.help: return
 	var near=[]
 	for t in game.work.targets:
+		if t.kind>=game.work.SAW: continue
 		if (t.kind in [0,1,4] and t.left==0) or (t.kind==2 and t.done): continue
 		var p=pin_point(t)
 		if not Rect2(23,101,1388,652).has_point(p): continue
@@ -452,11 +454,12 @@ func resource_marks():
 			draw_rect(Rect2(p.x-33,p.y+23,66,7),INK)
 			draw_rect(Rect2(p.x-32,p.y+24,64*t.progress,5),GOLD)
 	for m in game.members:
-		if m.current==null or m.current.kind not in [0,1,4,5]: continue
+		if m.current==null or m.current.kind not in [0,1,4,5,7,8]: continue
 		var duration=4.0 if m.current.kind==5 else (2.0 if m.current.kind==4 else 1.0)
+		if m.current.kind>=game.work.SAW: duration=game.work.batch_time()
 		var p=game.project(m.point,197)
 		panel(Rect2(p.x-24,p.y-3,48,6))
-		draw_rect(Rect2(p.x-23,p.y-2,46*m.elapsed/duration,4),LIGHT)
+		draw_rect(Rect2(p.x-23,p.y-2,46*minf(1,m.elapsed/duration),4),LIGHT)
 
 func target_at(pos):
 	for entry in pins:
@@ -464,6 +467,7 @@ func target_at(pos):
 	var best=null
 	var score=INF
 	for t in game.work.targets:
+		if t.kind>=game.work.SAW: continue
 		if (t.kind in [0,1,4] and t.left<=0) or (t.kind==2 and t.done): continue
 		var h=80.0
 		var width=t.extent.x
@@ -534,26 +538,24 @@ func pack_panel():
 	areas["pack-bg"]=r
 
 func build_panel():
+	works.draw(self)
 	var w=game.work
-	var r=Rect2(799,88,395,685)
-	panel(r,INK,GOLD)
-	text_at("Construction",808,128,327,24,LIGHT,DISPLAY)
-	button("close",Rect2(1138,101,39,34),"X",false,16)
+	var r=Rect2(799,158,395,615)
+	panel(r,Color("101d1bfc"),GOLD)
+	text_at("Construction",820,195,302,23,LIGHT,DISPLAY,HORIZONTAL_ALIGNMENT_LEFT)
+	button("close",Rect2(1138,169,39,34),"X",false,16)
 	for k in w.RECIPES.size():
-		var y=156+k*137 if k<2 else 472+(k-2)*99
+		var y=219+k*100 if k<2 else 472+(k-2)*99
 		var spec=w.RECIPES[k]
-		line(Vector2(818,y-9),Vector2(1173,y-9))
-		text_at(spec.name,822,y+22,283,19,IVORY,DISPLAY,HORIZONTAL_ALIGNMENT_LEFT)
-		if k<2:
-			text_at(["A new drop-off point for local haulers.","A pool of warm light for the trail."][k],822,y+48,346,20,FADED,TEXT,HORIZONTAL_ALIGNMENT_LEFT)
-		else:
-			text_at(["2 beds","1 bed","Better prices"][k-2],1031,y+22,131,17,FADED,TEXT,HORIZONTAL_ALIGNMENT_RIGHT)
-			y-=28
+		line(Vector2(818,y-9),Vector2(1173,y-9),works.RULE)
+		text_at(spec.name,822,y+22,235,18,IVORY,DISPLAY,HORIZONTAL_ALIGNMENT_LEFT)
+		var detail=["Drop-off point","Lights the trail","2 beds","1 bed","Better prices"][k]
+		text_at(detail,996,y+80,172,18,FADED)
 		for j in 2:
-			icon(j,Vector2(836+71*j,y+85))
-			text_at(str(spec.cost[j]),853+71*j,y+93,28,23,IVORY if w.stock[j]>=spec.cost[j] else Color("f09068"))
+			icon(j,Vector2(836+71*j,y+57))
+			text_at(str(spec.cost[j]),853+71*j,y+65,28,23,IVORY if w.stock[j]>=spec.cost[j] else Color("f09068"))
 		var ready=w.available(k)
-		button("blueprint/"+str(k),Rect2(980,y+63,188,42),"Place" if ready else "Needs supplies",ready,15)
+		button("blueprint/"+str(k),Rect2(996,y+14,172,43),"Place" if ready else "Needs supplies",ready,15)
 	button("clearing",Rect2(822,421,346,37),"View camp clearing",false,16)
 	areas["build-bg"]=r
 
@@ -582,7 +584,7 @@ func camp_bar():
 	if game.paused:
 		panel(Rect2(589,121,263,34))
 		text_at("Paused   •   Orders open" if not game.raid.active else "Space to resume",589,144,263,19,LIGHT)
-	if pane=="build" or game.raid.active: return
+	if game.raid.active: return
 	panel(Rect2(876,76,319,38))
 	var counts=pantry_labels()
 	for i in 3:
@@ -604,7 +606,7 @@ func job_panel():
 	panel(r,INK,GOLD)
 	text_at("Company duties",246,199,945,25,LIGHT,DISPLAY)
 	button("close",Rect2(1156,181,39,35),"X",false,16)
-	text_at("Choose a duty to repeat when idle. Direct orders take priority. Stop [X] clears a duty.",255,223,930,20,FADED)
+	text_at("Shift-click a duty for all selected. Set workshop targets in Build [B]. Stop [X] clears duties.",255,223,930,20,FADED)
 	for i in game.members.size():
 		var m=game.members[i]
 		var y=240+[89,78,74][game.members.size()-4]*i
@@ -616,6 +618,10 @@ func job_panel():
 		text_at(game.TITLES[i],323,y+24,109,17,IVORY,DISPLAY,HORIZONTAL_ALIGNMENT_LEFT)
 		var state=game.work.title(m)
 		if not state and m.health<100: state="%d HP"%ceili(m.health)
+		if not state and not m.targets and m.role>=6:
+			var k=m.role-6
+			if game.work.refined[k]>=game.work.goals[k]: state="At target"
+			elif not game.work.stock[k]: state="Need "+game.work.NAMES[k].to_lower()
 		if not state: state="Travelling" if m.targets else ("Waiting" if m.role else "Idle")
 		text_at(state,323,y+54,108,19,FADED,TEXT,HORIZONTAL_ALIGNMENT_LEFT)
 		for j in 2:
@@ -623,8 +629,12 @@ func job_panel():
 			var col=[GOLD,REST_COLOR][j]
 			text_at(["Food","Rest"][j]+"  %d%%"%roundi(value),441,y+19+j*34,104,17,col)
 			meter(446,y+25+j*34,93,value,col)
+		var columns=[562,656,785,899,993]
 		for j in l.ROLES.size():
-			button("role/%d/%d"%[i,j],Rect2(562+(j%3)*137,y+floori(j/3.0)*36,131,32),l.ROLES[j],m.role==j,14)
+			var duty=[0,1,2,6,3,4,5,7][j]
+			var x=columns[j%4]
+			var rect=Rect2(x,y+floori(j/4.0)*36,columns[j%4+1]-x-5,32)
+			button("role/%d/%d"%[i,duty],rect,l.ROLES[duty],m.role==duty,14)
 		button("eat/"+str(i),Rect2(998,y+13,82,46),"Eat",false,15)
 		button("rest/"+str(i),Rect2(1087,y+13,104,46),"Sleep",false,15)
 	line(Vector2(246,590+extra),Vector2(1194,590+extra))

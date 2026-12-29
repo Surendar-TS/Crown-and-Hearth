@@ -1,10 +1,35 @@
-# Crown & Hearth v1.2 • Companion stories
+# Crown & Hearth v1.3.1 • Settlement foundations
 
 A real-time tactical company and settlement prototype for four to six companions in Godot 4. Tested with Godot 4.7.2, standard edition, Compatibility renderer. No external assets or add-ons are needed.
 
 ## Start playing
 
 In Godot Project Manager, choose **Import** and open `project.godot` from the repository root. Press F5 to play. The world and characters are generated at runtime, so the editor scene looks empty before you press Play.
+
+## Settlement foundations
+
+Open **Build [B]** to see processing targets, the next resource renewal, building improvements and salvage. Try upgrading a storehouse first.
+
+1. Gather at least **9 timber and 6 stone**. A pine yields eight timber, so send someone to a second tree. Wait for the deliveries. Spend six timber and four stone on a storehouse. See [Build your first storehouse](#build-your-first-storehouse) for placement.
+2. Set the **Planks** target to 3 and **Cut stone** to 2 with the − and + buttons in Build. Both default to four. Open **Jobs [J]** and assign a Sawyer and a Mason. Shift-click any duty to apply it to the entire selection. Direct orders still take priority.
+3. The Sawyer turns one timber into one plank. The Mason turns one stone into one cut stone. They work at the original stockpile and stop taking new orders at the target. Lowering a target lets batches already assigned finish. A target of zero stops automatic refills. **Make 1** sends the selected worker with the lowest roster number for a single batch regardless of the target. Each completed batch gives Building experience.
+4. Select builders, open **B**, browse to the storehouse with the arrows and click **Upgrade II**. Materials are charged once. The depot keeps working during the upgrade. After an interruption, click **Assign crew** or right-click the hammer marker. **View** centres the camera on that site.
+
+Each upgrade price below is **planks / cut stone**. The effects show tiers I, II and III in order.
+
+| Building | Tier II | Tier III | Benefit |
+| --- | --- | --- | --- |
+| Storehouse | 3 / 2 | 5 / 4 | Base batch time 4 → 3 → 2 seconds. Unloading here takes 0.55 → 0.35 → 0.15 seconds |
+| Lantern post | 1 / 1 | 2 / 2 | Light radius 3.45 → 5 → 6.55 metres |
+| Hearth cottage | 4 / 2 | 6 / 4 | 2 → 3 → 4 beds |
+| Camp cot | 2 / 0 | 3 / 1 | Healing 3 → 5 → 7 HP per second |
+| Marketplace | 3 / 1 | 4 / 3 | Closing time 21:00 → 22:00 → 23:00 |
+
+The best storehouse determines processing speed across camp. Workers use delivered supplies when they complete a batch. If you spend the last raw material elsewhere before then, the batch yields nothing. Planks and cut stone pay for upgrades only.
+
+**Demolish** shows the materials you will recover before you confirm. You get half the original and upgrade materials paid so far, rounded down per material. This also works on unfinished sites. Orders and reservations at that site end. The plot reopens, but move workers clear before rebuilding. Removing the marketplace restores roadside hours, which can end contracts early.
+
+**Resource renewal** starts when a node empties. Pines return after 24 game hours and rocks after 36. Stumps and rubble keep their footprints. Workers on gathering duty can return when supplies renew.
 
 ## Meet the company
 
@@ -86,7 +111,7 @@ M opens the market from anywhere outside a raid. You can also click the silver c
 
 **Contracts** pay the listed reward once on full delivery. The order draws supplies from the same storage as trade. Accepting an order reserves no goods. Unfinished orders expire at closing with no penalty. Buyer rewards are independent of the trader's purse. During raids, trade stops and game time still counts toward deadlines.
 
-**Marketplace** costs five timber and two stone. Select builders, press B, click View camp clearing and choose the Marketplace at the bottom of the list. Rotate with R before placement. A finished stall moves trading into camp, increases the price you receive by one silver per item and reduces many purchase prices. It also keeps the market open until 21:00. Only one stall can be built.
+**Marketplace** costs five timber and two stone. Select builders, press B, click View camp clearing and choose the Marketplace at the bottom of the list. Rotate with R before placement. A finished stall moves trading into camp, increases the price you receive by one silver per item and reduces many purchase prices. It also keeps the market open until 21:00 at tier I, 22:00 at tier II and 23:00 at tier III. Only one stall can be built.
 
 ## Try the armoury and archery
 
@@ -128,7 +153,7 @@ Press **V** and choose **Sound the horn** to start a repeatable raid. The practi
 4. If someone falls, select a standing companion and right-click the red cross or fallen body. The nearest selected helper moves in and starts with a three-second revival to 35 HP. First aid ranks and invested Resolve reduce this time. First aid specialists restore 50 HP. Elsbeth’s bandages can add 10 HP to either amount. Cover the helper. A fighter below 50 HP moves 20% slower and deals 20% less damage.
 5. Defeat the Captain, Reaver and the chosen third raider. The raiders win if everyone falls or the stockpile loot timer fills. The timer fills in eight seconds and recedes when the raiders leave the supplies. Losing costs up to three meals. Fallen companions get back up at 20 HP after the battle. There is no permanent death.
 
-Choose **Manage recovery**, click Sleep for an injured companion and press Space. A bed restores three HP per second even when rest is already full. Companions with standing duties seek a bed between tasks when injured below 50 HP. You can build extra beds before another raid. A rematch keeps current HP and stock.
+Choose **Manage recovery**, click Sleep for an injured companion and press Space. A basic bed restores three HP per second even when rest is already full. Companions with standing duties seek a bed between tasks when injured below 50 HP. You can build extra beds before another raid. A rematch keeps current HP and stock.
 
 Injuries, food and rest persist between camp and combat. Camp tools, building and the creator reopen after combat. You can use K during the battle.
 
@@ -152,7 +177,7 @@ Changing a duty replaces current orders. Woodcutters and miners start with autom
 
 ## Saving a settlement
 
-K opens three local slots under the Godot user data folder in files named briarwood_1.dat through briarwood_3.dat. Confirm before overwriting or loading. Saves include the leader look, camera, groups, time, pause, jobs and queues, needs, deliveries, depleted resources, buildings and work in progress. Menus and unplaced previews are transient. A fresh launch starts a new camp until you load a slot. There is no autosave. You can load v0.5 through v1.1 slots. Versions before v1.1 keep their world and start with fresh level 1 records. Existing v1.1 records carry over and count toward stories at the next full hour outside combat. The new save format preserves waiting stories and permanent replies. Use a different slot for the first v1.2 save to keep the original intact. Pre-armoury saves retain the original melee kits. Pre-market camps start with 32 silver. Saves record personal experience, attributes, focus choices, morale, loyalty, history, daily bonuses and arrow ownership as well as village jobs, reputation, rumours, local goods, upgrades, explored ground, caches, patrol victories, escort progress and field battles. New saves also preserve recruits in order, silver, trader stock and purse, contract progress and the marketplace. They include combatants, HP, targeting, movement, attack timing, first aid, plunder, gear, loot, ammunition and arrows in flight.
+K opens three local slots under the Godot user data folder in files named briarwood_1.dat through briarwood_3.dat. Confirm before overwriting or loading. Saves include the leader look, camera, groups, time, pause, jobs and queues, needs, deliveries, depleted resources, buildings and work in progress. Menus and unplaced previews are transient. A fresh launch starts a new camp until you load a slot. There is no autosave. You can load v0.5 through v1.2 slots. Earlier camps start with basic buildings, empty processed stores and fresh renewal timers on depleted nodes. New saves preserve tier progress, processing orders, targets, stocks and renewal deadlines. Versions before v1.1 keep their world and start with fresh level 1 records. Existing v1.1 records carry over and count toward stories at the next full hour outside combat. The new save format preserves waiting stories and permanent replies. Use a different slot for the first v1.3.1 save to keep the original intact. Pre-armoury saves retain the original melee kits. Pre-market camps start with 32 silver. Saves record personal experience, attributes, focus choices, morale, loyalty, history, daily bonuses and arrow ownership as well as village jobs, reputation, rumours, local goods, upgrades, explored ground, caches, patrol victories, escort progress and field battles. New saves also preserve recruits in order, silver, trader stock and purse, contract progress and the marketplace. They include combatants, HP, targeting, movement, attack timing, first aid, plunder, gear, loot, ammunition and arrows in flight.
 
 ## Build your first storehouse
 
@@ -162,7 +187,7 @@ K opens three local slots under the Godot user data folder in files named briarw
 4. When you have 6 timber and 4 stone in storage, press Tab, then B. Click **View camp clearing** and **Place** next to Storehouse. Move the preview over clear ground near the centre of the view. Press R to rotate. A green preview means you can left-click to place it. Red means the site is too close to an obstacle, road, map edge, companion or destination.
 5. The selected companions walk to the site and build together. You can stop and later right-click the hammer icon to finish. Costs are deducted just once at placement. A finished storehouse accepts deliveries and shortens local hauling trips.
 
-The lantern post costs 2 timber and 1 stone. It lights a small area around the post. Right-click or press Escape to cancel a preview before committing supplies. There is no demolition or refund after placement.
+The lantern post costs 2 timber and 1 stone. It lights a small area around the post. Right-click or press Escape to cancel a preview before committing supplies. Use Demolish in Build to preview salvage after placement.
 
 ## Packs and supplies
 
@@ -194,6 +219,8 @@ Switch delivery to Manual to keep gathered items in a pack. T sends selected car
 | Duties, meals and sleep / local saves | J / K |
 | Forage, cook or rest | Right-click a berry patch, watchfire or bed |
 | Packs / manual unloading | I / T |
+| Process materials, upgrade or demolish | B, then use Camp works |
+| Assign a duty to all selected | Shift-click a duty in J |
 | Build / rotate preview / cancel | B / R / Esc |
 | Switch between walking and running | R or the Walk/Run button |
 | Cancel orders for selected characters | X or Stop |
@@ -226,7 +253,7 @@ Returning to Company applies the appearance to Edwin and keeps existing orders. 
 
 ## Verification
 
-After importing, run these commands from the project folder with the Godot executable on your PATH. The ten controls tests need a graphical display.
+After importing, run these commands from the project folder with the Godot executable on your PATH. The eleven controls tests need a graphical display.
 
 ```
 godot --headless --script res://tests/routes.gd
@@ -239,6 +266,8 @@ godot --headless --script res://tests/expedition.gd
 godot --headless --script res://tests/village.gd
 godot --headless --script res://tests/progression.gd
 godot --headless --script res://tests/stories.gd
+godot --headless --script res://tests/foundations.gd
+godot --resolution 1440x900 --script res://tests/foundations_controls.gd
 godot --resolution 1440x900 --script res://tests/stories_controls.gd
 godot --resolution 1440x900 --script res://tests/progression_controls.gd
 godot --resolution 1440x900 --script res://tests/village_controls.gd

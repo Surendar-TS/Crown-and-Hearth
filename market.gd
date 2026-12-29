@@ -52,7 +52,7 @@ func day():
 	return floori((game.clock/game.life.HOUR+9)/24)
 
 func closing():
-	return 21 if stall!=null else 18
+	return 20+stall.tier if stall!=null else 18
 
 func is_open():
 	var hour=game.life.hour()

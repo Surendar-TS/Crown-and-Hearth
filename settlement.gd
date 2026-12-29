@@ -5,7 +5,7 @@ const HOUR=16.0
 const FORAGE=4
 const COOK=5
 const REST=6
-const ROLES=["Manual","Woodcutter","Miner","Builder","Forager","Cook"]
+const ROLES=["Manual","Woodcutter","Miner","Builder","Forager","Cook","Sawyer","Mason"]
 var game
 var work
 var beds=[]
@@ -34,6 +34,7 @@ func bed(pos,extent,count,label,mesh=null):
 	var b={"pos":pos,"kind":REST,"extent":extent,"capacity":count,"label":label,"mesh":mesh}
 	beds.append(b)
 	work.targets.append(b)
+	return b
 
 func vacancies(b):
 	var slots=b.capacity
@@ -54,6 +55,7 @@ func hour():
 	return fposmod(9+game.clock/HOUR,24)
 
 func tick(dt):
+	work.replenish()
 	for patch in patches:
 		if patch.left==0 and game.clock>=patch.regrow:
 			patch.left=6
@@ -84,6 +86,9 @@ func tick(dt):
 					if patch.left>0: choices.append(patch)
 			5:
 				if food>=2 and meals<12: choices.append(hearth)
+			6,7:
+				var k=m.role-6
+				if work.needs_batch(k): choices.append(work.benches[k])
 		dispatch(m,choices)
 
 func dispatch(m,choices):
@@ -149,5 +154,5 @@ func perform(m,t,dt):
 				work.finish(m)
 		REST:
 			m.energy=minf(100,m.energy+dt*2.5)
-			m.health=minf(100,m.health+dt*3.0)
+			m.health=minf(100,m.health+dt*t.get("healing",3.0))
 			if m.energy>=100 and m.health>=100: work.finish(m)

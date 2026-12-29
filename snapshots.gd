@@ -1,7 +1,8 @@
 extends RefCounted
 ## A slot contains values only. Rebind jobs by kind and map position after
 ## regenerating terrain, completed facilities and navigation footprints.
-const VERSION=12
+const VERSION=13
+const MATERIALS=["stock","spent","refined","goals","renewed"]
 const WORLD=["clock","selected","groups","paused","rate","form","run","reached","inside","focus","orbit","pitch","distance"]
 const UNIT=["point","rotation","targets","route","running","goods","tool","auto_haul","elapsed","role","next_job","satiety","energy","speed","gait","breath","sprint","blend","waiting","squeezing","repath_delay","checkpoint","check_at","health"]
 var prefix="user://briarwood_"
@@ -40,11 +41,12 @@ func capture(g):
 	data.label=g.life.stamp()+"    •    "
 	data.label+="Raid in progress" if g.raid.active else "%d people    •    %d silver"%[g.members.size(),g.market.silver]
 	data.style=g.styles[0]
-	data.materials=values(w,["stock","spent"])
+	data.materials=values(w,MATERIALS)
 	data.pantry=values(g.life,["food","meals"])
 	data.nodes=w.resources.map(func(t): return t.left)
+	data.regrowth=w.resources.map(func(t): return t.regrow)
 	data.berries=g.life.patches.map(func(t): return values(t,["left","regrow"]))
-	data.sites=w.sites.map(func(t): return values(t,["pos","recipe","turn","progress"]))
+	data.sites=w.sites.map(func(t): return values(t,["pos","recipe","turn","progress","tier"]))
 	data.units=[]
 	for m in g.members:
 		var unit=values(m,UNIT)
@@ -56,17 +58,14 @@ func capture(g):
 func restore(g,data):
 	var w=g.work
 	apply_values(g,data,WORLD)
-	apply_values(w,data.materials,["stock","spent"])
+	apply_values(w,data.materials,MATERIALS if data.version>=13 else ["stock","spent"])
 	w.rack.set_stock(w.stock)
 	apply_values(g.life,data.pantry,["food","meals"])
 	for i in w.resources.size():
 		var t=w.resources[i]
 		t.left=data.nodes[i]
-		if t.kind==1: t.mesh.scale.y=0.23+0.77*t.left/6.0
-		elif t.left==0:
-			t.mesh.hide()
-			t.trunk.hide()
-			t.mesh.set_meta("felled",true)
+		if data.version>=13: t.regrow=data.regrowth[i]
+		w.update_node(t)
 	for i in g.life.patches.size():
 		var p=g.life.patches[i]
 		p.left=data.berries[i].left
@@ -75,8 +74,9 @@ func restore(g,data):
 	for site in data.sites:
 		var t=w.create_site(site.pos,site.recipe,site.turn)
 		t.progress=site.progress
-		t.mesh.phase(t.progress)
-		if t.progress>=1: w.complete(t)
+		t.done=t.progress>=1.0
+		t.tier=site.tier if data.version>=13 else int(t.done)
+		w.apply_tier(t)
 	if data.version>=8: g.market.restore(data.market)
 	if data.version>=11:
 		g.career.records=data.careers.duplicate(true)
@@ -131,7 +131,7 @@ func read_slot(i):
 	hash.update(payload)
 	if hash.finish()!=digest: return null
 	var data=bytes_to_var(payload)
-	if not data is Dictionary or data.get("version") not in [5,6,7,8,9,10,11,VERSION]: return null
+	if not data is Dictionary or data.get("version") not in [5,6,7,8,9,10,11,12,VERSION]: return null
 	if data.version>=10:
 		if not data.has("village") or not preload("res://village.gd").valid(data.village): return null
 	if data.version>=9:
@@ -144,6 +144,7 @@ func read_slot(i):
 	if data.version>=7 and not data.has("gear"): return null
 	if data.version>=6 and not data.has("battle"): return null
 	if not data.has_all(WORLD+["style","materials","pantry","nodes","berries","sites","units","label"]): return null
+	if data.version>=13 and not valid_camp(data): return null
 	var count=4
 	if data.version>=8:
 		if data.market.hires.size()>2: return null
@@ -161,6 +162,38 @@ func read_slot(i):
 	for unit in data.units:
 		if not unit.has_all(UNIT+["task","jobs"]) or unit.jobs.size()!=unit.targets.size(): return null
 	return data
+
+func valid_camp(data):
+	if not data.materials is Dictionary or not data.materials.has_all(MATERIALS): return false
+	for key in MATERIALS:
+		var amounts=data.materials[key]
+		if not amounts is Array or amounts.size()!=2: return false
+		for n in amounts:
+			if not n is int or n<0 or (key=="goals" and n>99): return false
+	if not data.get("regrowth") is Array or not data.nodes is Array or data.regrowth.size()!=data.nodes.size(): return false
+	for i in data.nodes.size():
+		var left=data.nodes[i]
+		var due=data.regrowth[i]
+		if not left is int or left<0 or left>8: return false
+		if not due is float or not is_finite(due) or due<0 or (left==0)!=(due>0): return false
+	if not data.sites is Array: return false
+	var positions=[]
+	var stall=false
+	for site in data.sites:
+		if not site is Dictionary or not site.has_all(["pos","recipe","turn","progress","tier"]): return false
+		if not site.pos is Vector2 or not site.pos.is_finite() or site.pos in positions: return false
+		positions.append(site.pos)
+		if not site.recipe is int or site.recipe<0 or site.recipe>=preload("res://labour.gd").RECIPES.size(): return false
+		if site.recipe==4:
+			if stall: return false
+			stall=true
+		if not site.turn is int or site.turn<0 or site.turn>3: return false
+		if not site.tier is int or site.tier<0 or site.tier>3: return false
+		if not site.progress is float or not is_finite(site.progress) or site.progress<0 or site.progress>1: return false
+		if (site.tier==0 and site.progress==1) or (site.tier==3 and site.progress<1): return false
+	for unit in data.units:
+		if not unit is Dictionary or not unit.get("role") is int or unit.role<0 or unit.role>=preload("res://settlement.gd").ROLES.size(): return false
+	return true
 
 func inspect():
 	pending=""
