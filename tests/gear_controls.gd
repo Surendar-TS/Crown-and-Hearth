@@ -1,0 +1,57 @@
+extends "res://tests/controls.gd"
+
+func settle():
+	await process_frame
+	await RenderingServer.frame_post_draw
+
+func test():
+	scene=load("res://workshop.tscn").instantiate()
+	root.add_child(scene)
+	game=scene.company
+	game.set_physics_process(false)
+	game.work.stock=[3,4]
+	await settle()
+	mouse(Vector2(239,235))
+	await settle()
+	assert(game.work.panel=="gear" and game.gear.who==3)
+	game._physics_process(1)
+	assert(game.clock==0)
+	mouse(Vector2(455,203))
+	await settle()
+	assert(game.gear.who==1)
+	mouse(Vector2(923,518))
+	await settle()
+	assert(game.gear.kits[1].weapon==3 and game.hud.mannequin.bow.visible)
+	var angle=game.hud.mannequin.rotation.y
+	mouse(Vector2(439,599))
+	assert(angle!=game.hud.mannequin.rotation.y)
+	mouse(Vector2(1256,698))
+	await settle()
+	assert(game.work.stock==[0,0] and game.gear.rack[6]==1)
+	mouse(Vector2(912,699))
+	await settle()
+	assert(game.gear.kits[1].armour==6)
+	mouse(Vector2(1030,699))
+	key(KEY_1)
+	await settle()
+	mouse(Vector2(916,700))
+	assert(game.gear.kits[0].armour==6 and game.gear.kits[1].armour==-1)
+	key(KEY_L)
+	await settle()
+	assert(game.work.panel=="")
+	key(KEY_C)
+	scene.ui.apply("random")
+	key(KEY_C)
+	await settle()
+	assert(game.members[0].vest and game.gear.kits[0].armour==6)
+	key(KEY_V)
+	await settle()
+	mouse(Vector2(700,602))
+	await settle()
+	assert(game.raid.enemy_bow)
+	mouse(Vector2(837,659))
+	await settle()
+	key(KEY_L)
+	assert(game.raid.active and game.work.panel=="" and game.raid.is_archer(6))
+	print("PASS armoury input, preview rotation, crafting, rack, creator and bowman toggle")
+	quit()

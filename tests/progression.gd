@@ -1,0 +1,141 @@
+extends "res://tests/market.gd"
+
+func test():
+	scene=load("res://workshop.tscn").instantiate()
+	root.add_child(scene)
+	bind_game()
+	g.saves.prefix="user://test_career_%s_"%Time.get_ticks_usec()
+	original=balance()
+	var c=g.career
+	assert(c.valid(c.records,[]) and c.records.size()==4)
+	g.roster([0])
+	g.action("gait")
+	w.command(w.resources[0])
+	g.halt()
+	advance(30)
+	assert(c.total(c.records[0])==0)
+	w.command(w.resources[0])
+	advance(2700)
+	var p=c.records[0]
+	assert(w.stock==[8,0] and p.skills[c.WOOD]==48 and c.total(c.records[1])==0)
+	assert(c.level(p)==2 and c.points(p)==1)
+	g.action("records")
+	c.action("study",c.BUILD)
+	assert(p.focus==[-1,-1])
+	var speed=c.work_rate(0,c.WOOD)
+	c.action("study",c.WOOD)
+	assert(is_equal_approx(c.work_rate(0,c.WOOD),speed+0.2))
+	c.action("train",0)
+	assert(p.spent[0]==0)
+	c.action("train",0)
+	c.action("train",0)
+	assert(c.points(p)==0 and g.gear.personal_damage(0,0)==21)
+	c.action("bonus",0)
+	assert(m.silver==27 and p.morale==85 and p.loyalty==63)
+	g.action("close")
+	scene.show_company(false)
+	scene.show_company(true)
+	assert(g.career.records[0]==p)
+	reload_game()
+	c=g.career
+	assert(c.records[0]==p)
+	g.action("records")
+	c.action("bonus",0)
+	assert(m.silver==27)
+	g.action("close")
+	g.gear.who=1
+	assert(not g.gear.order("craft",0) and c.total(c.records[1])==0)
+	w.stock=[30,25]
+	original=balance()
+	for j in 3: assert(g.gear.order("craft",0))
+	assert(w.stock==[22,19] and c.records[1].skills[c.SMITH]==48)
+	g.roster([1])
+	g.action("records")
+	c.action("study",c.SMITH)
+	g.action("close")
+	assert(g.gear.cost_for(0)==[1,2] and g.gear.cost_for(2)==[1,1])
+	w.command(g.life.patches[0])
+	w.command(g.life.hearth,true)
+	advance(1300)
+	assert(c.records[1].skills[c.FORAGE]==11 and c.records[1].skills[c.COOK]==13)
+	g.roster([0,2])
+	w.preview(0)
+	assert(w.place(Vector2(1050,500)))
+	for j in 900:
+		advance(1)
+		if w.sites[0].progress>0.41: break
+	assert(w.sites[0].progress>0.4 and c.records[0].work+c.records[2].work>0)
+	reload_game()
+	c=g.career
+	advance(900)
+	assert(w.sites[0].done)
+	var a=c.records[0]
+	var b=c.records[2]
+	assert(a.skills[c.BUILD]>0 and b.skills[c.BUILD]>0 and c.records[1].skills[c.BUILD]==0)
+	assert(is_equal_approx(a.skills[c.BUILD]/8.0+b.skills[c.BUILD]/6.0+a.work+b.work,12.0))
+	m.enlist(2,Vector2(180,20))
+	m.enlist(0,Vector2(-130,90))
+	assert(c.records[4].id==6 and c.records[5].id==4)
+	r.begin()
+	r.unit(3).point=Vector2.ZERO
+	r.unit(6).point=Vector2(0,-450)
+	r.shoot(3,6)
+	assert(r.shots.size()==1 and c.total(c.records[3])==0)
+	reload_game()
+	c=g.career
+	r.fly(1)
+	assert(c.records[3].skills[c.BOW]==12)
+	r.shoot(3,6)
+	assert(r.shots.size()==1)
+	r.unit(6).point+=Vector2(90,0)
+	r.fly(1)
+	assert(c.records[3].skills[c.BOW]==12)
+	r.unit(4).point=Vector2(0,65)
+	for j in 3:
+		r.damage(3,200,Vector2.ZERO)
+		r.states[4].aid=3
+		r.tend(4,1)
+		assert(r.unit(3).health==0)
+		r.tend(4,2)
+		assert(r.unit(3).health==35)
+	assert(c.records[3].downs==3 and c.records[4].skills[c.AID]==63)
+	r.finish(true)
+	assert(c.records[3].downs==3 and c.records[3].wins==1)
+	g.roster([4])
+	g.action("records")
+	c.action("study",c.AID)
+	assert(c.records[4].focus==[c.AID,-1])
+	g.action("close")
+	r.begin()
+	r.damage(3,200,Vector2.ZERO)
+	r.states[4].aid=3
+	r.tend(4,2.61)
+	assert(r.unit(3).health==50)
+	r.finish(true)
+	reload_game()
+	c=g.career
+	assert(c.records[4].id==6 and c.records[5].id==4)
+	p=c.records[5]
+	p.morale=30
+	p.loyalty=26
+	speed=c.work_rate(5,c.WOOD)
+	c.hourly()
+	c.learn(5,c.WOOD,6)
+	assert(p.loyalty==24 and p.skills[c.WOOD]==7)
+	p.morale=83
+	p.loyalty=69
+	c.hourly()
+	c.learn(5,c.WOOD,6)
+	assert(p.loyalty==70 and p.skills[c.WOOD]==16 and is_equal_approx(c.work_rate(5,c.WOOD),speed+0.25))
+	for skill in c.SKILLS.size():
+		for j in 40: c.learn(5,skill,8)
+		assert(c.rank_of(p,skill)==5)
+	assert(c.level(p)==10 and c.points(p)==9 and p.log.size()==12)
+	assert(c.valid(c.records,m.hires))
+	for key in ["id","skills","spent","focus","work","log"]:
+		var bad=c.records.duplicate(true)
+		bad[0][key]={"id":1,"skills":[],"spent":[4,4,4],"focus":[c.WOOD,-1],"work":1.0,"log":[0]}[key]
+		assert(not c.valid(bad,m.hires))
+	DirAccess.remove_absolute(g.saves.path(0))
+	print("PASS practice, building shares, crafting, bonuses, morale, arrow ownership, rescues, recruits, caps and saves")
+	quit()
