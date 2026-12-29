@@ -10,6 +10,7 @@ const FADED=Color("cac4ae")
 const MAP=Rect2(1234,31,174,174)
 const MAP_CENTER=Vector2(1321,118)
 var game
+var almanac=preload("res://almanac.gd").new()
 var production_panel=preload("res://production_panel.gd").new()
 var works=preload("res://works_panel.gd").new()
 var book=preload("res://record_book.gd").new()
@@ -285,7 +286,7 @@ func guide():
 		["North Road and escorts","N outside combat"],
 		["Northgate village","U outside combat"],
 		["Company records","P outside combat"],
-		["Production orders","Y outside combat"]]
+		["Production / almanac","Y / O outside combat"]]
 	for i in rows.size():
 		var y=205+20*i
 		text_at(rows[i][0],421,y,279,22,FADED,TEXT,HORIZONTAL_ALIGNMENT_LEFT)
@@ -296,6 +297,9 @@ func guide():
 func _draw():
 	if not game.active: return
 	areas.clear()
+	if game.work.panel=="almanac":
+		almanac.draw(self)
+		return
 	if game.work.panel=="records":
 		book.draw(self)
 		return
@@ -412,6 +416,9 @@ func stock_panel():
 	if game.clock-w.last_change<2.2:
 		panel(Rect2(345,96,222,35))
 		text_at(w.last_gain,345,120,222,19,LIGHT)
+	else:
+		button("almanac",Rect2(344,96,224,36),game.seasons.today()+"   [O]",false,15)
+		jewel(Vector2(361,114),5,game.seasons.TINT[game.seasons.season])
 	button("packs",Rect2(876,26,152,42),"Packs   [I]",w.panel=="packs",16)
 	button("build",Rect2(1039,26,156,42),"Build   [B]",w.panel=="build" or w.recipe>=0,16)
 
@@ -463,7 +470,8 @@ func resource_marks():
 		if pos.x>1175 and pos.y<(488 if game.trail.escorting else 361): continue
 		var hours=ceili((site.due-game.clock)/game.life.HOUR)
 		panel(Rect2(pos-Vector2(48,14),Vector2(96,28)),INK,REST_COLOR if hours<=0 else EDGE)
-		text_at("Ripe" if hours<=0 else "%d h"%hours,pos.x-45,pos.y+6,90,17,REST_COLOR if hours<=0 else LIGHT,DISPLAY)
+		var crop_label="Ripe" if hours<=0 else "%d h"%hours
+		text_at("%s  •  %d"%[crop_label,site.harvest_size],pos.x-45,pos.y+6,90,16,REST_COLOR if hours<=0 else LIGHT,DISPLAY)
 	for m in game.members:
 		if m.current==null or m.current.kind in [2,3,6]: continue
 		var duration=4.0 if m.current.kind==5 else (2.0 if m.current.kind==4 else 1.0)
@@ -1141,14 +1149,15 @@ func market_panel():
 		text_at("Build a marketplace for better",135,612,304,20,FADED)
 		text_at("prices and longer visits.",135,636,304,20,FADED)
 	button("market_focus",Rect2(153,664,265,45),"View marketplace" if m.stall else "View roadside stop",false,15)
-	for j in 3:
-		button("shop/"+str(j),Rect2(473+j*282,164,271,51),["Trade","Contracts","Recruit"][j],m.tab==j,18)
+	for j in 4:
+		var tab=[0,3,1,2][j]
+		button("shop/"+str(tab),Rect2([473,656,870,1101][j],164,[174,205,222,207][j],51),["Trade","Workshops","Contracts","Recruit"][j],m.tab==tab,17)
 	match m.tab:
-		0: trade_rows(m,live)
+		0,3: trade_rows(m,live)
 		1: order_rows(m,live)
 		2: recruit_rows(m,live)
 	line(Vector2(129,753),Vector2(1308,753))
-	var hint=["Equipment trades use the shared rack. Return personal gear in the armoury first.","Orders draw from camp storage. The buyer pays the full reward on delivery.","New recruits join permanently with their own gear. Build enough beds for everyone."][m.tab]
+	var hint=["Equipment trades use the shared rack. Return personal gear in the armoury first.","Orders draw from camp storage. The buyer pays the full reward on delivery.","New recruits join permanently with their own gear. Build enough beds for everyone.","Shift-click to trade five. Available stock excludes ingredients reserved by workers."][m.tab]
 	if not live: hint="The market is closed. The next visit starts at 08:00."
 	text_at(m.note if m.note else hint,133,797,1175,22,LIGHT if m.note else FADED)
 
@@ -1159,20 +1168,36 @@ func decorate_stand(x,y,w):
 		draw_rect(Rect2(dx,y,w/11.0+0.6,18),tint)
 		draw_colored_polygon(PackedVector2Array([Vector2(dx,y+18),Vector2(dx+w/22.0,y+28),Vector2(dx+w/11.0,y+18)]),tint.darkened(0.10))
 
+func trade_icon(m,id,x,y):
+	if id<m.PRODUCE:
+		if id<3: icon([0,1,5][id],Vector2(x,y),1.06)
+		else: item_icon(id-3,Vector2(x,y))
+	elif id<m.REFINED: production_panel.icon(self,id-m.PRODUCE,x,y)
+	else:
+		works.h=self
+		works.material(id-m.REFINED,Vector2(x,y))
+
 func trade_rows(m,live):
-	for c in [["Goods",504,163],["In camp",706,110],["Trader",828,104],["Buy",967,150],["Sell",1141,148]]:
+	var workshop=m.tab==3
+	var wanted=m.demand(m.visit)[1]
+	var start=m.PRODUCE if workshop else 0
+	var count=m.goods.size()-start if workshop else m.PRODUCE
+	for c in [["Goods",504,163],["Available" if workshop else "In camp",706,110],["Trader",828,104],["Buy",967,150],["Sell",1141,148]]:
 		text_at(c[0],c[1],251,c[2],16,GOLD,DISPLAY)
-	for i in 10:
-		var y=265+i*47
-		if i%2==0: draw_rect(Rect2(473,y,835,46),Color("1a2924"))
-		if i<3: icon([0,1,5][i],Vector2(507,y+23),1.06)
-		else: item_icon(i-3,Vector2(507,y+23))
+	for row in count:
+		var i=start+row
+		var y=265+row*47
+		if i==wanted:
+			draw_rect(Rect2(473,y,835,46),Color("433827"))
+			jewel(Vector2(483,y+23),5,GOLD)
+		elif row%2==0: draw_rect(Rect2(473,y,835,46),Color("1a2924"))
+		trade_icon(m,i,507,y+23)
 		text_at(m.label(i),545,y+30,185,22,IVORY,TEXT,HORIZONTAL_ALIGNMENT_LEFT)
-		text_at(str(m.owned(i)),706,y+30,110,22,LIGHT if m.owned(i) else EDGE)
+		text_at(str(m.available(i)),706,y+30,110,22,LIGHT if m.available(i) else EDGE)
 		text_at(str(m.goods[i]),828,y+30,104,22,FADED)
 		for j in 2:
 			var price=m.price(i,j==0)
-			var ok=live and ((m.goods[i]>0 and m.silver>=price) if j==0 else (m.owned(i)>0 and m.funds>=price))
+			var ok=live and ((m.goods[i]>0 and m.silver>=price) if j==0 else (m.available(i)>0 and m.funds>=price))
 			var rect=Rect2(967+174*j,y+5,150,36)
 			var hot=rect.has_point(game.cursor)
 			areas[("buy/" if j==0 else "sell/")+str(i)]=rect
@@ -1181,29 +1206,35 @@ func trade_rows(m,live):
 			coin(Vector2(rect.position.x+90,y+23),8)
 			text_at(str(price),rect.position.x+103,y+30,38,20,SILVER if ok else Color("86918a"))
 
+	if workshop:
+		panel(Rect2(473,658,835,74),Color("292d22"),EDGE)
+		jewel(Vector2(505,695),7,GOLD)
+		text_at("In demand   •   "+m.label(wanted),532,689,480,20,LIGHT,DISPLAY,HORIZONTAL_ALIGNMENT_LEFT)
+		text_at("Worth 1 extra silver today. Tomorrow’s buyer wants "+m.label(m.demand(m.visit+1)[1]).to_lower()+".",532,714,576,19,FADED,TEXT,HORIZONTAL_ALIGNMENT_LEFT)
+		button("shop/1",Rect2(1110,675,177,40),"View orders",false,15)
+
 func order_rows(m,live):
-	text_at("Supply orders",474,265,460,24,IVORY,DISPLAY,HORIZONTAL_ALIGNMENT_LEFT)
-	text_at("Due today at %02d:00"%m.closing(),924,265,380,21,GOLD,TEXT,HORIZONTAL_ALIGNMENT_RIGHT)
-	for i in 2:
-		var y=294+i*220
-		var job=m.CONTRACTS[m.vendor][i]
-		var count=m.owned(job[1])
-		panel(Rect2(473,y,835,198),Color("1c2b25"),EDGE)
-		draw_circle(Vector2(558,y+96),54,INK)
-		draw_arc(Vector2(558,y+96),54,0,TAU,48,EDGE,2)
-		if job[1]<3: icon([0,1,5][job[1]],Vector2(558,y+96),2.65)
-		else: item_icon(job[1]-3,Vector2(558,y+96))
-		text_at(job[0],644,y+53,384,23,LIGHT,DISPLAY,HORIZONTAL_ALIGNMENT_LEFT)
-		text_at("Deliver %d × %s"%[job[2],m.label(job[1])],644,y+93,395,22,IVORY,TEXT,HORIZONTAL_ALIGNMENT_LEFT)
-		text_at("%d / %d in storage"%[count,job[2]],644,y+132,381,19,FADED,TEXT,HORIZONTAL_ALIGNMENT_LEFT)
-		meter(644,y+148,302,minf(100,count*100.0/job[2]),REST_COLOR)
-		coin(Vector2(1092,y+60),12)
-		text_at("%d silver"%job[3],1102,y+69,158,22,SILVER,DISPLAY)
+	text_at("Supply orders",474,258,460,23,IVORY,DISPLAY,HORIZONTAL_ALIGNMENT_LEFT)
+	text_at("Due today at %02d:00"%m.closing(),924,258,380,21,GOLD,TEXT,HORIZONTAL_ALIGNMENT_RIGHT)
+	for i in m.orders.size():
+		var y=288+i*153
+		var job=m.contract(i)
+		var count=m.available(job[1])
+		panel(Rect2(473,y,835,143),Color("1c2b25") if i!=2 else Color("302e22"),EDGE)
+		draw_circle(Vector2(540,y+70),38,INK)
+		draw_arc(Vector2(540,y+70),38,0,TAU,48,EDGE,2)
+		trade_icon(m,job[1],540,y+70)
+		text_at(job[0],605,y+38,400,22,LIGHT,DISPLAY,HORIZONTAL_ALIGNMENT_LEFT)
+		text_at("Deliver %d × %s"%[job[2],m.label(job[1])],605,y+71,395,22,IVORY,TEXT,HORIZONTAL_ALIGNMENT_LEFT)
+		text_at("%d / %d available"%[count,job[2]],605,y+103,381,19,FADED,TEXT,HORIZONTAL_ALIGNMENT_LEFT)
+		meter(605,y+116,332,minf(100,count*100.0/job[2]),REST_COLOR)
+		coin(Vector2(1092,y+39),12)
+		text_at("%d silver"%job[3],1102,y+47,158,22,SILVER,DISPLAY)
 		var state=m.orders[i]
 		if live and state<2:
-			button(("sign/" if state==0 else "deliver/")+str(i),Rect2(1033,y+105,243,51),"Accept order" if state==0 else "Deliver",state==1,16)
+			button(("sign/" if state==0 else "deliver/")+str(i),Rect2(1033,y+79,243,56),"Accept order" if state==0 else "Deliver",state==1,16)
 		else:
-			text_at("Paid" if state==2 else ("Expired" if state==3 else "Closed"),1033,y+141,243,21,REST_COLOR if state==2 else FADED,DISPLAY)
+			text_at("Paid" if state==2 else ("Expired" if state==3 else "Closed"),1033,y+111,243,21,REST_COLOR if state==2 else FADED,DISPLAY)
 
 func recruit_rows(m,live):
 	text_at("Available for hire",474,265,498,24,IVORY,DISPLAY,HORIZONTAL_ALIGNMENT_LEFT)

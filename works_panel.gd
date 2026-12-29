@@ -72,7 +72,11 @@ func benefit(t,level):
 		2: return "%d beds"%(1+level)
 		3: return "Heal %d HP per second"%(3+2*(level-1))
 		4: return "Market open until %d:00"%(20+level)
-		5: return "Wheat in %d h, vegetables in %d h"%[w.game.production.hours(5,level),w.game.production.hours(5,level,1)]
+		5:
+			var wheat=w.game.production.hours(5,level)
+			var veg=w.game.production.hours(5,level,1)
+			if not wheat: return "Winter vegetables in %d h"%veg if veg else "Winter sowing needs tier II"
+			return "Wheat in %d h, vegetables in %d h"%[wheat,veg]
 		8: return "Reset snares in %d h"%w.game.production.hours(8,level)
 		_: return "%d%% of base processing time"%(120-20*level)
 

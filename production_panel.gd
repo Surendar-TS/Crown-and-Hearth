@@ -11,7 +11,8 @@ var p
 func left(label,x,y,width,size,color,display=false):
 	h.text_at(label,x,y,width,size,color,h.DISPLAY if display else h.TEXT,HORIZONTAL_ALIGNMENT_LEFT)
 
-func icon(k,x,y):
+func icon(hud,k,x,y):
+	h=hud
 	var v=Vector2(x,y)
 	match k:
 		0:
@@ -50,15 +51,18 @@ func status(row,busy,crew):
 		if m.jobs.any(func(t):return t!=null and t.kind==p.FIRST+row): return [g.TITLES[i]+" en route",GREEN]
 	var found=false
 	var open=false
+	var suitable=false
 	var soon=INF
 	var own=INF
 	for task in p.tasks:
 		if task.kind!=p.FIRST+row: continue
 		found=true
 		var site=p.stations[task.pos]
+		if spec.site!=p.FARM or p.hours(p.FARM,site.tier,row): suitable=true
 		if spec.site==p.FARM and site.crop>=0:
 			if site.crop==row: own=minf(own,site.due)
 			continue
+		if spec.site==p.FARM and not p.hours(p.FARM,site.tier,row): continue
 		if spec.site==p.LODGE and site.due>g.clock:
 			soon=minf(soon,site.due)
 			continue
@@ -67,6 +71,7 @@ func status(row,busy,crew):
 	if own<INF:
 		if own<=g.clock: return ["Ripe for harvest",GREEN] if crew else ["Assign crew",h.GOLD]
 		return ["Growing   •   %d h"%ceili((own-g.clock)/g.life.HOUR),GREEN]
+	if not suitable: return ["Wait for spring" if row==p.WHEAT else "Needs tier II",h.GOLD]
 	if not open and soon<INF: return ["Reset in %d h"%ceili((soon-g.clock)/g.life.HOUR),h.GOLD]
 	if not p.orders[row]: return ["Idle",h.FADED]
 	if not crew: return ["Assign crew",h.GOLD]
@@ -98,7 +103,7 @@ func draw(hud):
 		left(g.life.ROLES[g.members[i].role],x+53,261,span-60,16,GREEN if active else h.FADED)
 	for k in 6:
 		var x=246+k*160
-		icon(k,x+15,301)
+		icon(h,k,x+15,301)
 		left(p.ITEMS[k],x+35,307,95,18,h.IVORY)
 		h.text_at(str(p.goods[k]),x+111,308,39,20,h.LIGHT)
 		if k<5: h.line(Vector2(x+154,286),Vector2(x+154,316),RULE)
@@ -113,7 +118,11 @@ func draw(hud):
 		left(spec.name,258,y+26,191,20,h.IVORY)
 		var label="Watchfire" if spec.site==p.FIRE else g.work.RECIPES[spec.site].name
 		left(label,455,y+26,165,19,h.FADED)
-		left(spec.result,626,y+26,239,19,h.IVORY)
+		var result=spec.result
+		if spec.site==p.FARM:
+			var amount=g.seasons.YIELDS[g.seasons.season][i]
+			result="%d %s per plot"%[amount,p.ITEMS[i].to_lower()] if amount else "No winter sowing"
+		left(result,626,y+26,239,19,h.IVORY)
 		var state=status(i,busy,crew)
 		left(state[0],867,y+26,169,19,state[1])
 		h.button("batch/less/"+str(i),Rect2(1044,y+4,40,32),"−",false,18)

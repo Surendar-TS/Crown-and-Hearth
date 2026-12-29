@@ -1,16 +1,16 @@
-# Crown & Hearth | v1.3.2 project handoff
+# Crown & Hearth | v1.3.3 project handoff
 
-**Current milestone** — Farming and production<br>
+**Current milestone** — Seasonal farming and trade<br>
 **Entry point** — `project.godot` → `workshop.tscn` → `workshop.gd`  
 **Tested runtime** — Godot 4.7.2 standard edition, GDScript, Compatibility renderer  
-**State** — Playable single-player prototype. Save format 14 reads versions 5–14. No follow-up milestone has been approved.
+**State** — Playable single-player prototype. Save format 15 reads versions 5–15. No follow-up milestone has been approved.
 
 ## Start here in a new session
 
 This folder contains the editable game, player guide, this handoff, scripts, assets, font licences and tests. Everything needed to continue development is in the repository root. The old conversation, earlier archives, screenshots and video are optional. Player saves live outside the project.
 
 1. Clone the repository to a writable directory. Keep the directory structure and filename case. In Godot Project Manager import `project.godot`. Wait for the first asset import and press **F5**. The mostly empty editor scene is expected. The world is created at runtime.
-2. Read [README.md](README.md) for the player guide, controls, recipes, quest walkthroughs and all 22 test commands. Read the sections below before changing saves, the roster or simulation timing.
+2. Read [README.md](README.md) for the player guide, controls, recipes, quest walkthroughs and all 26 test commands. Read the sections below before changing saves, the roster or simulation timing.
 3. Play the short check below. Run the relevant tests before and after making changes. A new game starts at every launch. Load an existing camp explicitly with **K**.
 4. Keep a clean copy of the source and a separate backup of any important saves. This repository contains a source release. It has no compiled executable, platform export presets, editor cache, external add-ons, server dependency or bundled personal saves.
 
@@ -30,6 +30,7 @@ The project declares Godot 4.4 features. Use 4.7.2 to reproduce this release. Ot
 - **Progression** — Select Edwin alone, right-click a fresh pine and allow two automatic hauling trips. Use 2× if desired. Eight timber should give him 48 Forestry XP. Press P. He should be level 2, Forestry rank 2, with one unspent point. Choose Forestry, open Attributes and confirm Strength. His starting sword should now show 21 damage. Check History. A bonus costs 5 silver and locks for that person until midnight.
 - **Stories** — Let the next full hour pass after Edwin earns Forestry rank 1. Click Stories. Pick one reply and switch profiles to cancel. Return to Edwin, choose a benefit and confirm. Look for the entry in History and hover the skill to check its new speed. Save and reload to verify the outcome.
 - **Camp** — Select a miner for a rock. Press B with builders selected. Place the storehouse off the road for six delivered timber and four stone. Stop and resume partway through. Look at each worker’s own Building XP. I opens packs and J sets duties. L opens the armoury. The highlighted crafter earns Smithing XP.
+- **Seasons** — O opens the almanac. M from there opens workshop trade. Try the [day-one wheat order](README.md#sell-your-first-harvest). The merchant leaves at 18:00 without a marketplace.
 - **Production** — Open Workshops in B. Build a farm with three timber and one stone. Press Y, assign a producer and queue vegetables and stew. Look for three more meals and one spare vegetable after harvest.
 - **Combat** — V opens the raid briefing. Call the raid, direct the group at the Reaver and press Space. Z braces. Right-click a downed ally with a standing helper selected. After the result, check Hugo’s Archery progress and the history of the helper. P is locked during an active fight.
 - **Persistence** — Save to a spare slot with K. Reload it and check the company, training, resources and clock. Switch to the creator with C and return to Company. Edwin’s appearance may change, but his record and equipment must survive.
@@ -59,6 +60,15 @@ The art is original, faceted low-poly 3D. The hair uses stepped shapes. Bodies a
 | 1.2 | Seven companion stories, fourteen replies with lasting effects, a field shortcut, a fourth Records page and saved decisions |
 | 1.3.1 | Renewable timber and stone, planks and cut stone, new duties, production targets, building upgrades, demolition and salvage |
 | 1.3.2 | Wheat and vegetables, windmills, bakeries, hunting lodges, tanneries, automatic harvests, shared ingredients and production queues |
+| 1.3.3 | Four seasons, changing terrain and growing rules, farmer’s almanac, workshop trade, bulk purchases and seasonal contracts |
+
+## Seasonal farming and trade
+
+The [seasonal guide](README.md#seasonal-farming-and-trade) covers timings and prices. The day counter is zero-based internally. The same midnight changes both the visitor and the season. Each season spans two days. The eight daily premiums and bulk contracts follow the demand array in `market.gd`. Keep this rotation aligned with the year. The almanac pauses the world. Its buttons switch to live Production or the paused Workshops tab at the travelling market.
+
+Sowing checks eligibility at dispatch and completion. An unfinished wheat batch that crosses into winter retains its order. Set `harvest_size` and the deadline only at planting, then clear both after harvest. Winter delays new wheat until spring and permits vegetables on tier II and III farms. Check for a standing crop before applying seasonal restrictions. The growing timer and harvest size survive upgrades, season changes and reloads.
+
+Market IDs 0–9 remain shared with Northgate. IDs 10–15 address production stock and 16–17 address refined stock. New trade and contracts are exclusive to travelling merchants. When selling or delivering, use `market.available` to protect ingredients reserved by active and travelling workers. Subtract a batch only at successful completion. Bulk trades check the full quantity, balance and purse before any transfer. Order 2 is the daily demand contract. Its payout uses the same one-time state and closing rules as the two original requests.
 
 ## Farming and production
 
@@ -163,6 +173,7 @@ All paths below are relative to this folder. Scripts are loaded directly with `p
 | `settlement.gd` | Camp clock, meals, rest, beds, foraging, cooking and idle duty dispatch |
 | `armoury.gd` | Personal kits, equipment transfers, shared rack, effective damage and protection, smithing prices, crafting and spoils |
 | `raid.gd` | Camp and field encounters, combat AI, attacks, shots, aid, loot timer, result and combat restore |
+| `seasons.gd`, `seasons.gdshader`, `almanac.gd` | Calendar, planting eligibility, growing time, yield, seasonal landscape and illustrated guide |
 | `market.gd` | Travelling stock, contracts, silver, hire order, recruit setup and material trade accounting |
 | `expedition.gd`, `northland.gd` | Road journal, fog, travel, patrols, escort, caches and northern meshes |
 | `village.gd`, `borough.gd` | Northgate access, NPC schedules, dialogue, quests, trading, reputation, inn, forge and village geometry |
@@ -173,7 +184,7 @@ All paths below are relative to this folder. Scripts are loaded directly with `p
 
 ### Data flow and invariants
 
-**Time and input.** Company owns simulation time. One game hour takes 16 simulated seconds, one day 384 seconds. Speeds are ½×, 1×, 2× and 8×. The physics loop subdivides fast speeds and exits when a fight or event pauses. The creator, help, ledger, briefing, armoury, market, expedition journal, village and Records stop simulation. Packs, Build, Jobs and Production allow it to run. Use the simulation clock for gameplay and wall time only for presentation. `step` advances directly, even from tests while paused. Test the modal gate through `_physics_process`.
+**Time and input.** Company owns simulation time. One game hour takes 16 simulated seconds, one day 384 seconds. Speeds are ½×, 1×, 2× and 8×. The physics loop subdivides fast speeds and exits when a fight or event pauses. The creator, help, ledger, briefing, armoury, market, expedition journal, village, almanac and Records stop simulation. Packs, Build, Jobs and Production allow it to run. Use the simulation clock for gameplay and wall time only for presentation. `step` advances directly, even from tests while paused. Test the modal gate through `_physics_process`.
 
 **UI.** The design space is 1440 × 900, scaled with aspect kept. The default window is 1296 × 810. Input routes through Interface and Company. The HUD registers action strings against rectangles during drawing. A new modal should block world input and time, preserve the underlying pause state and clear drag/rotation state. After opening a panel in a test wait for a process frame and a rendered frame before clicking. Records shares the outfit viewport with Gear.
 
@@ -199,9 +210,9 @@ Deduct construction materials once at placement. Preserve site progress across S
 
 Use **K** for three local settlement slots. Overwriting and loading require confirmation. There is no autosave. Use Godot’s **Project → Open User Data Folder** to find `user://briarwood_1.dat`, `briarwood_2.dat` and `briarwood_3.dat`. The creator’s S key writes `user://character.json` independently. A settlement stores its own leader style. Loading a camp leaves the separate appearance file intact. Changing the project name changes the default user-data location.
 
-**Backup before migration.** Copy the slot files with the game closed. Open the original in v1.3.2 and write the result to another slot. Check the party, camp and jobs after reloading. An older game may reject a v1.3.2 slot. To roll back, use the previous build with the untouched backup. Moving only the project folder to another computer carries no saved playthrough.
+**Backup before migration.** Copy the slot files with the game closed. Open the original in v1.3.3 and write the result to another slot. Check the party, camp and jobs after reloading. An older game may reject a v1.3.3 slot. To roll back, use the previous build with the untouched backup. Moving only the project folder to another computer carries no saved playthrough.
 
-| Save version | Restore behaviour in v1.3.2 |
+| Save version | Restore behaviour in v1.3.3 |
 | --- | --- |
 | 5 | Camp, leader, clock, needs, tasks and building state. No active raid |
 | 6 | Adds battle state. Pre-7 characters receive the original melee loadouts and starter rack |
@@ -213,6 +224,7 @@ Use **K** for three local settlement slots. Overwriting and loading require conf
 | 12 | Adds integer `story` to each career. −2 means locked, −1 waiting, 0 or 1 the confirmed reply. Older saves start locked and use existing achievements at the next hourly check outside battle. Version 11 retains all career data |
 | 13 | Adds site tier, per-node regrowth deadlines, refined stock, refill goals and renewal totals. Earlier saves default to tier I for finished buildings and zero for unfinished sites. Empty nodes start a full timer at the restored clock. Initial goals are four each |
 | 14 | Adds six ingredient counts, nine order counts, dispatch cursor, site crop and deadline. Older saves start with empty production queues and ingredients. Register workplaces before resolving unit tasks |
+| 15 | Stores planted yields, 18 merchant stock counts and three orders. The calendar follows the saved clock. Format 14 keeps its original four wheat or three vegetables and deadlines. Older markets retain their original stock and orders and receive the visitor’s additional workshop goods and one new request |
 
 **Storage.** `snapshots.gd` captures value data, serialises it with Godot’s Variant format and prepends a 32-byte SHA-256 checksum for corruption detection. The writer flushes a temporary file before renaming it. Read checks include length, checksum, version, required collections, hire uniqueness, roster sizes, paired jobs, valid profile IDs, XP and point limits, focus category and unlocks, log structure, story state and arrow owner bounds. Treat these as local game files. The checksum does not authenticate a sender.
 
@@ -220,17 +232,17 @@ Use **K** for three local settlement slots. Overwriting and loading require conf
 
 **Career payload.** Each record stores `id`, `story`, nine `skills`, three `spent` values, two `focus` indices (−1 means empty), `morale`, `loyalty`, `paid` (zero-based market day or −1), `work` (fractional build credit), `wins`, `downs` and `log` rows of timestamp and text. Levels, points, traits and effective stats are derived. Open panels, pending training and story confirmations, notifications and unplaced previews are transient.
 
-**Compatibility hazards.** Resource quantities depend on original map order. Keep northern decorations out of the labour array. Stable positions matter for existing queued work. Do not reorder IDs for recipes, skills, gear or recruits without explicit conversion. If changing the schema, bump the format, keep readers through 14, update validation and test earlier versions with copies. Reordering initialisation can break hire identities, a field battle’s cargo target or the first timestamp.
+**Compatibility hazards.** Resource quantities depend on original map order. Keep northern decorations out of the labour array. Stable positions matter for existing queued work. Do not reorder IDs for recipes, skills, gear or recruits without explicit conversion. If changing the schema, bump the format, keep readers through 15, update validation and test earlier versions with copies. Reordering initialisation can break hire identities, a field battle’s cargo target or the first timestamp.
 
 ## Verification and release
 
-All **twelve simulation scripts and twelve graphical scripts passed** on Linux in Godot 4.7.2 with the Compatibility renderer for graphics. The production check ran two plots and two hunts through all nine recipes, producing 21 meals, a spare vegetable and one gambeson. It also covered both upgrades on every workshop, interrupted milling and reloads. A v1.3.1 camp retained a tier II storehouse, supplies, careers and time through a version 14 round trip. A fresh camp gathered two pines and one rock, processed three planks and two cut stone, upgraded a storehouse to tier II and kept the faster batch time after reloading. The v1.3.1 migration check used a real v1.2 save with a felled tree, completed cot, pending sleep order and confirmed story. The migrated camp passed a version 13 round trip. The v1.2 migration check used a six-person save created in v1.1 during a raid. The new build loaded the battle, preserved the roster and XP, resolved Edwin’s story after victory and reloaded the resulting version 12 save. Earlier v1.1 migration checks loaded one sample from each version 5 through 10, opened Records and wrote and read a version 11 slot. Cases included a v0.9 ambush, a v1.0 Sigrid hire and an in-flight arrow without an owner. Historical fixtures are outside the project. Coverage is limited to those samples.
+All **thirteen simulation scripts and thirteen graphical scripts passed** on Linux in Godot 4.7.2 with the Compatibility renderer for graphics. The seasonal test advanced across the full year and checked planting, harvests, winter restrictions, spring recovery, saved yields, bulk trades, stock reservations, daily premium orders and expiry. A real v1.3.2 save with both crop types and active production reloaded in format 15 and completed its pending orders. A fresh camp bought building supplies, built a farm, grew four wheat and delivered Spring seed for 19 silver before closing. The production check ran two plots and two hunts through all nine recipes, producing 21 meals, a spare vegetable and one gambeson. It also covered both upgrades on every workshop, interrupted milling and reloads. A v1.3.1 camp retained a tier II storehouse, supplies, careers and time through a version 14 round trip. A fresh camp gathered two pines and one rock, processed three planks and two cut stone, upgraded a storehouse to tier II and kept the faster batch time after reloading. The v1.3.1 migration check used a real v1.2 save with a felled tree, completed cot, pending sleep order and confirmed story. The migrated camp passed a version 13 round trip. The v1.2 migration check used a six-person save created in v1.1 during a raid. The new build loaded the battle, preserved the roster and XP, resolved Edwin’s story after victory and reloaded the resulting version 12 save. Earlier v1.1 migration checks loaded one sample from each version 5 through 10, opened Records and wrote and read a version 11 slot. Cases included a v0.9 ambush, a v1.0 Sigrid hire and an in-flight arrow without an owner. Historical fixtures are outside the project. Coverage is limited to those samples.
 
 [README.md](README.md#verification) lists all commands. Use a debug-capable Godot editor binary so GDScript assertions run. The graphical scripts require a display at 1440 × 900. The `--audio-driver Dummy` flag is fine for these tests. Example focused checks after import follow.
 
 ```sh
-godot --headless --script res://tests/production.gd
-godot --resolution 1440x900 --audio-driver Dummy --script res://tests/production_controls.gd
+godot --headless --script res://tests/seasons.gd
+godot --resolution 1440x900 --audio-driver Dummy --script res://tests/seasons_controls.gd
 ```
 
 | Area | Simulation script | Graphical script | Regression to watch |
@@ -247,6 +259,7 @@ godot --resolution 1440x900 --audio-driver Dummy --script res://tests/production
 | Stories | stories | stories_controls | Hourly and battle gates, shortcut, confirmation, four and six portraits, perks, history rollover, migration and saved ammunition |
 | Foundations | foundations | foundations_controls | Automatic limits, renewal, interrupted upgrades, salvage, rebuilding, group assignment and service cleanup |
 | Production | production | production_controls | Growth, snares, workshop tiers, meals, armour, reservations, interruption, reloading, six crew and combat lock |
+| Seasons | seasons | seasons_controls | Almanac, eight-day cycle, crops across seasons, bulk trades, daily contracts, paid state and reservation protection |
 
 Expect PASS output or `failures: 0` from routes. Check for script errors as well as exit status. An assertion can leave the engine running. Use a timeout in automation. Tests use separate slot prefixes. For new save tests, follow the unique prefix and cleanup pattern in `tests/market.gd`. The route run recorded 128 close pair observations below 44 cm over 20,551 simulation steps with zero failed routes. This is a remaining movement issue.
 
@@ -259,7 +272,7 @@ Expect PASS output or `failures: 0` from routes. Check for script errors as well
 
 ### Known limits and next decisions
 
-This is a finite sandbox with a flat map, one pass, one road and one outdoor village. There are no interiors, multiplayer, permanent death, dismissals, wages or building relocation. Armoury crafting, trade and inn effects are immediate. Workshop orders take time. Hunting uses snares. There are no roaming animals or seasons. Ingredients are shared and cannot be traded. Camp supplies are shared remotely. Only wood, stone and berries renew in place. Stumps and rubble keep their footprints. Berries regrow. Cart movement follows the road without vehicle collision. Battles have three enemies, with no friendly fire. Characters can briefly overlap in bottlenecks. Some equipment and clothing combinations clip during motion. The build has no finished audio pass. Long campaigns, balance beyond the sample runs, other operating systems and standalone exports remain unverified.
+This is a finite sandbox with a flat map, one pass, one road and one outdoor village. There are no interiors, multiplayer, permanent death, dismissals, wages or building relocation. Armoury crafting, trade and inn effects are immediate. Workshop orders take time. Hunting uses snares. There are no roaming animals. Seasons follow a fixed calendar. Workshop goods can be traded with travelling merchants. Northgate has its own narrower catalogue. Camp supplies are shared remotely. Only wood, stone and berries renew in place. Stumps and rubble keep their footprints. Berries regrow. Cart movement follows the road without vehicle collision. Battles have three enemies, with no friendly fire. Characters can briefly overlap in bottlenecks. Some equipment and clothing combinations clip during motion. The build has no finished audio pass. Long campaigns, balance beyond the sample runs, other operating systems and standalone exports remain unverified.
 
 A useful next playtest is to compare a generalist against a specialist through one camp day, a raid and a return trip. Record how often points are earned, whether spending is understandable and whether shortages change the chosen duties. Compare both replies to a story by reloading a spare slot. Check whether the effects feel distinct. Movement and equipment clipping also remain open for work. The next milestone is open.
 
@@ -267,9 +280,9 @@ A useful next playtest is to compare a generalist against a specialist through o
 
 1. Update `config/version` in `project.godot`, README and this handoff. Keep save schema changes explicit.
 2. Run the simulation and control tests. Check both four- and six-person layouts. Verify representative old slots before claiming compatibility.
-3. From the repository root, package the committed source with `git archive --format=zip --prefix=Crown/ -o ../Crown-Hearth-v1.3.2.zip HEAD` using the intended new filename. Exclude local saves, scratch files, logs and exports. Retain both Markdown files, the fonts and their licences.
+3. From the repository root, package the committed source with `git archive --format=zip --prefix=Crown/ -o ../Crown-Hearth-v1.3.3.zip HEAD` using the intended new filename. Exclude local saves, scratch files, logs and exports. Retain both Markdown files, the fonts and their licences.
 4. Extract to a clean directory, import, launch with F5, test a new camp and a save round trip. Keep the previous release and original saves intact.
 
 ### Suggested message for a new chat
 
-> I’m continuing Crown & Hearth from this v1.3.2 Godot source repository. Read HANDOVER.md and README.md first. Use the existing project and preserve its medieval low-poly art, tactical company controls and save compatibility. Check the current build before changing it. My next priority is [describe the feature or playtest]. Deliver the updated source ZIP with both Markdown files updated, test results and any remaining limitations.
+> I’m continuing Crown & Hearth from this v1.3.3 Godot source repository. Read HANDOVER.md and README.md first. Use the existing project and preserve its medieval low-poly art, tactical company controls and save compatibility. Check the current build before changing it. My next priority is [describe the feature or playtest]. Deliver the updated source ZIP with both Markdown files updated, test results and any remaining limitations.

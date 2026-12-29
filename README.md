@@ -1,4 +1,4 @@
-# Crown & Hearth v1.3.2 • Farming and production
+# Crown & Hearth v1.3.3 • Seasonal farming and trade
 
 A real-time tactical company and settlement prototype for four to six companions in Godot 4. Tested with Godot 4.7.2, standard edition, Compatibility renderer. No external assets or add-ons are needed.
 
@@ -6,20 +6,44 @@ A real-time tactical company and settlement prototype for four to six companions
 
 In Godot Project Manager, choose **Import** and open `project.godot` from the repository root. Press F5 to play. The world and characters are generated at runtime, so the editor scene looks empty before you press Play.
 
+## Seasonal farming and trade
+
+Click the season below the stockpile or press **O** for the **Farmer’s almanac**. It pauses time, shows the growing calendar and lists what the travelling merchants will pay extra for each day. **Y** takes you to Production. **M** from the almanac opens workshop trade.
+
+The year lasts eight days, with two days per season. Seasons change at midnight. A full year takes 6 minutes 24 seconds at 8×. The table shows tier I growing times except for winter vegetables, which require a tier II farm.
+
+| Season | Wheat | Vegetables | First day in demand | Second day in demand |
+| --- | --- | --- | --- | --- |
+| Spring | 4 in 7 h | 3 in 5 h | Wheat | Planks |
+| Summer | 6 in 5 h | 3 in 5 h | Flour | Meat |
+| Autumn | 4 in 7 h | 5 in 4 h | Vegetables | Hides |
+| Winter | Sowing waits | 3 in 7 h at tier II | Leather | Cut stone |
+
+Each farm upgrade saves one game hour. Tier III winter vegetables take six hours. Finishing planting fixes both the growing time and the yield. A summer crop ripening in autumn still gives six wheat. The field marker shows the time left and the size of the harvest. Producers collect ripe crops even in winter. If frost arrives before planting finishes, blocked orders stay queued. The crew can take other jobs and resume planting when conditions permit.
+
+### Sell your first harvest
+
+1. On day one, press Space to pause at 09:00. Open **M** and buy **3 timber and 1 stone** for 18 silver. Accept **Spring seed** in Contracts. Close the market.
+2. Select everyone and press R to run. Open **B → Workshops**, choose a farm and place it just inside the camp gate. Resume play. Once built, press **Y**, give Edwin the Producer duty and queue **Sow wheat** once. Leave **Mill flour** at zero. Aim to finish planting by 10:30 to allow for growth and harvest before the merchant leaves at 18:00.
+3. When the wheat reaches storage, open **M → Contracts**. Deliver all four wheat for **19 silver**. Selling them individually at the roadside during spring’s first day would earn 12. The contract pays once and uses the same wheat as milling.
+4. Open **M → Workshops** to trade any of the six ingredients, planks or cut stone. The gold diamond marks today’s premium item. Buying and selling prices for that item both rise by one silver. Tomorrow’s demand appears below the table.
+
+**Shift-click Buy or Sell** for exactly five units. If either party lacks stock or silver, nothing changes. The Available column excludes ingredients reserved by producers already travelling or working. Unassigned batches and accepted contracts reserve nothing. The Northgate village shop keeps its own stock and prices.
+
 ## Farming and production
 
-For a first harvest, grow vegetables and make stew. You only need **3 timber and 1 stone** delivered to camp.
+For a first spring harvest, grow vegetables and make stew. You only need **3 timber and 1 stone** delivered to camp.
 
 1. Select a builder. Press **B**, choose **Workshops** and place a **Farm** in the clearing. Keep the road clear. Press R to rotate the preview.
 2. Open **Production [Y]**. Click a companion’s name to give them the **Producer** duty. Changing duties cancels that person’s current orders, so let the builder finish first or choose someone else. Click their name again to return them to Manual.
 3. Click **+** once beside **Plant vegetables** and once beside **Vegetable stew**. The producer plants the field, waits five game hours, harvests three vegetables and cooks two at the watchfire. That makes three meals and leaves one vegetable. Use **8×** to watch the crop grow. Press Space to pause while planning.
-4. For bread, add a **Windmill** and **Bakery**. Queue one **Sow wheat**, two **Mill flour** and two **Bake bread** batches. One harvest yields four wheat, enough for ten meals. With a single field, planting waits until the previous crop is harvested.
+4. For bread, add a **Windmill** and **Bakery**. Queue one **Sow wheat**, two **Mill flour** and two **Bake bread** batches. One spring harvest yields four wheat, enough for ten meals. With a single field, planting waits until the previous crop is harvested.
 
 Use **+** and **−** for one batch or Shift-click for five. Each row holds up to 99 batches including work underway. A producer harvests ripe fields first, then cycles through orders and skips any that lack ingredients or a free workplace. Different people can work at different sites simultaneously. If a producer is interrupted, the unfinished batch stays on the list. To cancel it, stop the assigned worker with **X** and lower the quantity before another producer takes it. Sown crops remain in the ground until harvested or demolished.
 
 | Workplace | Build cost in timber / stone | What happens |
 | --- | --- | --- |
-| Farm | 3 / 1 | One plot grows 4 wheat in 7 hours or 3 vegetables in 5 hours |
+| Farm | 3 / 1 | In spring, one plot grows 4 wheat in 7 hours or 3 vegetables in 5 hours |
 | Windmill | 5 / 3 | Grind 2 wheat into 2 flour |
 | Bakery | 4 / 3 | Bake 2 flour into 5 meals |
 | Hunting lodge | 5 / 2 | Check woodland snares for 2 meat and 1 hide. The first hunt is ready immediately. Snares reset after 6 hours |
@@ -46,7 +70,7 @@ Each upgrade price below is **planks / cut stone**. The effects show tiers I, II
 | Hearth cottage | 4 / 2 | 6 / 4 | 2 → 3 → 4 beds |
 | Camp cot | 2 / 0 | 3 / 1 | Healing 3 → 5 → 7 HP per second |
 | Marketplace | 3 / 1 | 4 / 3 | Closing time 21:00 → 22:00 → 23:00 |
-| Farm | 2 / 1 | 3 / 2 | Wheat 7 → 6 → 5 hours, vegetables 5 → 4 → 3 hours |
+| Farm | 2 / 1 | 3 / 2 | In spring, wheat 7 → 6 → 5 hours, vegetables 5 → 4 → 3 hours |
 | Windmill | 3 / 2 | 5 / 3 | Milling takes 5 → 4 → 3 seconds |
 | Bakery | 2 / 2 | 3 / 3 | Baking takes 5 → 4 → 3 seconds |
 | Hunting lodge | 3 / 1 | 4 / 2 | Snares reset after 6 → 4 → 2 hours |
@@ -134,9 +158,9 @@ The northern woods share a continuous map with Briarwood. Scouting uncovers terr
 
 M opens the market from anywhere outside a raid. You can also click the silver coin over the trading spot. A green dot on the Market button means trade is open. Trading starts at 08:00 and normally ends at 18:00. Marta the provisioner and Oswin the ironmonger alternate days. Their wares, prices and supply orders differ. You can inspect a closed market, then leave the panel to let time advance.
 
-**Trade** buys or sells one unit per click. Purchases cost silver and depend on the trader's stock. Sales use the trader's finite purse. Timber and stone go into the shared stockpile, meals into the pantry and equipment onto the shared rack. To sell a companion's spare gear, return it to the rack in L. You can also sell loot after a victory. A new visit brings fresh goods and 100 silver in merchant funds.
+**Trade** and **Workshops** buy or sell one unit per click, or five with Shift. Purchases cost silver and depend on the trader's stock. Sales use the trader's finite purse. Timber and stone go into the shared stockpile, meals into the pantry and equipment onto the shared rack. To sell a companion's spare gear, return it to the rack in L. You can also sell loot after a victory. A new visit brings fresh goods and 100 silver in merchant funds.
 
-**Contracts** pay the listed reward once on full delivery. The order draws supplies from the same storage as trade. Accepting an order reserves no goods. Unfinished orders expire at closing with no penalty. Buyer rewards are independent of the trader's purse. During raids, trade stops and game time still counts toward deadlines.
+**Contracts** include two merchant requests and one seasonal order each day. Each pays the listed reward once on full delivery. The order draws supplies from the same storage as trade. Accepting an order reserves no goods. Unfinished orders expire at closing with no penalty. Buyer rewards are independent of the trader's purse. During raids, trade stops and game time still counts toward deadlines.
 
 **Marketplace** costs five timber and two stone. Select builders, press B, click View camp clearing and choose the Marketplace at the bottom of the list. Rotate with R before placement. A finished stall moves trading into camp, increases the price you receive by one silver per item and reduces many purchase prices. It also keeps the market open until 21:00 at tier I, 22:00 at tier II and 23:00 at tier III. Only one stall can be built.
 
@@ -194,7 +218,7 @@ Injuries, food and rest persist between camp and combat. Camp tools, building an
 
 ## Food, sleep and duties
 
-A day takes 6 minutes 24 seconds at 1×. At 8× it takes 48 seconds. The simulation stops for Space, the controls guide, the creator, the market, armoury, records, road journal, village services and save ledger. The Jobs, Build, Production and Packs panels allow time to pass unless paused.
+A day takes 6 minutes 24 seconds at 1×. At 8× it takes 48 seconds. The simulation stops for Space, the controls guide, the creator, the almanac, the market, armoury, records, road journal, village services and save ledger. The Jobs, Build, Production and Packs panels allow time to pass unless paused.
 
 Right-click a berry marker to gather one portion per worker. Each patch holds six portions and regrows eight game hours after it empties. Foragers repeat the job. Berries go straight to the shared pantry. Right-click the watchfire or use Cook with selected in J. Each batch costs two portions and makes three meals, or four with a Cooking specialisation. Cooks pause production at 12 or more meals. A hungry companion automatically eats at 35% food when a meal is available. Each meal restores up to 65 points.
 
@@ -204,7 +228,7 @@ Changing a duty replaces current orders. Woodcutters and miners start with autom
 
 ## Saving a settlement
 
-K opens three local slots under the Godot user data folder in files named briarwood_1.dat through briarwood_3.dat. Confirm before overwriting or loading. Saves include the leader look, camera, groups, time, pause, jobs and queues, needs, deliveries, depleted resources, buildings and work in progress. Menus and unplaced previews are transient. A fresh launch starts a new camp until you load a slot. There is no autosave. You can load v0.5 through v1.3.1 slots. These start with empty production stores and queues. New saves keep crops, snare timers, ingredients, batches and producer assignments. Camps from before v1.3.1 start with basic buildings, empty processed stores and fresh renewal timers on depleted nodes. New saves preserve tier progress, processing orders, targets, stocks and renewal deadlines. Versions before v1.1 keep their world and start with fresh level 1 records. Existing v1.1 records carry over and count toward stories at the next full hour outside combat. The new save format preserves waiting stories and permanent replies. Use a different slot for the first v1.3.2 save to keep the original intact. Pre-armoury saves retain the original melee kits. Pre-market camps start with 32 silver. Saves record personal experience, attributes, focus choices, morale, loyalty, history, daily bonuses and arrow ownership as well as village jobs, reputation, rumours, local goods, upgrades, explored ground, caches, patrol victories, escort progress and field battles. New saves also preserve recruits in order, silver, trader stock and purse, contract progress and the marketplace. They include combatants, HP, targeting, movement, attack timing, first aid, plunder, gear, loot, ammunition and arrows in flight.
+K opens three local slots under the Godot user data folder in files named briarwood_1.dat through briarwood_3.dat. Confirm before overwriting or loading. Saves include the leader look, camera, groups, time, pause, jobs and queues, needs, deliveries, depleted resources, buildings and work in progress. Menus and unplaced previews are transient. A fresh launch starts a new camp until you load a slot. There is no autosave. You can load v0.5 through v1.3.2 slots. The restored date determines the season. Existing v1.3.2 fields retain their deadlines and original yields. Older merchants gain workshop stock and a third order. Saves from before v1.3.2 start with empty production stores and queues. New saves keep crops, snare timers, ingredients, batches and producer assignments. Camps from before v1.3.1 start with basic buildings, empty processed stores and fresh renewal timers on depleted nodes. New saves preserve tier progress, processing orders, targets, stocks and renewal deadlines. Versions before v1.1 keep their world and start with fresh level 1 records. Existing v1.1 records carry over and count toward stories at the next full hour outside combat. The new save format preserves waiting stories and permanent replies. Use a different slot for the first v1.3.3 save to keep the original intact. Pre-armoury saves retain the original melee kits. Pre-market camps start with 32 silver. Saves record personal experience, attributes, focus choices, morale, loyalty, history, daily bonuses and arrow ownership as well as village jobs, reputation, rumours, local goods, upgrades, explored ground, caches, patrol victories, escort progress and field battles. New saves also preserve recruits in order, silver, trader stock and purse, contract progress and the marketplace. They include combatants, HP, targeting, movement, attack timing, first aid, plunder, gear, loot, ammunition and arrows in flight.
 
 ## Build your first storehouse
 
@@ -237,7 +261,8 @@ Switch delivery to Manual to keep gathered items in a pack. T sends selected car
 | Company records, skills, attributes, stories and history | P outside combat. In the creator, P opens outfits |
 | Northgate services, quests and travel | U outside combat |
 | North Road journal and escort | N outside combat |
-| Trade, contracts and recruitment | M outside combat |
+| Farmer’s almanac | O or click the season under the stockpile |
+| Trade, contracts and recruitment | M outside combat. Shift-click Buy or Sell for five |
 | Equipment, transfers and crafting | L outside combat |
 | Start a raid / focus the current fight | V |
 | Focus attacks | Right-click a raider or left-click a row in Raiders |
@@ -271,6 +296,7 @@ Returning to Company applies the appearance to Edwin and keeps existing orders. 
 
 ## Technical notes
 
+- seasons.gd and seasons.gdshader handle the calendar, planting rules and landscape. almanac.gd draws the seasonal guide.
 - production.gd manages fields, snares, station reservations, queues and outputs. production_panel.gd draws the order screen and production_art.gd builds the five workshop meshes.
 - labour.gd coordinates work, inventory transfers and construction. craft.gd creates tools, baskets, a storage rack, building stages and lights. Gathering nodes and buildings use the same obstacles as navigation. Depleted nodes leave a stump or rubble behind.
 
@@ -282,7 +308,7 @@ Returning to Company applies the appearance to Edwin and keeps existing orders. 
 
 ## Verification
 
-After importing, run these commands from the project folder with the Godot executable on your PATH. The twelve controls tests need a graphical display.
+After importing, run these commands from the project folder with the Godot executable on your PATH. The thirteen controls tests need a graphical display.
 
 ```
 godot --headless --script res://tests/routes.gd
@@ -297,6 +323,8 @@ godot --headless --script res://tests/progression.gd
 godot --headless --script res://tests/stories.gd
 godot --headless --script res://tests/foundations.gd
 godot --headless --script res://tests/production.gd
+godot --headless --script res://tests/seasons.gd
+godot --resolution 1440x900 --script res://tests/seasons_controls.gd
 godot --resolution 1440x900 --script res://tests/production_controls.gd
 godot --resolution 1440x900 --script res://tests/foundations_controls.gd
 godot --resolution 1440x900 --script res://tests/stories_controls.gd

@@ -14,6 +14,7 @@ const SIZE=Vector2i(144,170)
 const STEP=50
 const SAVE=["charted","cleared","opened","legs","escorting","cart_z","battle","follow","risk","seen"]
 var game
+var woodland
 var charted=[false,false,false]
 var cleared=[false,false]
 var opened=[false,false,false]
@@ -37,9 +38,9 @@ var courier_speed=0.0
 
 func setup(g):
 	game=g
-	var land=Art.new()
-	add_child(land)
-	land.woodland(g)
+	woodland=Art.new()
+	add_child(woodland)
+	woodland.woodland(g)
 	for i in 2:
 		var p=CAMPS[i]
 		var camp=Art.new()

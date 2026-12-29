@@ -1,7 +1,7 @@
 extends RefCounted
 ## A slot contains values only. Rebind jobs by kind and map position after
 ## regenerating terrain, completed facilities and navigation footprints.
-const VERSION=14
+const VERSION=15
 const Production=preload("res://production.gd")
 const MATERIALS=["stock","spent","refined","goals","renewed"]
 const WORLD=["clock","selected","groups","paused","rate","form","run","reached","inside","focus","orbit","pitch","distance"]
@@ -48,7 +48,7 @@ func capture(g):
 	data.nodes=w.resources.map(func(t): return t.left)
 	data.regrowth=w.resources.map(func(t): return t.regrow)
 	data.berries=g.life.patches.map(func(t): return values(t,["left","regrow"]))
-	data.sites=w.sites.map(func(t): return values(t,["pos","recipe","turn","progress","tier","crop","due"]))
+	data.sites=w.sites.map(func(t): return values(t,["pos","recipe","turn","progress","tier","crop","due","harvest_size"]))
 	data.units=[]
 	for m in g.members:
 		var unit=values(m,UNIT)
@@ -60,6 +60,7 @@ func capture(g):
 func restore(g,data):
 	var w=g.work
 	apply_values(g,data,WORLD)
+	g.seasons.update()
 	apply_values(w,data.materials,MATERIALS if data.version>=13 else ["stock","spent"])
 	w.rack.set_stock(w.stock)
 	apply_values(g.life,data.pantry,["food","meals"])
@@ -77,6 +78,8 @@ func restore(g,data):
 	for site in data.sites:
 		var t=w.create_site(site.pos,site.recipe,site.turn)
 		if data.version>=14: apply_values(t,site,["crop","due"])
+		if data.version>=15: t.harvest_size=site.harvest_size
+		elif t.crop>=0: t.harvest_size=[4,3][t.crop]
 		t.progress=site.progress
 		t.done=t.progress>=1.0
 		t.tier=site.tier if data.version>=13 else int(t.done)
@@ -135,7 +138,7 @@ func read_slot(i):
 	hash.update(payload)
 	if hash.finish()!=digest: return null
 	var data=bytes_to_var(payload)
-	if not data is Dictionary or data.get("version") not in [5,6,7,8,9,10,11,12,13,VERSION]: return null
+	if not data is Dictionary or data.get("version") not in [5,6,7,8,9,10,11,12,13,14,VERSION]: return null
 	if data.version>=10:
 		if not data.has("village") or not preload("res://village.gd").valid(data.village): return null
 	if data.version>=9:
@@ -145,6 +148,7 @@ func read_slot(i):
 		if data.trail.battle not in [-1,0,1] or data.trail.legs not in [0,1,2]: return null
 		if data.trail.charted.size()!=3 or data.trail.cleared.size()!=2 or data.trail.opened.size()!=3: return null
 	if data.version>=8 and not data.has("market"): return null
+	if data.version>=15 and not preload("res://market.gd").valid(data.market): return null
 	if data.version>=7 and not data.has("gear"): return null
 	if data.version>=6 and not data.has("battle"): return null
 	if not data.has_all(WORLD+["style","materials","pantry","nodes","berries","sites","units","label"]): return null
@@ -193,6 +197,9 @@ func valid_camp(data):
 		if data.version<14 and site.recipe>=Production.FARM: return false
 		if data.version>=14:
 			if not site.get("crop") is int or site.crop not in [-1,0,1]: return false
+			if data.version>=15:
+				if not site.get("harvest_size") is int: return false
+				if site.harvest_size not in [[0],[4,6],[3,5]][site.crop+1]: return false
 			if not site.get("due") is float or not is_finite(site.due) or site.due<0: return false
 			if site.crop>=0 and (site.recipe!=Production.FARM or site.due==0): return false
 			if site.due>0 and (site.tier==0 or (site.crop<0 and site.recipe!=Production.LODGE)): return false

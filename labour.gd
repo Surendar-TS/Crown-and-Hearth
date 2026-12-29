@@ -402,9 +402,11 @@ func create_site(p,k,turn):
 	building.position=Vector3(p.x,0,p.y)
 	building.rotation.y=turn*PI/2
 	building.structure(k)
+	if k in [0,2,6,7,8]: building.get_node("Finish").material_override=game.seasons.roofs
 	var t={"pos":p,"extent":bounds/2.0,"kind":BUILD,"recipe":k,"turn":turn,"mesh":building,"done":false,"progress":0.0}
 	game.nav.obstacle(p.x,p.y,bounds.x,bounds.y)
 	t.crop=-1
+	t.harvest_size=0
 	t.due=0.0
 	t.tier=0
 	t.service=null

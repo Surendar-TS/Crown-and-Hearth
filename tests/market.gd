@@ -122,7 +122,7 @@ func test():
 	assert(m.silver==purse)
 	g.clock=23*16
 	advance(2)
-	assert(m.is_open() and m.vendor==1 and m.orders==[0,0] and m.funds==100)
+	assert(m.is_open() and m.vendor==1 and m.orders==[0,0,0] and m.funds==100)
 	reload_game()
 	assert(m.stall and m.vendor==1 and m.hires==[1,0] and g.members.size()==6)
 	r.enemy_bow=true

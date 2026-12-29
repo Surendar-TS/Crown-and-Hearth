@@ -41,9 +41,9 @@ func setup(g):
 	game=g
 	register(g.life.hearth,FIRE)
 
-static func hours(site,tier,crop=0):
+func hours(site,tier,crop=0):
 	if site==LODGE: return 8-2*tier
-	return (8 if crop==WHEAT else 6)-tier*1.0
+	return game.seasons.growth(game.seasons.season,crop,tier)
 
 func register(site,recipe):
 	if stations.has(site.pos): return
@@ -104,6 +104,13 @@ func reserved(row,busy):
 		if task.kind==FIRST+row and not harvest(task): n+=1
 	return n
 
+func unreserved(item):
+	var free=goods[item]
+	for task in active():
+		var spec=JOBS[task.kind-FIRST]
+		if spec.input==item: free-=spec.cost
+	return maxi(0,free)
+
 func available(row,busy):
 	var committed=reserved(row,busy)
 	var n=orders[row]-committed
@@ -127,7 +134,7 @@ func dispatch(m):
 			if task.kind!=FIRST+row: continue
 			if busy.any(func(t):return t.pos==task.pos): continue
 			var site=stations[task.pos]
-			if JOBS[row].site==FARM and site.crop>=0: continue
+			if JOBS[row].site==FARM and (site.crop>=0 or not hours(FARM,site.tier,row)): continue
 			if JOBS[row].site==LODGE and site.due>game.clock: continue
 			if game.work.enqueue(m,task):
 				next=(row+1)%JOBS.size()
@@ -151,18 +158,24 @@ func perform(m,task,who,dt):
 	var result=""
 	if harvest(task):
 		if site.crop==row and site.due<=game.clock:
-			var amount=4 if row==WHEAT else 3
+			var amount=site.harvest_size
+			site.harvest_size=0
 			goods[row]+=amount
 			site.crop=-1
 			site.due=0.0
 			refresh(site)
 			result="+%d "%amount+ITEMS[row].to_lower()
 	elif orders[row]>0 and (spec.input<0 or goods[spec.input]>=spec.cost):
+		# A worker can be on the way to an open field at the first frost.
+		if spec.site==FARM and not hours(FARM,site.tier,row):
+			game.work.finish(m)
+			return
 		orders[row]-=1
 		if spec.input>=0: goods[spec.input]-=spec.cost
 		match row:
 			0,1:
 				site.crop=row
+				site.harvest_size=game.seasons.YIELDS[game.seasons.season][row]
 				site.due=game.clock+hours(FARM,site.tier,row)*game.life.HOUR
 				refresh(site)
 				result=ITEMS[row]+" planted"

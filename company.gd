@@ -10,6 +10,7 @@ var career=preload("res://progression.gd").new()
 var village=preload("res://village.gd").new()
 var trail=preload("res://expedition.gd").new()
 var market=preload("res://market.gd").new()
+var seasons=preload("res://seasons.gd").new()
 var production=preload("res://production.gd").new()
 var life=preload("res://settlement.gd").new()
 var saves=preload("res://snapshots.gd").new()
@@ -75,6 +76,7 @@ func begin(camera,style):
 		trail.setup(self)
 		add_child(village)
 		village.setup(self)
+		seasons.setup(self)
 		hud.game=self
 		add_child(hud)
 	elif style!=styles[0]:
@@ -157,7 +159,7 @@ func pick(pos):
 func _process(dt):
 	if not active: return
 	get_parent().lighting(life.hour())
-	if not help and work.panel not in ["saves","raid","gear","market","trail","village","records"]:
+	if not help and work.panel not in ["saves","raid","gear","market","trail","village","records","almanac"]:
 		var move=Vector2(
 			int(Input.is_key_pressed(KEY_D))-int(Input.is_key_pressed(KEY_A)),
 			int(Input.is_key_pressed(KEY_S))-int(Input.is_key_pressed(KEY_W)))
@@ -184,7 +186,7 @@ func _process(dt):
 	hud.queue_redraw()
 
 func _physics_process(dt):
-	if not active or help or work.panel in ["saves","raid","gear","market","trail","village","records"] or paused: return
+	if not active or help or work.panel in ["saves","raid","gear","market","trail","village","records","almanac"] or paused: return
 	var reps=maxi(1,int(SPEEDS[rate]))
 	for i in reps:
 		step(dt*SPEEDS[rate]/reps)
@@ -195,6 +197,7 @@ func step(dt):
 	clock+=dt
 	if floori(clock/life.HOUR)!=hour: career.hourly()
 	work.effects()
+	seasons.update(true)
 	production.tick()
 	life.tick(dt)
 	market.tick(dt)
@@ -411,7 +414,7 @@ func order(at,append=false):
 func action(id,shift=false,double=false):
 	var parts=id.split("/")
 	var index=int(parts[1]) if parts.size()>1 else 0
-	if raid.active and parts[0] in ["records","stories","record","village","town","trail","market","gear","editor","build","packs","jobs","deposit","cook","rest","role","works","production","batch","catalogue"]:
+	if raid.active and parts[0] in ["records","stories","record","village","town","trail","market","gear","editor","build","packs","jobs","deposit","cook","rest","role","works","production","batch","catalogue","almanac"]:
 		tell("Camp duties resume after the raid")
 		return
 	match parts[0]:
@@ -433,19 +436,23 @@ func action(id,shift=false,double=false):
 			rotating=false
 			work.toggle("trail")
 		"escort","march","track","scout": trail.action(parts[0],index)
+		"almanac":
+			dragging=false
+			rotating=false
+			work.toggle("almanac")
 		"market":
 			rotating=false
 			dragging=false
 			market.note=""
 			market.pending=-1
-			market.tab=0
+			market.tab=3 if index==3 else 0
 			work.toggle("market")
 		"market_focus":
 			work.panel=""
 			distance=860
 			center_at(market.location())
 		"shop","buy","sell","sign","deliver","hire","confirm_hire":
-			market.action(parts[0],index)
+			market.action(parts[0],index,shift)
 		"gear":
 			rotating=false
 			dragging=false
@@ -547,6 +554,16 @@ func action(id,shift=false,double=false):
 
 func input_event(e):
 	if e is InputEventKey and e.echo: return
+	if work.panel=="almanac":
+		if e is InputEventKey and e.pressed:
+			if e.keycode in [KEY_O,KEY_ESCAPE]: work.panel=""
+			elif e.keycode==KEY_Y: action("production")
+			elif e.keycode==KEY_M: action("market/3")
+		if e is InputEventMouseMotion: cursor=e.position
+		if e is InputEventMouseButton and e.pressed and e.button_index==MOUSE_BUTTON_LEFT:
+			var command=hud.hit(e.position)
+			if command in ["close","market/3","production"]: action(command)
+		return
 	if work.panel=="records":
 		if e is InputEventKey and e.pressed:
 			if e.keycode in [KEY_P,KEY_ESCAPE]: work.panel=""
@@ -577,7 +594,7 @@ func input_event(e):
 		if e is InputEventMouseMotion: cursor=e.position
 		if e is InputEventMouseButton and e.pressed and e.button_index==MOUSE_BUTTON_LEFT:
 			var trade_id=hud.hit(e.position)
-			if trade_id.get_slice("/",0) in ["shop","buy","sell","sign","deliver","hire","confirm_hire","market_focus","close"]: action(trade_id)
+			if trade_id.get_slice("/",0) in ["shop","buy","sell","sign","deliver","hire","confirm_hire","market_focus","close"]: action(trade_id,e.shift_pressed)
 		return
 	if work.panel=="gear":
 		if e is InputEventKey and e.pressed:
@@ -608,6 +625,7 @@ func input_event(e):
 			work.cancel_preview()
 			return
 		if key==KEY_P: action("records")
+		if key==KEY_O: action("almanac")
 		if key==KEY_U: action("village")
 		if key==KEY_N: action("trail")
 		if key==KEY_M: action("market")
