@@ -35,8 +35,11 @@ var marks=[]
 var goal=Vector2.ZERO
 
 # Allies occupy the first slots. Recruitment is disabled during a raid.
-var first_foe:int:
+var first_guest:int:
 	get: return game.members.size()+game.military.actors.size()
+
+var first_foe:int:
+	get: return first_guest+game.service.actors.size()
 
 func enemy(i):
 	return Skirmish.TYPES[band[i-first_foe]]
@@ -48,11 +51,13 @@ func max_hp(i):
 
 func unit(i):
 	if i>=first_foe: return foes[i-first_foe]
+	if i>=first_guest: return game.service.actors[i-first_guest]
 	if i<game.members.size(): return game.members[i]
 	return game.military.actors[i-game.members.size()]
 
 func title(i):
 	if i>=first_foe: return enemy(i).name
+	if i>=first_guest: return game.service.NAMES[i-first_guest]
 	if i<game.members.size(): return game.TITLES[i]
 	return game.military.NAMES[game.military.deployed[i-game.members.size()]]
 
@@ -69,16 +74,17 @@ func make_bandit(j,kind):
 	b.arm(spec.weapon,true)
 	return b
 
-func spawn(saved_muster=null):
+func spawn(saved_muster=null,saved_service=null):
 	states.clear()
 	active=true
-	if not duel: game.military.muster(saved_muster)
+	if not duel and game.service.role!=game.service.SOLDIER: game.military.muster(saved_muster)
+	if game.service.role: game.service.deploy(saved_service)
 	game.market.position_visitor(0)
 	marks.clear()
 	goal=game.nav.free_slot(Vector2(692,-125),[])
 	var trail=game.trail
 	if trail.at_risk(): goal=trail.cart_point()
-	band=Skirmish.lineup(skirmish.group,enemy_bow,duel,trail.battle)
+	band=Skirmish.lineup(skirmish.current_group(),enemy_bow,duel,trail.battle)
 	var reserved=[]
 	for j in band.size():
 		var b=make_bandit(j,band[j])
@@ -235,6 +241,7 @@ func tick(dt):
 		if marks[i].age>0.72: marks.remove_at(i)
 	if not active or skirmish.pending(): return
 	fly(dt)
+	if game.service.role: game.service.tick(dt)
 	if not duel: team.assign_rescues()
 	var looting=false
 	for i in first_foe+foes.size():
@@ -270,8 +277,9 @@ func tick(dt):
 			continue
 		if f.lock>=0 and unit(f.lock).health<=0: f.lock=-1
 		var target=-1
-		if i<first_foe:
-			target=team.decide(i,dt) if i<game.members.size() else game.military.decide(i,dt)
+		if i<game.members.size(): target=team.decide(i,dt)
+		elif i<first_guest: target=game.military.decide(i,dt)
+		elif i<first_foe: target=game.service.decide(i,dt)
 		elif duel: target=0
 		else:
 			var search=Gear.REACH[3]+1 if is_archer(i) and f.ammo>0 else 600
@@ -292,7 +300,7 @@ func tick(dt):
 					f.cool=attack_period(i)
 			elif not f.guard or i>=first_foe: approach(i,p,dt)
 		elif i>=first_foe:
-			if game.trail.battle>=0 and not game.trail.at_risk():
+			if game.service.role or (game.trail.battle>=0 and not game.trail.at_risk()):
 				var ally=nearest(m.point,0,first_foe,INF)
 				if ally>=0: approach(i,unit(ally).point,dt)
 			elif in_range(m.point,goal,72):
@@ -419,7 +427,7 @@ func finish(won,reason=""):
 	debrief=true
 	result="Pass secured" if won else "Camp overrun"
 	if duel: result="Duel won" if won else "Duel lost"
-	var lost=0 if duel or won or game.trail.battle>=0 else mini(3,game.life.meals)
+	var lost=0 if duel or won or game.service.role or game.trail.battle>=0 else mini(3,game.life.meals)
 	game.life.meals-=lost
 	var wounded=0
 	for m in game.members:
@@ -433,6 +441,7 @@ func finish(won,reason=""):
 	if game.trail.battle>=0: game.trail.resolve(won)
 	if reason=="withdraw": result="Company retreated"
 	if duel: report="Edwin   •   %d HP remaining   •   Sleep to heal"%ceili(unit(0).health)
+	if game.service.role: game.service.settle(won,reason)
 	game.military.stand_down(won)
 	duel=false
 	player=null
@@ -454,7 +463,7 @@ func capture():
 		data.enemies.append(game.saves.values(b,["point","rotation","health","gait","breath","speed","sprint","blend"]))
 	return data
 
-func restore(data,saved_muster=null):
+func restore(data,saved_muster=null,saved_service=null):
 	if data.has("skirmish"): skirmish.restore(data.skirmish)
 	team.roles=data.get("roles",team.DEFAULTS).duplicate()
 	enemy_bow=data.get("enemy_bow",false)
@@ -464,7 +473,7 @@ func restore(data,saved_muster=null):
 	plunder=data.plunder
 	if not data.active: return
 	duel=data.get("duel",false)
-	spawn(saved_muster)
+	spawn(saved_muster,saved_service)
 	states=data.states.duplicate(true)
 	player=Personal.new(self)
 	if data.has("player"):
