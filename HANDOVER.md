@@ -4,7 +4,7 @@
 **Entry point** — `project.godot` → `workshop.tscn` → `workshop.gd`  
 **Tested runtime** — Godot 4.7.2 standard edition, GDScript, Compatibility renderer  
 **State** — Playable single-player prototype. Save format 22 reads versions 5–22.<br>
-**Next milestone** — v1.8.0 sieges. See the [project roadmap](ROADMAP.md) for the plan and first playtest.
+**Next milestone** — [v1.7.1 battlefield graphics restoration](HANDOFF-v1.7.1.md). Restore the visual quality of Briarwood Pass at Briar Meadow before v1.8.0 sieges.
 
 ## Start here in a new session
 
@@ -384,4 +384,4 @@ For every completed milestone, follow [AGENTS.md](AGENTS.md). Verify the work, c
 
 ### Suggested message for a new chat
 
-> I’m continuing Crown & Hearth from this v1.7.0 Godot source repository. Read ROADMAP.md, HANDOVER.md and README.md first. Use the existing project and preserve its medieval low-poly art, civilian gameplay and save compatibility. Check the current build before changing it. My next priority is v1.8.0 sieges. Follow AGENTS.md when completing the milestone. Deliver the updated source ZIP with the project documentation, test results and any remaining limitations.
+> I’m continuing Crown & Hearth from this v1.7.0 Godot source repository. Read ROADMAP.md, HANDOVER.md and README.md first. Use the existing project and preserve its medieval low-poly art, civilian gameplay and save compatibility. Check the current build before changing it. Read HANDOFF-v1.7.1.md and inspect its five reference images. My next priority is v1.7.1 battlefield graphics restoration. Compare both battlefield modes with the v1.2 camp art and measure rendering performance before and after. Leave sieges for v1.8.0. Follow AGENTS.md when completing the milestone. Deliver the updated source ZIP with the project documentation, test results and any remaining limitations.
