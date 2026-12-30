@@ -30,6 +30,7 @@ class Trooper:
 var game
 var raid
 var active=false
+var summons_open=false
 var size_side=20
 var general=2
 var delegated=false
@@ -64,12 +65,30 @@ func doctrine():
 	if officer() in ["Hugo","Elsbeth"]: return "Escort"
 	return "Aggressive"
 
+func line_name(id):
+	return "Levy" if game.fealty.serving and id==0 else LINES[id%4]
+
+func commands(id):
+	if id<0 or id>=4: return false
+	if game.fealty.serving: return game.fealty.entrusted(id)
+	return not delegated
+
 func action(op,id):
 	if not active:
 		if game.work.panel!="field" or not game.service.available(): return
+		if op=="summons" or op=="independent":
+			if summons_open==(op=="summons"): return
+			summons_open=op=="summons"
+			size_side=game.fealty.muster if summons_open and game.fealty.muster else 20
+			return
+		if op=="size":
+			if summons_open and game.fealty.muster: return
+			if id>=0 and id<4: size_side=SIZES[id]
+			return
+		if summons_open:
+			game.fealty.action(game,op)
+			return
 		match op:
-			"size":
-				if id>=0 and id<4: size_side=SIZES[id]
 			"general":
 				var choices=candidates()
 				general=choices[(choices.find(general)+1)%choices.size()]
@@ -81,13 +100,14 @@ func action(op,id):
 		"select":
 			if id>=0 and id<4: selected=id
 		"handover":
+			if game.fealty.serving: return
 			if not delegated and actors[general].health<=0:
 				game.tell(officer()+" is wounded")
 				return
 			delegated=not delegated
 			game.tell((officer() if delegated else "Edwin")+" takes command")
 		"order":
-			if delegated or id<0 or id>=ORDERS.size(): return
+			if not commands(selected) or id<0 or id>=ORDERS.size(): return
 			var line=lines[selected]
 			if line.phase!=FIGHTING: return
 			line.order=id
@@ -102,16 +122,16 @@ func action(op,id):
 						live+=1
 				line.anchor=bound(line.center-offsets*(0.82 if id==WALL else 1.0)/maxi(1,live))
 			objective(selected)
-			game.tell(LINES[selected]+"   •   "+ORDERS[id])
+			game.tell(line_name(selected)+"   •   "+ORDERS[id])
 		"call":
-			if not delegated: summon(0)
+			if commands(3): summon(0)
 		"rally":
-			if delegated or elapsed<rally_at or actors[0].health<=0: return
+			if not commands(selected) or elapsed<rally_at or actors[0].health<=0: return
 			var line=lines[selected]
 			if line.phase!=FIGHTING: return
 			line.spirit=minf(40,line.spirit+25)
 			rally_at=elapsed+12
-			game.tell(LINES[selected]+" rallied")
+			game.tell(line_name(selected)+" rallied")
 
 func enter(saved=null):
 	active=true
@@ -139,9 +159,13 @@ func enter(saved=null):
 			state.ammo=game.gear.quiver(i)
 			state.ranged=raid.is_archer(i)
 			raid.states.append(state)
-	for side in 2:
-		var counts=Check.counts(size_side-actors.size() if side==0 else size_side)
-		for i in 4: deploy(4*side+i,counts[i],saved)
+	var oath=game.fealty
+	var levy=oath.MUSTERS[size_side] if oath.serving else 0
+	var sizes=Check.counts(size_side-actors.size(),levy)+Check.counts(size_side)
+	for id in sizes.size(): deploy(id,sizes[id],saved)
+	if oath.serving and not saved:
+		if oath.favour>=2: lines[0].spirit=10.0
+		if oath.defending(): lines[0].order=WALL
 	for node in [game.road,game.market,game.trail,game.village]: node.hide()
 	game.nav=self
 	game.cam.far=15000
@@ -150,11 +174,14 @@ func enter(saved=null):
 	view.setup(self)
 	rebuild()
 	if not saved:
-		game.distance=2450
+		game.distance=3600 if oath.serving else 2450
 		game.pitch=0.94
 		game.orbit=0.0
 		game.center_at(actors[0].point)
 		update_counts()
+		if oath.serving:
+			for id in lines.size():
+				if lines[id].phase==FIGHTING: objective(id)
 	view.refresh(self)
 
 func deploy(id,count,saved):
@@ -290,7 +317,7 @@ func command_tick():
 		game.tell(officer()+" fell   •   Edwin resumes command")
 	for side in 2:
 		if lines[side*4+3].phase!=WAITING: continue
-		if (side or delegated) and (elapsed>=12 or tally[side]<size_side*0.65): summon(side)
+		if (side or not commands(3)) and (elapsed>=12 or tally[side]<size_side*0.65): summon(side)
 		if arrival[side]>=0 and elapsed>=arrival[side]: reinforce(side)
 	update_counts()
 	for id in lines.size():
@@ -299,7 +326,7 @@ func command_tick():
 		var leader=actors[line.start]
 		var morale=100.0-136*(1.0-float(line.alive)/line.count)+line.spirit
 		if leader.health<=0: morale-=16
-		if id<4:
+		if id<4 and (not game.fealty.serving or commands(id)):
 			var chief=actors[general if delegated else 0]
 			if chief.health<=0: morale-=10
 			elif chief.point.distance_to(line.center)<470: morale+=9
@@ -311,7 +338,7 @@ func command_tick():
 			if line.alive:
 				line.phase=SURRENDERED if surrounded(id) else ROUTED
 				var fate=" surrendered" if line.phase==SURRENDERED else " routed"
-				game.tell(("Enemy " if id>=4 else "")+LINES[id%4]+fate)
+				game.tell(("Enemy " if id>=4 else "")+line_name(id)+fate)
 			for i in range(line.start,line.start+line.count): actors[i].health=0
 			tally[int(id>=4)]-=line.alive
 	for id in lines.size():
@@ -337,10 +364,16 @@ func objective(id):
 	var sign_y=1 if id<4 else -1
 	var flank=-1 if wing==0 else 1
 	var order=line.order
-	if id>=4 or delegated or order==FREE:
+	var automatic=not commands(id)
+	if automatic or order==FREE:
 		order=ADVANCE
 		var plan=doctrine() if id<4 and delegated else "Aggressive"
-		if wing<2 and plan=="Defensive" and elapsed<8: order=WALL
+		if game.fealty.serving and automatic:
+			# Harland holds his ground. The red host counters earlier.
+			if id<4 and game.fealty.defending(): plan="Defensive"
+			elif id>=4 and not game.fealty.defending(): plan="Counterattack"
+		if wing<2 and plan=="Counterattack": order=WALL if elapsed<4 else CHARGE
+		elif wing<2 and plan=="Defensive" and elapsed<8: order=WALL
 		elif wing==1 and plan=="Escort" and elapsed<10: order=SCREEN
 		elif wing==1 and elapsed<8: order=FLANK
 		elif wing!=2 and elapsed>8: order=CHARGE
@@ -468,6 +501,7 @@ func leave(won,reason):
 	raid.skirmish.summary=report(1)
 	raid.skirmish.reset()
 	game.career.log_event(0,raid.result+"   •   "+raid.report)
+	if game.fealty.serving: game.fealty.settle(game,won,reason)
 	for i in home.size(): game.members[i].point=home[i]
 	for node in [game.road,game.market,game.trail,game.village]: node.show()
 	game.nav=game.road.nav

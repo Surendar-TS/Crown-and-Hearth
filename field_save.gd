@@ -1,8 +1,8 @@
 extends RefCounted
 ## Derive roster boundaries from the paid muster, never from saved offsets.
-static func counts(total):
+static func counts(total,levy=0):
 	var fifth=floori(total/5.0)
-	var west=floori((total-2*fifth)/2.0)
+	var west=levy if levy else floori((total-2*fifth)/2.0)
 	return [west,total-2*fifth-west,fifth,fifth]
 
 static func number(n):
@@ -49,7 +49,9 @@ static func valid(data,count):
 	if not field.get("tally") is Array or field.tally.size()!=2: return false
 	for value in field.tally:
 		if not value is int or value<0 or value>field.size_side: return false
-	var sizes=counts(field.size_side-count)+counts(field.size_side)
+	var serving=data.version>=22 and data.fealty.serving
+	var levy=preload("res://fealty.gd").MUSTERS[field.size_side] if serving else 0
+	var sizes=counts(field.size_side-count,levy)+counts(field.size_side)
 	var start=count
 	for id in 8:
 		var line=field.lines[id]

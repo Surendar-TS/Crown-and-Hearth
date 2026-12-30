@@ -17,7 +17,11 @@ func briefing(h):
 	h.draw_rect(Rect2(0,0,1440,900),Color("070c0bc0"))
 	h.panel(Rect2(235,112,970,676),h.INK,h.GOLD)
 	h.button("close",Rect2(1140,135,40,36),"X",false,17)
-	h.text_at("Briar Meadow",260,190,920,40,h.LIGHT,h.DISPLAY)
+	h.button("line/independent",Rect2(302,137,405,53),"Briar Meadow",not a.summons_open,21)
+	h.button("line/summons",Rect2(725,137,390,53),"Feudal service",a.summons_open,21)
+	if a.summons_open:
+		summons(h)
+		return
 	h.text_at("Break the red host before the two-minute horn. At the horn the larger standing force wins.",255,232,930,22,h.IVORY)
 	h.line(Vector2(291,263),Vector2(1149,263))
 	h.text_at("Strength per side",285,312,870,21,h.GOLD,h.DISPLAY)
@@ -37,6 +41,49 @@ func briefing(h):
 	h.button("line/delegate",Rect2(730,660,407,64),"Delegate to "+a.officer(),false,20)
 	h.text_at("Injuries and experience return to camp. Local troops stand down after the battle.",260,763,920,19,h.GOLD)
 
+func summons(h):
+	var g=h.game
+	var f=g.fealty
+	var n=g.field.size_side
+	var cost=f.MEALS[n]
+	var ready=f.muster!=0
+	h.muster.banner(h,Vector2(436,234),1)
+	h.muster.banner(h,Vector2(1004,234),1)
+	h.text_at("Lord Harland’s summons",260,245,920,32,h.LIGHT,h.DISPLAY)
+	h.text_at("%s     •     %d answered     •     %d victories     •     %d refused     •     Favour %d/5"%[
+		"Sworn vassal" if f.sworn else "Free company",f.answered,f.victories,f.refused,f.favour],260,283,920,21,TEAL)
+	h.line(Vector2(291,305),Vector2(1149,305))
+	h.text_at(f.summons()+"   ·   Briar Meadow",260,349,920,23,h.GOLD,h.DISPLAY)
+	h.text_at("“"+f.orders()+"”",260,387,920,24,h.IVORY)
+	h.text_at("You keep your companions and paid units. Harland leads the host and calls the reserves.",260,421,920,21,h.FADED)
+	if not f.sworn:
+		h.text_at("Swear an oath to bring a levy when called. You can wait, refuse or leave service.",260,489,920,23,h.IVORY)
+		h.text_at("Calls alternate between attack and defence. On defence Harland lends you his archers.",260,526,920,21,h.FADED)
+		h.text_at("Choose 4 to 72 levies. They cost 1 to 10 meals when you answer and go home after battle.",260,565,920,21,h.FADED)
+		h.button("line/swear",Rect2(490,625,460,62),"Swear to Lord Harland",true,21)
+	else:
+		if ready:
+			h.panel(Rect2(302,449,835,54),Color("253630"),TEAL)
+			h.text_at("%d levies mustered    •    %d in your party    •    %d paid soldiers ready"%[
+				f.MUSTERS[n],g.members.size(),g.military.ready(g.market.day()).size()],302,484,835,22,TEAL)
+		else:
+			for size_id in 4:
+				var strength=g.field.SIZES[size_id]
+				h.button("line/size/"+str(size_id),Rect2(302+211*size_id,449,202,54),"%d levies"%f.MUSTERS[strength],n==strength,18)
+		var enough=g.life.meals>=cost
+		var price="%d meal"%cost if cost==1 else "%d meals"%cost
+		h.text_at("%d per side   •   Answering costs %s   •   %d in camp"%[n,price,g.life.meals],260,541,920,22,h.IVORY if enough else h.RED)
+		if not ready:
+			h.button("line/muster",Rect2(302,570,835,54),"Muster the west levy",true,19)
+		else:
+			h.button("line/disband",Rect2(302,570,266,54),"Stand down",false,17)
+			if enough:
+				h.button("line/answer",Rect2(583,570,554,54),"Answer summons   ·   "+price,true,19)
+			else: h.text_at("Cook more meals or muster a smaller levy.",583,605,554,22,h.RED)
+		h.button("line/refuse",Rect2(302,646,407,44),"Refuse call   ·   −1 favour",false,16)
+		h.button("line/release",Rect2(730,646,407,44),"Leave service",false,16)
+	h.text_at("Victory earns 1 favour. Retreat or refusal costs 1. At 2 favour the levy gains 10 morale at muster.",260,750,920,20,h.GOLD)
+
 func draw(h):
 	var g=h.game
 	var a=g.field
@@ -47,6 +94,7 @@ func draw(h):
 		if line.phase!=a.FIGHTING: continue
 		var p=g.project(line.center,270)
 		var col=h.RED if i>=4 else (h.LIGHT if i==a.selected else TEAL)
+		if g.fealty.serving and a.commands(i): h.jewel(p+Vector2(0,-18),5,h.GOLD)
 		h.panel(Rect2(p.x-34,p.y-14,68,23),h.INK,col)
 		h.text_at("%s  ·  %d"%[str(i%4+1),line.alive],p.x-33,p.y+3,66,16,col)
 		h.draw_rect(Rect2(p.x-34,p.y+9,68*line.morale/100.0,3),col)
@@ -64,8 +112,12 @@ func draw(h):
 	h.button("pause",Rect2(578,32,137,39),"Play  [P]" if g.paused else "Pause  [P]",g.paused,16)
 	h.text_at("%d s   ·   %s×"%[ceili(a.LIMIT-a.elapsed),str(g.SPEEDS[g.rate])],719,60,145,20,h.GOLD)
 	h.panel(Rect2(1108,26,306,105))
-	h.text_at("Command   ·   "+(a.officer() if a.delegated else "Edwin"),1110,56,302,18,h.LIGHT,h.DISPLAY)
-	h.button("line/handover",Rect2(1119,72,284,44),"Resume command" if a.delegated else "Delegate to "+a.officer(),a.delegated,16)
+	if g.fealty.serving:
+		h.text_at(g.fealty.summons()+"   ·   Harland",1110,61,302,19,h.LIGHT,h.DISPLAY)
+		h.text_at("You lead the levy"+(" and bows" if a.commands(2) else ""),1110,102,302,21,TEAL)
+	else:
+		h.text_at("Command   ·   "+(a.officer() if a.delegated else "Edwin"),1110,56,302,18,h.LIGHT,h.DISPLAY)
+		h.button("line/handover",Rect2(1119,72,284,44),"Resume command" if a.delegated else "Delegate to "+a.officer(),a.delegated,16)
 	for i in 4:
 		var line=a.lines[i]
 		var y=140+i*74
@@ -75,7 +127,9 @@ func draw(h):
 		h.panel(box,Color("27332c") if active else h.INK,h.GOLD if active else h.EDGE)
 		var who=a.CAPTAINS[i]
 		if a.actors[line.start].health<=0 and line.phase!=a.WAITING: who+=" down"
-		h.text_at("%d   %s"%[i+1,a.LINES[i]],1119,y+25,122,16,h.LIGHT,h.DISPLAY,HORIZONTAL_ALIGNMENT_LEFT)
+		if g.fealty.serving: who=("You" if a.commands(i) else "Lord")+" · "+who
+		if g.fealty.serving and a.commands(i): h.jewel(Vector2(1236,y+19),5,h.GOLD)
+		h.text_at("%d   %s"%[i+1,a.line_name(i)],1119,y+25,122,16,h.LIGHT,h.DISPLAY,HORIZONTAL_ALIGNMENT_LEFT)
 		h.text_at(who,1239,y+25,155,18,h.FADED,h.TEXT,HORIZONTAL_ALIGNMENT_RIGHT)
 		var status=["Waiting",a.ORDERS[line.intent],"Routed","Fallen","Surrendered"][line.phase]
 		if line.phase==a.WAITING and a.arrival[0]>=0: status="Marching"
@@ -85,7 +139,11 @@ func draw(h):
 		h.meter(1120,y+57,281,line.morale,TEAL)
 	var line=a.lines[a.selected]
 	var y=445
-	if a.delegated:
+	if g.fealty.serving and not a.commands(a.selected):
+		h.panel(Rect2(1108,y,306,74))
+		h.text_at("Harland’s command",1110,y+29,302,17,h.LIGHT,h.DISPLAY)
+		h.text_at("Select 1 or 3 to give orders." if a.commands(2) else "Select 1 to lead the levy.",1110,y+55,302,20,h.FADED)
+	elif a.delegated:
 		h.panel(Rect2(1108,y,306,74))
 		h.text_at(a.doctrine()+" command",1110,y+29,302,18,h.LIGHT,h.DISPLAY)
 		h.text_at("The general issues orders.",1110,y+55,302,20,h.FADED)
@@ -98,7 +156,7 @@ func draw(h):
 		if a.arrival[0]>=0:
 			h.panel(Rect2(1108,662,306,47))
 			h.text_at("Reserves in %d s"%maxi(0,ceili(a.arrival[0]-a.elapsed)),1110,693,302,21,TEAL)
-		elif not a.delegated:
+		elif a.commands(3):
 			h.button("line/call",Rect2(1108,662,306,47),"Call reserves   ·   +%d"%a.lines[3].count,true,16)
 	h.roster_panel()
 	var note=g.hint if g.hint_time>0 else "Ctrl + 1–4 select formations    •    Morale breaks at 0%    •    Hold Tab for companions"
