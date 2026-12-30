@@ -114,15 +114,15 @@ func order(op,id):
 	if op!="craft": refresh(who)
 	return true
 
-func reward(archer):
-	spoils=[6,1,BOW if archer else 2]
-	for id in spoils: rack[id]+=1
+func reward(id):
+	spoils.append(id)
+	rack[id]+=1
 
 func capture():
 	return {"kits":kits,"rack":rack,"spoils":spoils}
 
 func restore(data):
-	kits=data.kits
-	rack=data.rack
-	spoils=data.spoils
+	kits=data.kits.duplicate(true)
+	rack=data.rack.duplicate()
+	spoils=data.spoils.duplicate()
 	for i in kits.size(): refresh(i)

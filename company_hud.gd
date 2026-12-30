@@ -318,7 +318,9 @@ func guide():
 			["Focus attacks","Click a raider row"],
 			["Move, attack or aid","Ctrl + right-click"],
 			["Brace / release orders","Z / X"],
-			["Save or load","K"]]
+			["Save or load","K"],
+			["Leave a group fight","Retreat under enemy morale"],
+			["At zero enemy morale","Accept, pursue or let go"]]
 	for i in rows.size():
 		var y=205+20*i
 		text_at(rows[i][0],421,y,279,22,FADED,TEXT,HORIZONTAL_ALIGNMENT_LEFT)
@@ -395,7 +397,8 @@ func _draw():
 		areas.clear()
 		guide()
 	elif game.raid.active and not game.raid.duel:
-		game.orders.draw(self)
+		if game.raid.skirmish.pending(): battle_choice()
+		else: game.orders.draw(self)
 
 func icon(kind,p,scale=1.0):
 	draw_set_transform(p,0,Vector2.ONE*scale)
@@ -630,7 +633,7 @@ func camp_bar():
 			line(p+v*9,p+v*12,GOLD,1.8)
 	text_at(l.stamp(),628,103,157,21,LIGHT)
 	button("speed/3",Rect2(798,76,54,38),"8x",game.rate==3 and not game.paused,17)
-	if game.paused:
+	if game.paused and not game.raid.skirmish.pending():
 		panel(Rect2(589,121,263,34))
 		text_at("Paused   •   Orders open" if not game.raid.active else "P to resume",589,144,263,19,LIGHT)
 	if game.raid.active: return
@@ -756,21 +759,25 @@ func briefing():
 	panel(Rect2(348,174,744,539),Color("141c19"),EDGE)
 	crossed(Vector2(720,204),RED)
 	text_at("Raid on Briarwood",363,254,714,34,LIGHT,DISPLAY)
-	text_at("Three raiders are coming down the north road.",360,291,720,23,IVORY)
-	text_at("Protect the stockpile. Eight seconds of looting costs up to three meals.",360,320,720,21,FADED)
-	line(Vector2(390,346),Vector2(1050,346))
-	var hints=[
-		["WASD   •   Shift to sprint","Move Edwin. Aim at a fighter with your mouse."],
-		["Left mouse","Click to strike. Hold for a heavy blow or bow shot."],
-		["Right mouse   •   Space","Block with a buckler or dodge out of reach."],
-		["P   •   Pause or play","Order companions by clicking an enemy row."]]
-	for i in 4:
-		var y=383+i*43
-		text_at(hints[i][0],395,y,242,20,GOLD,TEXT,HORIZONTAL_ALIGNMENT_LEFT)
-		text_at(hints[i][1],633,y,449,20,IVORY,TEXT,HORIZONTAL_ALIGNMENT_LEFT)
-	line(Vector2(390,541),Vector2(1050,541))
-	text_at("A duel pits Edwin alone against the Captain. Injuries count. No loot.",380,576,680,21,FADED)
-	button("archers",Rect2(463,588,513,34),"Third raider    •    Bowman" if game.raid.enemy_bow else "Third raider    •    Cutthroat",game.raid.enemy_bow,15)
+	var r=game.raid
+	var s=r.skirmish
+	text_at("Protect the stockpile. Eight seconds of looting costs up to three meals.",360,293,720,22,FADED)
+	for id in s.GROUPS.size():
+		var group=[s.SCOUTS,s.RAIDERS,s.WARBAND][id]
+		var label="%s   •   %d"%[s.GROUPS[group],s.BANDS[group].size()]
+		button("group/"+str(group),Rect2(382+id*228,318,220,47),label,group==s.group,17)
+	var names=s.lineup(s.group,r.enemy_bow,false,-1).map(func(id):return s.TYPES[id].name)
+	text_at("    •    ".join(names),365,406,710,24,LIGHT)
+	var tactics=["Bring down the Captain to shake the band.","A swift knife fighter closes in while a bowman fires.","The Warden raises a buckler while closing on a target."]
+	text_at(tactics[s.group],368,437,704,21,IVORY)
+	line(Vector2(390,460),Vector2(1050,460))
+	text_at("Enemy morale   •   %d"%s.RESOLVE[s.group],377,494,686,18,GOLD,DISPLAY)
+	text_at("Wounds and losses break morale. Accept surrender or give chase.",367,526,706,21,IVORY)
+	text_at("A duel pits Edwin alone against the Captain. Injuries count. No loot.",380,570,680,21,FADED)
+	if s.group==s.RAIDERS:
+		button("archers",Rect2(463,588,513,34),"Third raider    •    Bowman" if r.enemy_bow else "Third raider    •    Cutthroat",r.enemy_bow,15)
+	else:
+		text_at("P to start or pause    •    H for combat controls",380,610,680,20,GOLD)
 	button("close",Rect2(376,634,145,51),"Cancel",false,17)
 	button("duel",Rect2(531,634,201,51),"Duel captain",false,16)
 	button("begin",Rect2(742,634,319,51),"Sound the horn",true,18)
@@ -892,9 +899,11 @@ func battlefield():
 		text_at("Secure" if r.plunder<=0 else "Looting    %.1f s"%(r.LOOT_TIME-r.plunder),344,81,224,21,REST_COLOR if r.plunder<=0 else RED)
 		draw_rect(Rect2(363,91,186,6),Color("303631"))
 		draw_rect(Rect2(363,91,186*(1-r.plunder/r.LOOT_TIME),6),REST_COLOR if r.plunder<=0 else RED)
-	var enemies=Rect2(876,26,319,88 if r.duel else 166)
+	var enemies=Rect2(876,26,319,88 if r.duel else 114+41*r.foes.size())
 	panel(enemies)
-	text_at("Opponent" if r.duel else "Raiders",890,52,286,16,RED,DISPLAY)
+	var s=r.skirmish
+	var group=s.GROUPS[s.RAIDERS if field else s.group]
+	text_at("Opponent" if r.duel else group,890,52,286,16,RED,DISPLAY)
 	for j in r.foes.size():
 		var i=r.first_foe+j
 		var b=r.unit(i)
@@ -909,17 +918,53 @@ func battlefield():
 		draw_rect(Rect2(1008,y+16,104,5),Color("422e26"))
 		draw_rect(Rect2(1008,y+16,104*b.health/r.max_hp(i),5),RED)
 		text_at(str(ceili(b.health)) if b.health>0 else "Out",1119,y+24,53,18,FADED)
+	if not r.duel:
+		var y=enemies.end.y-74
+		var chasing=s.phase==s.CHASE
+		var value=s.morale()
+		var caption="Fleeing    •    %.1f s"%s.remaining if chasing else "Morale    %d"%value
+		text_at(caption,893,y+17,148,19,GOLD,TEXT,HORIZONTAL_ALIGNMENT_LEFT)
+		meter(1040,y+8,136,100*s.remaining/s.CHASE_TIME if chasing else value,GOLD)
+		if chasing: button("stop_chase",Rect2(889,y+29,293,35),"End pursuit",false,15)
+		else: button("retreat",Rect2(889,y+29,293,35),"Retreat",false,15)
 	areas["raiders"]=enemies
+
+func battle_choice():
+	var r=game.raid
+	var offer=r.skirmish.phase==r.Skirmish.OFFER
+	areas.clear()
+	draw_rect(Rect2(0,0,1440,900),Color("05090895"))
+	panel(Rect2(350,308,740,276),INK,GOLD)
+	crossed(Vector2(720,344),GOLD)
+	text_at("The enemy offers surrender" if offer else "Retreat from battle?",370,397,700,30,LIGHT,DISPLAY)
+	if offer:
+		var n=r.count_alive(r.first_foe,r.states.size())
+		text_at("Morale broken    •    %d standing    •    Accept to collect their gear."%n,370,435,700,22,IVORY)
+		text_at("Pursue for eight seconds or let them go. Escapees keep their gear.",370,466,700,21,FADED)
+		button("accept",Rect2(383,497,275,52),"Accept surrender",true,17)
+		button("pursue",Rect2(670,497,186,52),"Pursue",false,17)
+		button("spare",Rect2(868,497,189,52),"Let them go",false,16)
+	else:
+		var cost="Meals lost at the stockpile    •    %d"%mini(3,game.life.meals)
+		if game.trail.battle>=0:
+			cost="The escort will end unpaid." if game.trail.escorting else "The patrol will keep the road."
+			cost+=" Regroup at the watchfire."
+		text_at(cost,370,435,700,22,IVORY)
+		text_at("Injuries remain. The company loses morale and takes no loot.",370,466,700,21,FADED)
+		button("stay",Rect2(416,497,300,52),"Stay   [Esc]",true,17)
+		button("withdraw",Rect2(728,497,300,52),"Confirm retreat",false,17)
+	button("saves",Rect2(635,600,170,38),"Saves   [K]",false,15)
 
 func aftermath():
 	var r=game.raid
 	var pad=(game.members.size()-4)*73
-	var box=Rect2(393-pad,494,654+pad*2,257)
+	var box=Rect2(393-pad,460,654+pad*2,291)
 	var tint=GOLD if r.result.ends_with("secured") or r.result=="Duel won" else RED
 	panel(box,INK,tint)
 	crossed(Vector2(450,532),tint)
 	crossed(Vector2(990,532),tint)
-	text_at(r.result,460,543,520,30,tint,DISPLAY)
+	text_at(r.result,448,505 if r.skirmish.summary else 543,544,30,tint,DISPLAY)
+	text_at(r.skirmish.summary,410,541,620,22,GOLD)
 	text_at(r.report,412,574,616,21,IVORY)
 	for i in game.members.size():
 		var m=game.members[i]
@@ -932,7 +977,7 @@ func aftermath():
 	button("resume",Rect2(730,642,275,44),"Resume   [Space]",false,16)
 	if game.gear.spoils:
 		var loot=game.gear.spoils.map(func(id):return game.gear.NAMES[id])
-		text_at("Loot on rack    •    "+"    •    ".join(loot),401,723,636,19,GOLD)
+		text_at("Loot on rack   •   "+"   •   ".join(loot),410-pad,723,620+pad*2,18,GOLD)
 	else:
 		text_at("Equip your company in Gear   [L]",410,723,620,19,FADED)
 	areas["report"]=box

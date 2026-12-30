@@ -76,6 +76,7 @@ func test():
 	# Close on the bowman and strike when in reach.
 	var prior=a.rack.duplicate()
 	for j in 2400:
+		if r.skirmish.phase==r.Skirmish.OFFER: g.action("accept")
 		if not r.active: break
 		preload("res://tests/raid.gd").fight(g)
 		g.step(1.0/60)

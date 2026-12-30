@@ -52,9 +52,10 @@ func setup(g):
 		g.nav.obstacle(p.x,p.y-197,642,34)
 		g.nav.obstacle(p.x+252,p.y+72,103,102)
 		g.nav.obstacle(p.x-228,p.y+103,14,14)
+		var kinds=g.raid.Skirmish.lineup(0,false,false,i)
 		var band=[]
 		for j in 3:
-			var b=g.raid.make_bandit(j,i==1)
+			var b=g.raid.make_bandit(j,kinds[j])
 			add_child(b)
 			band.append(b)
 		bands.append(band)

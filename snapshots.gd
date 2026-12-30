@@ -1,7 +1,8 @@
 extends RefCounted
 ## A slot contains values only. Rebind jobs by kind and map position after
 ## regenerating terrain, completed facilities and navigation footprints.
-const VERSION=17
+const VERSION=18
+const Skirmish=preload("res://skirmish.gd")
 const Production=preload("res://production.gd")
 const MATERIALS=["stock","spent","refined","goals","renewed"]
 const WORLD=["clock","selected","groups","paused","rate","form","run","reached","inside","focus","orbit","pitch","distance"]
@@ -138,7 +139,7 @@ func read_slot(i):
 	hash.update(payload)
 	if hash.finish()!=digest: return null
 	var data=bytes_to_var(payload)
-	if not data is Dictionary or data.get("version") not in [5,6,7,8,9,10,11,12,13,14,15,16,VERSION]: return null
+	if not data is Dictionary or data.get("version") not in [5,6,7,8,9,10,11,12,13,14,15,16,17,VERSION]: return null
 	if data.version>=17 and not preload("res://companions.gd").valid(data.get("battle")): return null
 	if data.version>=10:
 		if not data.has("village") or not preload("res://village.gd").valid(data.village): return null
@@ -148,10 +149,14 @@ func read_slot(i):
 		if not data.trail.seen is PackedByteArray or data.trail.seen.size()!=dims.x*dims.y: return null
 		if data.trail.battle not in [-1,0,1] or data.trail.legs not in [0,1,2]: return null
 		if data.trail.charted.size()!=3 or data.trail.cleared.size()!=2 or data.trail.opened.size()!=3: return null
+	if data.version>=6 and not data.get("battle") is Dictionary: return null
+	if data.version>=18:
+		if not Skirmish.valid(data.battle,data.trail.battle): return null
+		if data.battle.skirmish.phase==Skirmish.OFFER and not data.get("paused",false): return null
+	elif data.version>=6 and data.battle.has("skirmish"): return null
 	if data.version>=8 and not data.has("market"): return null
 	if data.version>=15 and not preload("res://market.gd").valid(data.market): return null
 	if data.version>=7 and not data.has("gear"): return null
-	if data.version>=6 and not data.has("battle"): return null
 	if not data.has_all(WORLD+["style","materials","pantry","nodes","berries","sites","units","label"]): return null
 	if data.version>=14 and not Production.valid(data.get("production")): return null
 	if data.version>=13 and not valid_camp(data): return null
@@ -163,9 +168,6 @@ func read_slot(i):
 			count+=1
 	if data.version>=11:
 		if not data.has("careers") or not preload("res://progression.gd").valid(data.careers,data.market.hires,data.version): return null
-		for shot in data.battle.get("shots",[]):
-			var owner=shot.get("owner",-1)
-			if not owner is int or owner< -1 or owner>=count+3: return null
 	if data.units.size()!=count or data.berries.size()!=4: return null
 	if data.version>=7 and data.gear.kits.size()!=count: return null
 	if data.version>=6 and data.battle.active:
@@ -177,9 +179,17 @@ func read_slot(i):
 				if data.trail.battle>=0: return null
 				foes=1
 		elif battle.has("duel") or battle.has("player"): return null
+		if data.version>=18:
+			foes=Skirmish.lineup(battle.skirmish.group,battle.enemy_bow,battle.duel,data.trail.battle).size()
+			for f in battle.states:
+				for key in ["target","lock","victim","aid"]:
+					if not f.get(key) is int or f[key]< -1 or f[key]>=count+foes: return null
 		if battle.states.size()!=count+foes or battle.enemies.size()!=foes: return null
 		for shot in battle.get("shots",[]):
-			if shot.target< -1 or shot.target>=count+foes or shot.get("owner",-1)>=count+foes: return null
+			if not shot is Dictionary: return null
+			var owner=shot.get("owner",-1)
+			if not owner is int or owner< -1 or owner>=count+foes: return null
+			if not shot.get("target") is int or shot.target< -1 or shot.target>=count+foes: return null
 	for unit in data.units:
 		if not unit.has_all(UNIT+["task","jobs"]) or unit.jobs.size()!=unit.targets.size(): return null
 	return data

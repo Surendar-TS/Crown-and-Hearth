@@ -49,6 +49,9 @@ func test():
 	key(KEY_ESCAPE)
 	key(KEY_P)
 	for j in 1500: game._physics_process(1.0/60)
+	if r.skirmish.phase==r.Skirmish.OFFER:
+		await settle()
+		mouse(game.hud.areas.accept.get_center())
 	assert(game.paused and r.result=="Pass secured")
 	await settle()
 	mouse(Vector2(530,666))
