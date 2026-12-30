@@ -22,6 +22,7 @@ func test():
 	for j in 6600:
 		if game.raid.active: preload("res://tests/raid.gd").fight(game)
 		game.step(1.0/60)
+		if game.raid.skirmish.phase==game.raid.Skirmish.OFFER: game.action("accept")
 		if game.paused:
 			if game.raid.active: game.raid.command(5)
 			else:

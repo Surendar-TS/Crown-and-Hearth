@@ -138,6 +138,7 @@ func test():
 	assert(r.shots and r.unit(5)==g.members[5] and r.unit(6)==r.foes[0])
 	for j in 3000:
 		g.step(1.0/60)
+		if r.skirmish.phase==r.Skirmish.OFFER: g.action("accept")
 		if not r.active: break
 	assert(not r.active and m.trader.visible and balance()==original)
 	DirAccess.remove_absolute(g.saves.path(0))

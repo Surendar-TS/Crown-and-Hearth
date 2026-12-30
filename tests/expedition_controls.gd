@@ -50,6 +50,7 @@ func test():
 	key(KEY_P)
 	for j in 1800:
 		game.step(1.0/60)
+		if game.raid.skirmish.phase==game.raid.Skirmish.OFFER: game.action("accept")
 		if not game.raid.active: break
 	await settle()
 	assert(game.raid.debrief and t.cleared[0])

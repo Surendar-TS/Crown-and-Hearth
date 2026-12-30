@@ -1,17 +1,17 @@
-# Crown & Hearth | v1.4.0 project handoff
+# Crown & Hearth | v1.4.2 project handoff
 
-**Current milestone** — Personal combat<br>
+**Current milestone** — Skirmishes<br>
 **Entry point** — `project.godot` → `workshop.tscn` → `workshop.gd`  
 **Tested runtime** — Godot 4.7.2 standard edition, GDScript, Compatibility renderer  
-**State** — Playable single-player prototype. Save format 16 reads versions 5–16.<br>
-**Next milestone** — v1.4.1 companion intelligence. See the [project roadmap](ROADMAP.md) for the plan and first playtest.
+**State** — Playable single-player prototype. Save format 18 reads versions 5–18.<br>
+**Next milestone** — v1.5.0 military companies. See the [project roadmap](ROADMAP.md) for the plan and first playtest.
 
 ## Start here in a new session
 
 This folder contains the editable game, player guide, this handoff, scripts, assets, font licences and tests. Everything needed to continue development is in the repository root. The old conversation, earlier archives, screenshots and video are optional. Player saves live outside the project.
 
 1. Clone the repository to a writable directory. Keep the directory structure and filename case. In Godot Project Manager import `project.godot`. Wait for the first asset import and press **F5**. The mostly empty editor scene is expected. The world is created at runtime.
-2. Read [README.md](README.md) for the player guide, controls, recipes, quest walkthroughs and all 28 test commands. Read the sections below before changing saves, the roster or simulation timing.
+2. Read [README.md](README.md) for the player guide, controls, recipes, quest walkthroughs and all 32 test commands. Read the sections below before changing saves, the roster or simulation timing.
 3. Play the short check below. Run the relevant tests before and after making changes. A new game starts at every launch. Load an existing camp explicitly with **K**.
 4. Keep a clean copy of the source and a separate backup of any important saves. This repository contains a source release. It has no compiled executable, platform export presets, editor cache, external add-ons, server dependency or bundled personal saves.
 
@@ -33,7 +33,9 @@ The project declares Godot 4.4 features. Use 4.7.2 to reproduce this release. Ot
 - **Camp** — Select a miner for a rock. Press B with builders selected. Place the storehouse off the road for six delivered timber and four stone. Stop and resume partway through. Look at each worker’s own Building XP. I opens packs and J sets duties. L opens the armoury. The highlighted crafter earns Smithing XP.
 - **Seasons** — O opens the almanac. M from there opens workshop trade. Try the [day-one wheat order](README.md#sell-your-first-harvest). The merchant leaves at 18:00 without a marketplace.
 - **Production** — Open Workshops in B. Build a farm with three timber and one stone. Press Y, assign a producer and queue vegetables and stew. Look for three more meals and one spare vegetable after harvest.
+- **Skirmishes** — Press V, select Scouts, sound the horn, focus the Scout and press P. Save at surrender. Accept it, reload and pursue instead. Start a Warband fight and confirm Retreat. Compare reports, injuries, personal equipment and roles.
 - **Combat** — V opens the briefing. Choose Duel captain and press P. Move with WASD, aim with the mouse, hold right to block, press Space to dodge and click left to counter. In a raid, click the Reaver row to focus companions. Z braces them and Ctrl + right-click orders aid. Edwin can press E beside a fallen companion. P pauses combat and opens Records outside battle.
+- **Companions** — Sound the horn, select Aldric and hold Tab. Move over Protect me and release. Tap Tab for everyone, click Orders → Defend area and pick ground. Check the separate posts after a reload and press X to return to autonomous roles.
 - **Persistence** — Save to a spare slot with K. Reload it and check the company, training, resources and clock. Switch to the creator with C and return to Company. Edwin’s appearance may change, but his record and equipment must survive.
 - **Longer check** — Start fresh, take the N escort, defend Edric twice and continue to the village with U. Claim the patrol job, hire Sigrid if a slot is free and inspect her profile. Return using N. The player guide has exact recovery steps and trading hours.
 
@@ -41,7 +43,7 @@ The project declares Godot 4.4 features. Use 4.7.2 to reproduce this release. Ot
 
 The long-term goal is a full medieval life simulation in which one protagonist can live an entire life without combat. Focus new features for the rest of v1.x exclusively on real-time combat. Preserve existing civilian play, company management and the connection between camp life, travel and battle. Keep the setting grounded, with danger from people and scarcity. There is no magic.
 
-In v1.4.0 the player controls Edwin directly during combat. Keep the high, rotatable camera, optional tactical pause, personal equipment, companion orders and camp controls. See [personal combat](README.md#try-personal-combat) for bindings.
+In v1.4.2 the player controls Edwin directly during combat. Keep the high, rotatable camera, optional tactical pause, personal equipment, companion orders and camp controls. See [personal combat](README.md#try-personal-combat) for bindings.
 
 The art is original, faceted low-poly 3D. The hair uses stepped shapes. Bodies are articulated skinned meshes with the slimmer v0.2 proportions. Preserve readable silhouettes at tactical distance, muted cloth colours, warm daylight, dark forest greens and brass accents. The creator is a close-up view of the same character language. The stepped look comes from mesh geometry. Avoid large changes to scale, rig proportions or the camera without checking both modes.
 
@@ -65,6 +67,8 @@ The art is original, faceted low-poly 3D. The hair uses stepped shapes. Bodies a
 | 1.3.2 | Wheat and vegetables, windmills, bakeries, hunting lodges, tanneries, automatic harvests, shared ingredients and production queues |
 | 1.3.3 | Four seasons, changing terrain and growing rules, farmer’s almanac, workshop trade, bulk purchases and seasonal contracts |
 | 1.4.0 | Direct personal combat, duels, stamina, blocking, dodging, bashing, manual archery, first aid and camera follow |
+| 1.4.1 | Four persistent combat roles, eight wheel orders, coordinated rescues, defensive posts and bow spacing |
+| 1.4.2 | Three camp groups, enemy morale, surrender, timed pursuit, escape, company retreat and outcome reports |
 
 ## Seasonal farming and trade
 
@@ -178,6 +182,9 @@ All paths below are relative to this folder. Scripts are loaded directly with `p
 | `armoury.gd` | Personal kits, equipment transfers, shared rack, effective damage and protection, smithing prices, crafting and spoils |
 | `personal.gd` | Roster slot zero, camera-relative movement, mouse aim, defence, stamina, attack timing and player pose |
 | `raid.gd` | Camp and field encounters, combat AI, attacks, shots, aid, loot timer, result and combat restore |
+| `skirmish.gd` | Enemy types and lineups, morale, surrender and retreat choices, pursuit and loot |
+| `companions.gd` | Role defaults by profile ID, companion decisions, post assignment and rescue coordination |
+| `orders.gd` | Battle roster, order wheel, tap and hold input and target selection |
 | `seasons.gd`, `seasons.gdshader`, `almanac.gd` | Calendar, planting eligibility, growing time, yield, seasonal landscape and illustrated guide |
 | `market.gd` | Travelling stock, contracts, silver, hire order, recruit setup and material trade accounting |
 | `expedition.gd`, `northland.gd` | Road journal, fog, travel, patrols, escort, caches and northern meshes |
@@ -205,7 +212,11 @@ initial supply + renewed = remaining nodes + carried goods + stock + spent + exp
 
 Deduct construction materials once at placement. Preserve site progress across Stop. A finished storehouse adds a depot, a lantern adds light, a cottage adds two beds, a cot adds one and a marketplace improves trade. Camps have one starting tent bed. Reservations include current and queued sleepers. A patch regrows eight game hours after depletion. Pines take 24 hours and rocks take 36. Only depleted nodes need timer checks. Automatic work resumes between direct orders. A duty may trigger rest below 24 energy or 50 HP. Manual characters need explicit sleep orders.
 
-**Combat.** Roster indices precede three enemies or a single Captain in a duel. Only Edwin participates in duels. His health and experience carry over. Other companions sit out and receive no victory or morale changes. During group combat keep slot zero out of companion orders. Always use `raid.first_foe`. Entering combat clears orders and preserves duties. Combatants can interrupt wind-ups. A melee hit checks range and line of sight again at impact. Bows have eight arrows per fight (ten with Hugo’s quiver choice) and a knife at close range or when empty. Shots store owner, target, original aim, travel time and damage separately from the mesh. A target moving more than 55 cm from aim evades the shot. The owner earns XP on impact. Never award again while restoring a shot. Blocking halves incoming damage before armour. Edwin needs a buckler, a frontal attack and at least 12 stamina. Companions use their existing brace behaviour. Below 50 HP movement and outgoing damage are reduced by 20%. A lost fight can cost three meals. Unrevived companions get back up at 20 HP. Sleep heals three HP per second.
+**Combat.** Roster indices precede the current enemy band or one Captain in a duel. Only Edwin participates in duels. His health and experience carry over. Other companions sit out and receive no victory or morale changes. During group combat keep slot zero out of companion orders. Always use `raid.first_foe`. Entering combat clears orders and preserves duties. Combatants can interrupt wind-ups. A melee hit checks range and line of sight again at impact. Bows have eight arrows per fight (ten with Hugo’s quiver choice) and a knife at close range or when empty. Shots store owner, target, original aim, travel time and damage separately from the mesh. A target moving more than 55 cm from aim evades the shot. The owner earns XP on impact. Never award again while restoring a shot. Blocking halves incoming damage before armour. Edwin needs a buckler, a frontal attack and at least 12 stamina. Companions use their existing brace behaviour. Below 50 HP movement and outgoing damage are reduced by 20%. A lost fight can cost three meals. Unrevived companions get back up at 20 HP. Sleep heals three HP per second.
+
+**Skirmishes.** Keep the group IDs and lineup order stable. North Road contact overrides the camp selection for that encounter. Morale starts at 60, 90 or 100. Each fraction of total HP lost and each fraction of the band down costs up to 65 points, plus 25 for losing the Captain. Derive this from current health on each check. Resolve a wipe or looting before testing morale. During an offer or retreat confirmation, freeze the entire simulation and release held controls. In pursuit, survivors use saved posts as escape destinations and make no new attacks. Remaining enemies escape after eight seconds or when pursuit ends early. Only `raid.finish` settles a fight. It applies career, loot and road effects once and keeps the saved report. Escaped enemies keep their loot. A voluntary retreat follows the loss path.
+
+**Companion decisions.** Match roles to `career.records[i].id` and keep the saved enum order stable. The wheel sends Attack and Hold here through the existing lock and brace commands. Follow, Protect, Defend, Fall back and Help wounded use `states[i].order`. Fight freely clears both paths. Fall back ends in a brace. Damage that downs a helper or a new command releases the casualty. Check for an existing helper before assigning anyone else, including Edwin. Free medics check for danger near themselves and the casualty before setting out. Help wounded accepts the risk and stays active after revival.
 
 **Equipment and economy.** Personal bag counts include worn items. The rack contains unassigned gear. Creator clothing and sidearms are cosmetic. Gameplay damage and defence come from the kit, personal progression and village patterns at use time. Never bake modifiers into base items. Crafting increases `work.spent`. Victory loot goes to the rack once. Marta and Oswin alternate daily with a fresh purse of 100 silver. Orders use 0 available, 1 accepted, 2 paid and 3 expired. The travelling market opens 08:00–18:00, extended to 21:00, 22:00 or 23:00 by the stall. The village market has its own stock and 120-silver purse. Both draw from the same camp inventory.
 
@@ -215,9 +226,9 @@ Deduct construction materials once at placement. Preserve site progress across S
 
 Use **K** for three local settlement slots. Overwriting and loading require confirmation. There is no autosave. Use Godot’s **Project → Open User Data Folder** to find `user://briarwood_1.dat`, `briarwood_2.dat` and `briarwood_3.dat`. The creator’s S key writes `user://character.json` independently. A settlement stores its own leader style. Loading a camp leaves the separate appearance file intact. Changing the project name changes the default user-data location.
 
-**Backup before migration.** Copy the slot files with the game closed. Open the original in v1.4.0 and write the result to another slot. Check the party, camp and jobs after reloading. An older game may reject a v1.4.0 slot. To roll back, use the previous build with the untouched backup. Moving only the project folder to another computer carries no saved playthrough.
+**Backup before migration.** Copy the slot files with the game closed. Open the original in v1.4.2 and write the result to another slot. Check the party, camp and jobs after reloading. An older game may reject a v1.4.2 slot. To roll back, use the previous build with the untouched backup. Moving only the project folder to another computer carries no saved playthrough.
 
-| Save version | Restore behaviour in v1.4.0 |
+| Save version | Restore behaviour in v1.4.2 |
 | --- | --- |
 | 5 | Camp, leader, clock, needs, tasks and building state. No active raid |
 | 6 | Adds battle state. Pre-7 characters receive the original melee loadouts and starter rack |
@@ -231,6 +242,8 @@ Use **K** for three local settlement slots. Overwriting and loading require conf
 | 14 | Adds six ingredient counts, nine order counts, dispatch cursor, site crop and deadline. Older saves start with empty production queues and ingredients. Register workplaces before resolving unit tasks |
 | 15 | Stores planted yields, 18 merchant stock counts and three orders. The calendar follows the saved clock. Format 14 keeps its original four wheat or three vegetables and deadlines. Older markets retain their original stock and orders and receive the visitor’s additional workshop goods and one new request |
 | 16 | Adds duel state and player stamina, regeneration delay, facing, dodge direction and time, heavy attack and bash flags. Old raids preserve committed attacks and retire automatic pursuit for Edwin. Opening K clears held inputs. |
+| 17 | Adds `battle.roles` by profile ID and `order` and `post` per combatant. Older slots receive role defaults and free behaviour alongside any previous target locks, guard, movement and aid. The wheel and unconfirmed targets are transient. |
+| 18 | Adds `battle.skirmish` with the camp group, battle phase, remaining pursuit time and outcome summary. Combatant and arrow indices use the actual lineup. Format 17 and earlier default to Raiders for group fights. Retreat confirmation is transient. A pending surrender remains paused on reload. |
 
 **Storage.** `snapshots.gd` captures value data, serialises it with Godot’s Variant format and prepends a 32-byte SHA-256 checksum for corruption detection. The writer flushes a temporary file before renaming it. Read checks include length, checksum, version, required collections, hire uniqueness, roster sizes, paired jobs, valid profile IDs, XP and point limits, focus category and unlocks, log structure, story state and arrow owner bounds. Treat these as local game files. The checksum does not authenticate a sender.
 
@@ -238,19 +251,21 @@ Use **K** for three local settlement slots. Overwriting and loading require conf
 
 **Career payload.** Each record stores `id`, `story`, nine `skills`, three `spent` values, two `focus` indices (−1 means empty), `morale`, `loyalty`, `paid` (zero-based market day or −1), `work` (fractional build credit), `wins`, `downs` and `log` rows of timestamp and text. Levels, points, traits and effective stats are derived. Open panels, pending training and story confirmations, notifications and unplaced previews are transient.
 
-**Compatibility hazards.** Resource quantities depend on original map order. Keep northern decorations out of the labour array. Stable positions matter for existing queued work. Do not reorder IDs for recipes, skills, gear or recruits without explicit conversion. If changing the schema, bump the format, keep readers through 16, update validation and test earlier versions with copies. Reordering initialisation can break hire identities, a field battle’s cargo target or the first timestamp.
+**Compatibility hazards.** Resource quantities depend on original map order. Keep northern decorations out of the labour array. Stable positions matter for existing queued work. Do not reorder IDs for recipes, skills, gear or recruits without explicit conversion. If changing the schema, bump the format, keep readers through 17, update validation and test earlier versions with copies. Reordering initialisation can break hire identities, a field battle’s cargo target or the first timestamp.
 
 ## Verification and release
 
-All 14 simulation and 14 graphical scripts passed on Linux with Godot 4.7.2 and the Compatibility renderer. The v1.4.0 combat tests cover duel and raid input, stamina, camera follow, timing, shield defence, aid and saves during a swing, dodge and arrow flight. A v1.3.3 slot captured mid-swing loaded in v1.4.0, awarded hit XP and round-tripped into format 16.
+**v1.4.2** passed all 16 simulation and 16 graphical scripts on Linux with Godot 4.7.2 and the Compatibility renderer. A v1.4.1 raid saved with an arrow in flight retained roles, orders, targets and the shot through a format 18 round trip. The new checks cover a saved surrender offer, pursuit and escape, four- and six-person controls, the fifth enemy’s shot, retreat costs and escort cancellation.
+
+**v1.4.1.** All 15 simulation and 15 graphical scripts passed on Linux with Godot 4.7.2 and the Compatibility renderer. A raid saved with v1.4.0 retained its focus attack and gained role defaults, then loaded again from format 17. The six-person checks cover rescues and movement to defensive posts through a save and reload. The v1.4.0 combat tests cover duel and raid input, stamina, camera follow, timing, shield defence, aid and saves during a swing, dodge and arrow flight. A v1.3.3 slot captured mid-swing loaded in v1.4.0, awarded hit XP and round-tripped into format 16.
 
 **Earlier releases.** All **thirteen simulation scripts and thirteen graphical scripts passed** on Linux in Godot 4.7.2 with the Compatibility renderer for graphics. The seasonal test advanced across the full year and checked planting, harvests, winter restrictions, spring recovery, saved yields, bulk trades, stock reservations, daily premium orders and expiry. A real v1.3.2 save with both crop types and active production reloaded in format 15 and completed its pending orders. A fresh camp bought building supplies, built a farm, grew four wheat and delivered Spring seed for 19 silver before closing. The production check ran two plots and two hunts through all nine recipes, producing 21 meals, a spare vegetable and one gambeson. It also covered both upgrades on every workshop, interrupted milling and reloads. A v1.3.1 camp retained a tier II storehouse, supplies, careers and time through a version 14 round trip. A fresh camp gathered two pines and one rock, processed three planks and two cut stone, upgraded a storehouse to tier II and kept the faster batch time after reloading. The v1.3.1 migration check used a real v1.2 save with a felled tree, completed cot, pending sleep order and confirmed story. The migrated camp passed a version 13 round trip. The v1.2 migration check used a six-person save created in v1.1 during a raid. The new build loaded the battle, preserved the roster and XP, resolved Edwin’s story after victory and reloaded the resulting version 12 save. Earlier v1.1 migration checks loaded one sample from each version 5 through 10, opened Records and wrote and read a version 11 slot. Cases included a v0.9 ambush, a v1.0 Sigrid hire and an in-flight arrow without an owner. Historical fixtures are outside the project. Coverage is limited to those samples.
 
 [README.md](README.md#verification) lists all commands. Use a debug-capable Godot editor binary so GDScript assertions run. The graphical scripts require a display at 1440 × 900. The `--audio-driver Dummy` flag is fine for these tests. Example focused checks after import follow.
 
 ```sh
-godot --headless --script res://tests/seasons.gd
-godot --resolution 1440x900 --audio-driver Dummy --script res://tests/seasons_controls.gd
+godot --headless --script res://tests/skirmishes.gd
+godot --resolution 1440x900 --audio-driver Dummy --script res://tests/skirmishes_controls.gd
 ```
 
 | Area | Simulation script | Graphical script | Regression to watch |
@@ -259,6 +274,8 @@ godot --resolution 1440x900 --audio-driver Dummy --script res://tests/seasons_co
 | Materials | resources | work_controls | Conservation, tool restrictions, interruptible placement and hauling |
 | Camp | settlement | camp_controls | Needs, beds, clock, corrupt slot rejection, overwrite and load |
 | Personal combat | personal | personal_controls | Movement, charge, dodge, block, bash, shots, aid, duel results and combat saves |
+| Skirmishes | skirmishes | skirmishes_controls | Group sizes, morale, surrender, pursuit, escape, loot, withdrawal, escort and reloads |
+| Companions | companions | companions_controls | Role identity, conflicting rescues, order changes, posts, targeting, duel isolation and reloads |
 | Battle | raid | raid_controls | Wind-up replay, aid, brace, plunder and defeat |
 | Gear | armoury | gear_controls | Rack ownership, arrow evasion, cover, hit after reload and loot |
 | Market | market | market_controls | Daily resets, delivered goods, hiring order and six-person targeting |
@@ -281,7 +298,7 @@ Expect PASS output or `failures: 0` from routes. Check for script errors as well
 
 ### Known limits and next decisions
 
-This is a finite sandbox with a flat map, one pass, one road and one outdoor village. There are no interiors, multiplayer, permanent death, dismissals, wages or building relocation. Armoury crafting, trade and inn effects are immediate. Workshop orders take time. Hunting uses snares. There are no roaming animals. Seasons follow a fixed calendar. Workshop goods can be traded with travelling merchants. Northgate has its own narrower catalogue. Camp supplies are shared remotely. Only wood, stone and berries renew in place. Stumps and rubble keep their footprints. Berries regrow. Cart movement follows the road without vehicle collision. Duels have one enemy and raids have three. There is no friendly fire. Characters can briefly overlap in bottlenecks. Some equipment and clothing combinations clip during motion. The build has no finished audio pass. Long campaigns, balance beyond the sample runs, other operating systems and standalone exports remain unverified.
+This is a finite sandbox with a flat map, one pass, one road and one outdoor village. There are no interiors, multiplayer, permanent death, dismissals, wages or building relocation. Armoury crafting, trade and inn effects are immediate. Workshop orders take time. Hunting uses snares. There are no roaming animals. Seasons follow a fixed calendar. Workshop goods can be traded with travelling merchants. Northgate has its own narrower catalogue. Camp supplies are shared remotely. Only wood, stone and berries renew in place. Stumps and rubble keep their footprints. Berries regrow. Cart movement follows the road without vehicle collision. Duels have one enemy, patrols have three and camp groups have two, three or five. Morale applies to the whole enemy group. Prisoners and escaped fighters have no persistent roster. There is no friendly fire. Characters can briefly overlap in bottlenecks. Some equipment and clothing combinations clip during motion. The build has no finished audio pass. Long campaigns, balance beyond the sample runs, other operating systems and standalone exports remain unverified.
 
 For a regression check, compare a generalist against a specialist through one camp day, a raid and a return trip. Record how often points are earned, whether spending is understandable and whether shortages change the chosen duties. Compare both replies to a story by reloading a spare slot. Check whether the effects feel distinct. Movement and equipment clipping also remain open for work.
 
@@ -293,9 +310,9 @@ For every completed milestone, follow [AGENTS.md](AGENTS.md). Verify the work, c
 
 1. Update `config/version` in `project.godot`, README and this handoff. Keep save schema changes explicit.
 2. Run the simulation and control tests. Check both four- and six-person layouts. Verify representative old slots before claiming compatibility.
-3. From the repository root, package the committed source with `git archive --format=zip --prefix=Crown/ -o ../Crown-Hearth-v1.4.0.zip HEAD` using the intended new filename. Exclude local saves, scratch files, logs and exports. Retain README.md, HANDOVER.md, ROADMAP.md, the fonts and their licences.
+3. From the repository root, package the committed source with `git archive --format=zip --prefix=Crown/ -o ../Crown-Hearth-v1.4.2.zip HEAD` using the intended new filename. Exclude local saves, scratch files, logs and exports. Retain README.md, HANDOVER.md, ROADMAP.md, the fonts and their licences.
 4. Extract to a clean directory, import, launch with F5, test a new camp and a save round trip. Keep the previous release and original saves intact.
 
 ### Suggested message for a new chat
 
-> I’m continuing Crown & Hearth from this v1.4.0 Godot source repository. Read ROADMAP.md, HANDOVER.md and README.md first. Use the existing project and preserve its medieval low-poly art, civilian gameplay and save compatibility. Check the current build before changing it. My next priority is v1.4.1 companion intelligence. Follow AGENTS.md when completing the milestone. Deliver the updated source ZIP with the project documentation, test results and any remaining limitations.
+> I’m continuing Crown & Hearth from this v1.4.2 Godot source repository. Read ROADMAP.md, HANDOVER.md and README.md first. Use the existing project and preserve its medieval low-poly art, civilian gameplay and save compatibility. Check the current build before changing it. My next priority is v1.5.0 military companies. Follow AGENTS.md when completing the milestone. Deliver the updated source ZIP with the project documentation, test results and any remaining limitations.

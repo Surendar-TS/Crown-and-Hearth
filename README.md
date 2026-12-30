@@ -1,12 +1,53 @@
-# Crown & Hearth v1.4.0 • Personal combat
+# Crown & Hearth v1.4.2 • Skirmishes
 
-A real-time tactical company and settlement prototype for four to six companions in Godot 4. Tested with Godot 4.7.2, standard edition, Compatibility renderer. No external assets or add-ons are needed.
+Lead a company of four to six people, build a settlement and fight in real time in this Godot 4 prototype. Tested with Godot 4.7.2, standard edition, Compatibility renderer. No external assets or add-ons are needed.
 
-The [project roadmap](ROADMAP.md) covers the long-term vision for a medieval life simulation where combat is optional, and the combat milestones planned for the rest of v1.x. This guide covers the playable v1.4.0 build.
+The [project roadmap](ROADMAP.md) covers the long-term vision for a medieval life simulation where combat is optional, and the combat milestones planned for the rest of v1.x. This guide covers the playable v1.4.2 build.
 
 ## Start playing
 
 In Godot Project Manager, choose **Import** and open `project.godot` from the repository root. Press F5 to play. The world and characters are generated at runtime, so the editor scene looks empty before you press Play.
+
+## Try a skirmish
+
+Press **V** at Briarwood Pass. Choose **Scouts**, sound the horn, click the Scout’s row and press **P**. Watch enemy morale below the enemy list. Wounds and fallen fighters lower it. Losing the Captain costs another 25 points.
+
+| Group | Morale | What to watch for |
+| --- | --- | --- |
+| Scouts · 2 | 60 | A fast knife fighter closes in while a Bowman shoots. Bringing either down breaks the pair. |
+| Raiders · 3 | 90 | The Captain and Reaver bring a Cutthroat. Click the third raider button to swap in a Bowman. |
+| Warband · 5 | 100 | A Captain, Reaver, Scout and Bowman fight alongside a Warden who blocks while closing in. |
+
+At zero morale, survivors offer to surrender. Time stops until you decide. **K** lets you save the decision.
+
+- **Accept surrender** to secure the field and take the survivors’ gear.
+- **Let them go** to end the battle with only the fallen enemies’ loot.
+- **Pursue** to give chase for eight seconds. Move Edwin and click a fleeing fighter’s row to direct companions. Enemies stop attacking and run from the nearest threat. Choose **End pursuit** to call everyone back early. Survivors escape with their gear.
+
+Each option counts as a victory. The report shows how many fell, surrendered or escaped. The two North Road patrols keep their three-person lineups and use the same morale rules.
+
+To leave a fight before the enemy breaks, click **Retreat** below the morale bar. Choose **Stay** or press **Esc** to return to tactical pause. **Confirm retreat** ends the battle as a loss. At camp you lose up to three meals. On the road you regroup at the watchfire, the patrol stays and an unfinished escort can be retried without payment for the abandoned leg. Injuries, earned experience, personal gear and combat roles carry over. **Fall back** on the order wheel only moves selected companions. Solo duels continue until one fighter falls.
+
+## Give companion orders
+
+Choose **V → Sound the horn**. While the fight is paused, click **Aldric** in the left panel. Hold **Tab**, move the pointer over **Protect me** and release Tab. Press **P** to fight. Move Edwin toward the raiders and watch Aldric intercept them. Elsbeth and Hugo keep making their own decisions.
+
+Click a name or portrait to select one companion. Shift-click to change the group, or tap **Tab** for everyone except Edwin. Click **Orders** and then a sector if you prefer using the mouse. The wheel works in real time and during tactical pause. Right-click or press **Esc** to cancel. Duels are solo.
+
+| Order | What your companions do |
+| --- | --- |
+| Follow me | Stay near Edwin and attack enemies within reach. |
+| Protect me | Intercept threats within 3.6 metres of Edwin. |
+| Defend area | Left-click the ground. Each defender takes a separate post, challenges enemies within three metres and returns when the area clears. |
+| Attack | Left-click a raider or a row in the Raiders panel to focus pursuit. |
+| Help wounded | Seek fallen allies even under fire. Helpers split up between casualties and keep looking for more. |
+| Fall back | Move away from the nearest enemy and brace. |
+| Hold here (Z) | Brace in place and fight within reach. |
+| Fight freely (X) | Cancel orders and return to individual roles. |
+
+Click the **role beside a name** to cycle it. A **Fighter** engages nearby enemies. A **Guard** prioritises threats to Edwin. A **Medic** moves to revive nearby allies when both ends of the rescue look safe. A **Marksman** with a bow steps back between shots when crowded. Roles persist across battles and leave equipment and camp duties unchanged.
+
+In free combat, any available companion can rescue Edwin. Helpers consider him first and only one person tends each casualty. A move, attack or defensive order takes priority over an automatic rescue. Use **Help wounded** to send someone into danger, or **Ctrl + right-click** a specific casualty who still needs help.
 
 ## Try personal combat
 
@@ -193,9 +234,9 @@ In a new camp, Hugo carries a hunting bow and has an axe and buckler in his pack
 
 1. Press **L** to open Gear. The world pauses. Click a portrait or use 1–6. The arrows beside the preview rotate the character.
 2. Select Elsbeth and click **Take** beside Hunting bow, then Gambeson. She now joins Hugo as a second archer. Her short blade and buckler stay in her pack.
-3. Close with L or Esc. Press **V**. Click the third raider button to change Cutthroat to Bowman. Choose Sound the horn.
+3. Close with L or Esc. Press **V**. Choose Raiders and click the third raider button to change Cutthroat to Bowman. Choose Sound the horn.
 4. Click the Reaver row to focus companion attacks. Press P and move Edwin into the fight. Watch the arrows fly and the quiver marks beneath the health bars empty. Pause and select your two archers if you want to redirect their shots while the melee fighters hold the line.
-5. Win to recover three items. Open L after the encounter to issue them. A defeat awards no loot.
+5. Accept surrender or down all three to recover three items. Open L after the encounter to issue them. A defeat awards no loot.
 
 ## Equipment and crafting
 
@@ -215,17 +256,17 @@ Pack counts include worn items. Gear has its own inventory separate from the fou
 
 Armour applies after shield protection. Archers start each battle with eight arrows, or ten for Hugo if he chose to fill his quiver. They switch to a backup knife within 1.45 metres or when their quiver empties. The bow needs both hands. Z lets archers hold their ground without a shield bonus. Shots require a clear path on the navigation grid. Arrows aim at the target's position when released, so moving targets can evade them. Shots only damage the intended target.
 
-A raid or patrol victory places a mail shirt, a war axe and the third enemy's bow or short blade on the rack. The result screen lists the recovered gear. The creator's sidearm and clothing remain cosmetic. Combat damage and protection follow Gear.
+On victory the rack receives one item per fallen or surrendered enemy. The Captain gives a mail shirt, the Reaver a war axe, the Warden a buckler, the Bowman a hunting bow and the Scout or Cutthroat a short blade. The result screen lists the recovered gear. The creator's sidearm and clothing remain cosmetic. Combat damage and protection follow Gear.
 
 ## Defend Briarwood Pass
 
 Press **V** and choose **Sound the horn** to start a repeatable raid. The practice raid is available when everyone is in the pass and there is no active escort. The northern patrols engage on contact. Starting the fight wakes sleepers, cancels current orders and leaves all standing duties, packs, delivered supplies and construction progress intact. The company fights from its current position. The game pauses for your opening orders.
 
-1. Click the Reaver row to direct companions. Press P to fight and P again to pause. Try ½× for a slower battle.
+1. Click an enemy row to direct companions. Press P to fight and P again to pause. Try ½× for a slower battle.
 2. Watch the little gold bars under the health bars. They fill as a fighter prepares to strike. Moving clear before impact can avoid damage. Keep your company close so the front fighter has support. V centres the camera on Edwin.
 3. Press Z to brace the selected fighters. They hold position and attack enemies within reach. A buckler halves incoming damage while braced. Ctrl + right-click the ground to move companions or an enemy to pursue, or press X to stop and return to automatic defence. Idle melee fighters engage enemies within three metres. Archers can engage from farther away. Hold Shift as well to queue ground movement. Attack, brace and aid orders replace the selected fighters' current actions.
 4. If someone falls, select a standing companion and Ctrl + right-click the red cross or fallen body. The nearest selected helper moves in and starts with a three-second revival to 35 HP. First aid ranks and invested Resolve reduce this time. First aid specialists restore 50 HP. Elsbeth’s bandages can add 10 HP to either amount. Cover the helper. A fighter below 50 HP moves 20% slower and deals 20% less damage.
-5. Defeat the Captain, Reaver and the chosen third raider. The raiders win if everyone falls or the stockpile loot timer fills. The timer fills in eight seconds and recedes when the raiders leave the supplies. Losing costs up to three meals. Fallen companions get back up at 20 HP after the battle. There is no permanent death.
+5. Break enemy morale or bring down every attacker. The raiders win if everyone falls or the stockpile loot timer fills. The timer fills in eight seconds and recedes when the raiders leave the supplies. Losing costs up to three meals. Fallen companions get back up at 20 HP after the battle. There is no permanent death.
 
 Choose **Manage recovery**, click Sleep for an injured companion and press Space. A basic bed restores three HP per second even when rest is already full. Companions with standing duties seek a bed between tasks when injured below 50 HP. You can build extra beds before another raid. A rematch keeps current HP and stock.
 
@@ -251,7 +292,7 @@ Changing a duty replaces current orders. Woodcutters and miners start with autom
 
 ## Saving a settlement
 
-K opens three local slots under the Godot user data folder in files named briarwood_1.dat through briarwood_3.dat. Confirm before overwriting or loading. Saves include the leader look, camera, groups, time, pause, jobs and queues, needs, deliveries, depleted resources, buildings and work in progress. Menus and unplaced previews are transient. A fresh launch starts a new camp until you load a slot. There is no autosave. You can load v0.5 through v1.3.3 slots. Older battles switch Edwin to direct control while keeping committed attacks. Format 16 stores stamina, dodge movement, aim, attacks and duels. Opening the ledger releases held controls. The restored date determines the season. Existing v1.3.2 fields retain their deadlines and original yields. Older merchants gain workshop stock and a third order. Saves from before v1.3.2 start with empty production stores and queues. New saves keep crops, snare timers, ingredients, batches and producer assignments. Camps from before v1.3.1 start with basic buildings, empty processed stores and fresh renewal timers on depleted nodes. New saves preserve tier progress, processing orders, targets, stocks and renewal deadlines. Versions before v1.1 keep their world and start with fresh level 1 records. Existing v1.1 records carry over and count toward stories at the next full hour outside combat. The new save format preserves waiting stories and permanent replies. Use a different slot for the first v1.4.0 save to keep the original intact. Pre-armoury saves retain the original melee kits. Pre-market camps start with 32 silver. Saves record personal experience, attributes, focus choices, morale, loyalty, history, daily bonuses and arrow ownership as well as village jobs, reputation, rumours, local goods, upgrades, explored ground, caches, patrol victories, escort progress and field battles. New saves also preserve recruits in order, silver, trader stock and purse, contract progress and the marketplace. They include combatants, HP, targeting, movement, attack timing, first aid, plunder, gear, loot, ammunition and arrows in flight.
+K opens three local slots under the Godot user data folder in files named briarwood_1.dat through briarwood_3.dat. Confirm before overwriting or loading. Saves include the leader look, camera, groups, time, pause, jobs and queues, needs, deliveries, depleted resources, buildings and work in progress. Menus and unplaced previews are transient. A fresh launch starts a new camp until you load a slot. There is no autosave. You can load v0.5 through v1.4.1 slots. Format 18 saves the selected group, surrender offers, pursuits and battle reports. Older camp raids use the original three enemies. Format 17 introduced combat roles, active orders and defensive posts. The wheel and unconfirmed targets close on load. Older slots receive default roles. Older battles switch Edwin to direct control while keeping committed attacks. Format 16 introduced stamina, dodge movement, aim, attacks and duels. Opening the ledger releases held controls. The restored date determines the season. Existing v1.3.2 fields retain their deadlines and original yields. Older merchants gain workshop stock and a third order. Saves from before v1.3.2 start with empty production stores and queues. New saves keep crops, snare timers, ingredients, batches and producer assignments. Camps from before v1.3.1 start with basic buildings, empty processed stores and fresh renewal timers on depleted nodes. New saves preserve tier progress, processing orders, targets, stocks and renewal deadlines. Versions before v1.1 keep their world and start with fresh level 1 records. Existing v1.1 records carry over and count toward stories at the next full hour outside combat. The new save format preserves waiting stories and permanent replies. Use a different slot for the first v1.4.2 save to keep the original intact. Pre-armoury saves retain the original melee kits. Pre-market camps start with 32 silver. Saves record personal experience, attributes, focus choices, morale, loyalty, history, daily bonuses and arrow ownership as well as village jobs, reputation, rumours, local goods, upgrades, explored ground, caches, patrol victories, escort progress and field battles. New saves also preserve recruits in order, silver, trader stock and purse, contract progress and the marketplace. They include combatants, HP, targeting, movement, attack timing, first aid, plunder, gear, loot, ammunition and arrows in flight.
 
 ## Build your first storehouse
 
@@ -290,6 +331,8 @@ These are the company controls. During combat use the [personal combat bindings]
 | Trade, contracts and recruitment | M outside combat. Shift-click Buy or Sell for five |
 | Equipment, transfers and crafting | L outside combat |
 | Start a raid / focus the current fight | V |
+| Give battle orders | Hold Tab or click Orders. Tap Tab to select all companions |
+| Change a combat role | Click the role beside a companion’s name in battle |
 | Focus companion attacks | Ctrl + right-click a raider or left-click a row in Raiders |
 | Brace / release | Z / X |
 | Give aid | E nearby, or Ctrl + right-click a downed ally with a standing fighter selected |
@@ -334,13 +377,15 @@ Returning to Company applies the appearance to Edwin and keeps existing orders. 
 
 ## Verification
 
-After importing, run these commands from the project folder with the Godot executable on your PATH. The fourteen controls tests need a graphical display.
+After importing, run these commands from the project folder with the Godot executable on your PATH. The sixteen controls tests need a graphical display.
 
 ```
 godot --headless --script res://tests/routes.gd
 godot --headless --script res://tests/resources.gd
 godot --headless --script res://tests/settlement.gd
+godot --headless --script res://tests/skirmishes.gd
 godot --headless --script res://tests/raid.gd
+godot --headless --script res://tests/companions.gd
 godot --headless --script res://tests/personal.gd
 godot --headless --script res://tests/armoury.gd
 godot --headless --script res://tests/market.gd
@@ -360,7 +405,9 @@ godot --resolution 1440x900 --script res://tests/village_controls.gd
 godot --resolution 1440x900 --script res://tests/expedition_controls.gd
 godot --resolution 1440x900 --script res://tests/market_controls.gd
 godot --resolution 1440x900 --script res://tests/gear_controls.gd
+godot --resolution 1440x900 --script res://tests/skirmishes_controls.gd
 godot --resolution 1440x900 --script res://tests/raid_controls.gd
+godot --resolution 1440x900 --script res://tests/companions_controls.gd
 godot --resolution 1440x900 --script res://tests/personal_controls.gd
 godot --resolution 1440x900 --script res://tests/camp_controls.gd
 godot --resolution 1440x900 --script res://tests/work_controls.gd

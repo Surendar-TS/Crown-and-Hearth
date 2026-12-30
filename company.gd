@@ -15,6 +15,7 @@ var production=preload("res://production.gd").new()
 var life=preload("res://settlement.gd").new()
 var saves=preload("res://snapshots.gd").new()
 var gear=preload("res://armoury.gd").new()
+var orders=preload("res://orders.gd").new()
 var raid=preload("res://raid.gd").new()
 var work=preload("res://labour.gd").new()
 var road=Road.new()
@@ -159,6 +160,7 @@ func pick(pos):
 func _process(dt):
 	if not active: return
 	get_parent().lighting(life.hour())
+	orders.update(dt)
 	if not raid.active and not help and work.panel not in ["saves","raid","gear","market","trail","village","records","almanac"]:
 		var move=Vector2(
 			int(Input.is_key_pressed(KEY_D))-int(Input.is_key_pressed(KEY_A)),
@@ -193,6 +195,7 @@ func _physics_process(dt):
 		if paused: break
 
 func step(dt):
+	if raid.skirmish.pending(): return
 	var hour=floori(clock/life.HOUR)
 	clock+=dt
 	if floori(clock/life.HOUR)!=hour: career.hourly()
@@ -415,12 +418,17 @@ func order(at,append=false):
 func action(id,shift=false,double=false):
 	var parts=id.split("/")
 	var index=int(parts[1]) if parts.size()>1 else 0
+	if raid.skirmish.pending() and parts[0] not in ["accept","spare","pursue","withdraw","stay","saves","write","read","confirm","back","close"]: return
 	if raid.active and parts[0] in ["records","stories","record","village","town","trail","market","gear","editor","build","packs","jobs","deposit","cook","rest","role","works","production","batch","catalogue","almanac"]:
 		tell("Camp duties resume after the raid")
 		return
 	if raid.active and parts[0] in ["pause","help","saves"]:
 		raid.player.release_inputs()
+		if parts[0]!="pause": orders.cancel()
 	match parts[0]:
+		"orders": orders.show_wheel(self)
+		"battle_role": raid.team.cycle(index)
+		"recipient": roster([index],shift)
 		"records","stories":
 			dragging=false
 			rotating=false
@@ -477,7 +485,10 @@ func action(id,shift=false,double=false):
 				dragging=false
 				rotating=false
 				work.toggle("raid")
+		"group":
+			if work.panel=="raid" and index>=0 and index<raid.Skirmish.GROUPS.size(): raid.skirmish.group=index
 		"archers": raid.enemy_bow=not raid.enemy_bow
+		"retreat","stay","withdraw","accept","spare","pursue","stop_chase": raid.skirmish.choose(id)
 		"begin","duel": raid.begin(id=="duel")
 		"continue_road":
 			action("resume")
@@ -558,6 +569,7 @@ func action(id,shift=false,double=false):
 func _notification(what):
 	if what==NOTIFICATION_APPLICATION_FOCUS_OUT and active and raid.active:
 		raid.player.release_inputs()
+		orders.cancel()
 		paused=true
 		rotating=false
 
@@ -620,9 +632,19 @@ func input_event(e):
 		if e is InputEventMouseMotion: cursor=e.position
 		if e is InputEventMouseButton and e.pressed and e.button_index==MOUSE_BUTTON_LEFT:
 			var hit_id=hud.hit(e.position)
-			var options=["write","read","confirm","back","close"] if work.panel=="saves" else ["close","begin","duel","archers"]
+			var options=["write","read","confirm","back","close"] if work.panel=="saves" else ["close","begin","duel","archers","group"]
 			if hit_id.get_slice("/",0) in options: action(hit_id)
 		return
+	if raid.skirmish.pending():
+		if e is InputEventKey and e.pressed:
+			if e.keycode==KEY_ESCAPE: action("stay")
+			if e.keycode==KEY_K: action("saves")
+		if e is InputEventMouseMotion: cursor=e.position
+		if e is InputEventMouseButton and e.pressed and e.button_index==MOUSE_BUTTON_LEFT:
+			var choice=hud.hit(e.position)
+			if choice in ["accept","spare","pursue","withdraw","stay","saves"]: action(choice)
+		return
+	if raid.active and not raid.duel and not help and orders.input(self,e): return
 	if raid.active and not help and e is InputEventKey:
 		if raid.player.key(e): return
 		if e.pressed and e.keycode==KEY_P:

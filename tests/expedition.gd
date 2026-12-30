@@ -54,12 +54,19 @@ func test():
 	g.action("escort")
 	var encounters=0
 	var reloaded=false
+	var intercept=false
 	for j in 6300:
 		if g.raid.active: preload("res://tests/raid.gd").fight(g)
 		advance()
+		# Accepting surrender at Fox Hollow can get us past Crow Hill
+		# between patrols. Turn east beside the cart to intercept it.
+		if not intercept and encounters==1 and t.cart_z< -4260 and not r.active:
+			g.order(t.CAMPS[1]+Vector2(-500,300))
+			intercept=true
 		if j==840:
 			assert(t.seen!=initial and t.escorting and t.cart_z<t.START.y)
 			reload_game()
+		if g.raid.skirmish.phase==g.raid.Skirmish.OFFER: g.action("accept")
 		if g.paused:
 			if r.active:
 				assert(t.battle==encounters and t.at_risk())

@@ -5,6 +5,7 @@ func travel(id):
 	for j in 7700:
 		if g.raid.active: preload("res://tests/raid.gd").fight(g)
 		g.step(1.0/60)
+		if g.raid.skirmish.phase==g.raid.Skirmish.OFFER: g.action("accept")
 		if g.paused:
 			if r.active: r.command(r.first_foe+1)
 			else:

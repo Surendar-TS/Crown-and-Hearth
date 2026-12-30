@@ -1,21 +1,22 @@
 extends Node3D
-## The first encounter. Stable fighter indices keep targeting and attack
+## Camp and North Road encounters. Stable fighter indices keep targeting and attack
 ## timing reproducible when a game is saved between wind-up and impact.
 const Marcher=preload("res://marcher.gd")
-const NAMES=["Captain","Reaver","Cutthroat"]
-const STARTS=[Vector2(0,-880),Vector2(-146,-794),Vector2(147,-810)]
+const Skirmish=preload("res://skirmish.gd")
+var skirmish=Skirmish.new(self)
+var band=[]
+const STARTS=[Vector2(0,-880),Vector2(-146,-794),Vector2(147,-810),Vector2(-175,-995),Vector2(175,-995)]
 const LOOKS=[
 	{"build":2,"garb":2,"hat":3,"cape":2,"beard":3,"hair":0,"skin":2,"mark":3},
 	{"build":2,"garb":1,"hat":0,"cut":4,"beard":2,"hair":3,"skin":3,"face":1},
-	{"build":0,"garb":0,"hat":1,"cape":1,"hair":0,"skin":0,"beard":1,"mark":1}
+	{"build":0,"garb":0,"hat":1,"cape":1,"hair":0,"skin":0,"beard":1,"mark":1},
+	{"build":0,"garb":1,"hat":0,"cut":3,"hair":2,"skin":1,"cape":1},
+	{"build":2,"garb":2,"hat":3,"beard":2,"hair":1,"skin":2,"cape":1}
 ]
-const HP=[126,95,76]
-const POWER=[22,26,16]
-const PERIOD=[1.7,1.98,1.25]
-const REACH=[114,107,94]
 const Gear=preload("res://armoury.gd")
 const Personal=preload("res://personal.gd")
 var player
+var team=preload("res://companions.gd").new(self)
 var duel=false
 var enemy_bow=false
 var shots=[]
@@ -37,28 +38,31 @@ var goal=Vector2.ZERO
 var first_foe:int:
 	get: return game.members.size()
 
+func enemy(i):
+	return Skirmish.TYPES[band[i-first_foe]]
+
 func max_hp(i):
 	if i<first_foe: return 100
-	var base=HP[i-first_foe]
+	var base=enemy(i).hp
 	return roundi(base*0.76) if game.trail.battle>=0 else base
 
 func unit(i):
 	return game.members[i] if i<first_foe else foes[i-first_foe]
 
 func title(i):
-	if i==first_foe+2 and enemy_bow: return "Bowman"
-	return game.TITLES[i] if i<first_foe else NAMES[i-first_foe]
+	return game.TITLES[i] if i<first_foe else enemy(i).name
 
 func make_state():
-	return {"ammo":Gear.QUIVER,"ranged":false,"target":-1,"lock":-1,"guard":false,"aid":-1,"tending":0.0,
+	return {"order":team.FREE,"post":Vector2.ZERO,"ammo":Gear.QUIVER,"ranged":false,"target":-1,"lock":-1,"guard":false,"aid":-1,"tending":0.0,
 		"follow":0.0,"cool":0.0,"wind":0.0,"victim":-1,"hit":0.0,"route":[],"replan":0.0}
 
-func make_bandit(j,bow):
+func make_bandit(j,kind):
+	var spec=Skirmish.TYPES[kind]
 	var b=Marcher.new()
 	var style=game.Studies.Figure.DEFAULT.merged({"dye":4,"cloth":4,"weapon":0,"hands":2,"belt":1},true)
-	b.setup(style.merged(LOOKS[j],true),j+first_foe)
-	b.health=HP[j]
-	b.arm([0,1,3 if bow else 2][j],true)
+	b.setup(style.merged(LOOKS[spec.look],true),j+first_foe)
+	b.health=spec.hp
+	b.arm(spec.weapon,true)
 	return b
 
 func spawn():
@@ -69,18 +73,21 @@ func spawn():
 	goal=game.nav.free_slot(Vector2(692,-125),[])
 	var trail=game.trail
 	if trail.at_risk(): goal=trail.cart_point()
-	for j in (1 if duel else 3):
-		var b=make_bandit(j,enemy_bow)
+	band=Skirmish.lineup(skirmish.group,enemy_bow,duel,trail.battle)
+	var reserved=[]
+	for j in band.size():
+		var b=make_bandit(j,band[j])
 		add_child(b)
 		b.health=max_hp(first_foe+j)
-		b.point=trail.bands[trail.battle][j].point if trail.battle>=0 else game.nav.free_slot(STARTS[j],[])
+		b.point=trail.bands[trail.battle][j].point if trail.battle>=0 else game.nav.free_slot(STARTS[j],reserved)
+		reserved.append(b.point)
 		if duel:
 			b.point=game.nav.free_slot(game.members[0].point+Vector2.UP*325,game.members.map(func(m):return m.point))
 		foes.append(b)
 	for i in first_foe+foes.size():
 		states.append(make_state())
 		if i<first_foe: states[i].ammo=game.gear.quiver(i)
-		var kind=game.gear.kits[i].weapon if i<first_foe else [0,1,3 if enemy_bow else 2][i-first_foe]
+		var kind=game.gear.kits[i].weapon if i<first_foe else enemy(i).weapon
 		if duel and i>0 and i<first_foe: unit(i).hide()
 		unit(i).arm(kind,i>=first_foe)
 		states[i].ranged=is_archer(i)
@@ -99,12 +106,13 @@ func begin(solo=false):
 	debrief=false
 	report=""
 	plunder=0
-	if game.trail.battle>=0: enemy_bow=game.trail.battle==1
+	skirmish.reset()
+	skirmish.summary=""
 	spawn()
 	game.paused=true
 	game.rate=1
 	player=Personal.new(self)
-	game.distance=850 if duel else 1250
+	game.distance=850 if duel else (1500 if foes.size()>3 else 1250)
 	game.pitch=0.74
 	game.orbit=-1.18 if duel else -0.19
 	player.aim=unit(0).point.direction_to(foes[0].point)
@@ -133,6 +141,8 @@ func nearest(p,first,last,limit):
 func clear_order(i):
 	if not active: return
 	var f=states[i]
+	f.order=team.FREE
+	f.post=Vector2.ZERO
 	f.lock=-1
 	f.target=-1
 	f.guard=false
@@ -159,6 +169,9 @@ func command(id=-1,guard=false):
 	elif id>=first_foe: game.tell("Focus attacks on the "+title(id))
 
 func aid(id):
+	if team.claimed(id):
+		game.tell(title(id)+" already has help")
+		return
 	var helper=-1
 	var dist=INF
 	for i in game.selected:
@@ -203,6 +216,8 @@ func status(i):
 		if f.wind>0: return "Striking"
 		return "You"
 	if m.targets: return "Moving"
+	if f.order!=team.FREE: return team.ORDERS[f.order]
+	if f.lock>=0: return "Attacking"
 	if f.ranged: return "Aiming" if f.wind>0 else ("Holding" if f.guard else "Archer")
 	if f.guard: return "Braced"
 	if f.wind>0: return "Striking"
@@ -213,8 +228,9 @@ func tick(dt):
 	for i in range(marks.size()-1,-1,-1):
 		marks[i].age+=dt
 		if marks[i].age>0.72: marks.remove_at(i)
-	if not active: return
+	if not active or skirmish.pending(): return
 	fly(dt)
+	if not duel: team.assign_rescues()
 	var looting=false
 	for i in first_foe+foes.size():
 		var f=states[i]
@@ -233,8 +249,11 @@ func tick(dt):
 		if f.get("stun",0)>0:
 			f.stun=maxf(0,f.stun-dt)
 			continue
+		if i>=first_foe and skirmish.phase==Skirmish.CHASE:
+			approach(i,f.post,dt)
+			continue
 		if f.aid>=0:
-			if unit(f.aid).health>0: clear_order(i)
+			if unit(f.aid).health>0: end_aid(i)
 			else:
 				tend(i,dt)
 				continue
@@ -245,12 +264,15 @@ func tick(dt):
 				strike(i,f.victim)
 			continue
 		if f.lock>=0 and unit(f.lock).health<=0: f.lock=-1
-		var target=f.lock
-		if duel: target=0
-		if target==-1:
-			var search=600 if i>=first_foe else (reach(i)+1 if f.guard else 300)
-			if is_archer(i) and f.ammo>0: search=Gear.REACH[3]+1
-			target=nearest(m.point,0,first_foe,search) if i>=first_foe else nearest(m.point,first_foe,states.size(),search)
+		var target=-1
+		if i<first_foe:
+			target=team.decide(i,dt)
+		elif duel: target=0
+		else:
+			var search=Gear.REACH[3]+1 if is_archer(i) and f.ammo>0 else 600
+			target=nearest(m.point,0,first_foe,search)
+		if i>=first_foe and band[i-first_foe]==Skirmish.WARDEN:
+			f.guard=target>=0 and not in_range(m.point,unit(target).point,reach(i))
 		if target!=f.target:
 			f.replan=0
 			f.target=target
@@ -263,7 +285,7 @@ func tick(dt):
 					f.wind=wind_time(i)
 					f.victim=target
 					f.cool=attack_period(i)
-			elif not f.guard: approach(i,p,dt)
+			elif not f.guard or i>=first_foe: approach(i,p,dt)
 		elif i>=first_foe:
 			if game.trail.battle>=0 and not game.trail.at_risk():
 				var ally=nearest(m.point,0,first_foe,INF)
@@ -281,6 +303,10 @@ func tick(dt):
 		game.center_at(unit(0).point)
 	if not count_alive(first_foe,states.size()): finish(true)
 	elif not count_alive(0,1 if duel else first_foe) or plunder>=LOOT_TIME: finish(false)
+	elif skirmish.phase==Skirmish.CHASE:
+		skirmish.remaining-=dt
+		if skirmish.remaining<=0: finish(true)
+	elif not duel: skirmish.check_break()
 
 func in_range(a,b,r):
 	return a.distance_to(b)<=r and game.nav.visible_line(a,b)
@@ -293,12 +319,20 @@ func approach(i,p,dt):
 	var m=unit(i)
 	var f=states[i]
 	if f.replan<=0 or not f.route:
-		f.route=game.nav.path(m.point,p)
+		# Give companions heading to a post room to pass a stationary line.
+		var obstacles=[]
+		if i<first_foe and f.order in [team.FOLLOW,team.DEFEND,team.PROTECT,team.RETREAT]:
+			for j in first_foe:
+				if i==j or unit(j).health<=0: continue
+				var q=unit(j).point
+				if q.distance_to(m.point)<350 and q.distance_to(p)>80: obstacles.append(q)
+		f.route=game.nav.detour(m.point,p,obstacles) if obstacles else game.nav.path(m.point,p)
+		if obstacles and not f.route: f.route=game.nav.path(m.point,p)
 		f.replan=0.26
 	while f.route and m.point.distance_to(f.route[0])<6: f.route.pop_front()
 	if not f.route: return
 	var dir=m.point.direction_to(f.route[0])
-	var speed=([125,140,155][i-first_foe] if i>=first_foe else 214*m.condition())
+	var speed=(enemy(i).speed if i>=first_foe else 214*m.condition())
 	var stride=minf(speed*dt,m.point.distance_to(f.route[0]))
 	var best=INF
 	var dest=m.point
@@ -318,6 +352,11 @@ func approach(i,p,dt):
 	m.speed=dest.distance_to(m.point)/dt
 	m.point=dest
 
+func end_aid(i):
+	var order=states[i].order
+	clear_order(i)
+	states[i].order=order
+
 func tend(i,dt):
 	var f=states[i]
 	var ally=unit(f.aid)
@@ -333,7 +372,7 @@ func tend(i,dt):
 		ally.rig.transform=Transform3D.IDENTITY
 		marks.append({"point":ally.point,"amount":-ally.health,"age":0.0})
 		game.tell(title(f.aid)+" back on their feet")
-		clear_order(i)
+		end_aid(i)
 
 func strike(i,j):
 	var m=unit(i)
@@ -362,15 +401,16 @@ func damage(j,amount,impact,source=null):
 			game.career.records[j].downs+=1
 			game.tell(title(j)+" down   •   Ctrl + right-click for aid")
 
-func finish(won):
+func finish(won,reason=""):
 	if not active: return
 	active=false
+	game.orders.cancel()
 	game.market.position_visitor(0)
 	for node in models: node.queue_free()
 	models.clear()
 	shots.clear()
 	game.career.aftermath(won)
-	if won and not duel: game.gear.reward(enemy_bow)
+	if not duel: skirmish.resolve(won,reason)
 	debrief=true
 	result="Pass secured" if won else "Camp overrun"
 	if duel: result="Duel won" if won else "Duel lost"
@@ -386,6 +426,7 @@ func finish(won):
 		m.next_job=game.clock+1.0
 	report=("%d wounded   •   Sleep to heal"%wounded) if won else ("%d meals lost   •   Sleep to heal"%lost)
 	if game.trail.battle>=0: game.trail.resolve(won)
+	if reason=="withdraw": result="Company retreated"
 	if duel: report="Edwin   •   %d HP remaining   •   Sleep to heal"%ceili(unit(0).health)
 	duel=false
 	player=null
@@ -399,13 +440,17 @@ func finish(won):
 
 func capture():
 	var data={"shots":shots,"enemy_bow":enemy_bow,"debrief":debrief,"active":active,"result":result,"report":report,"plunder":plunder,"states":states,"enemies":[]}
+	data.skirmish=skirmish.capture()
 	data.duel=duel
+	data.roles=team.roles.duplicate()
 	if active: data.player=game.saves.values(player,Personal.SAVE)
 	for b in foes:
 		data.enemies.append(game.saves.values(b,["point","rotation","health","gait","breath","speed","sprint","blend"]))
 	return data
 
 func restore(data):
+	if data.has("skirmish"): skirmish.restore(data.skirmish)
+	team.roles=data.get("roles",team.DEFAULTS).duplicate()
 	enemy_bow=data.get("enemy_bow",false)
 	result=data.result
 	debrief=data.get("debrief",false)
@@ -429,11 +474,14 @@ func restore(data):
 			player.aim=unit(0).point.direction_to(data.enemies[f.victim-first_foe].point)
 		game.action("all")
 	for state in states:
+		if not state.has("order"):
+			state.order=team.FREE
+			state.post=Vector2.ZERO
 		if not state.has("ammo"):
 			state.ammo=Gear.QUIVER
 			state.ranged=false
 	for shot in data.get("shots",[]): add_shot(shot)
-	for j in (1 if duel else 3):
+	for j in foes.size():
 		var values=data.enemies[j]
 		game.saves.apply_values(foes[j],values,values.keys())
 	for i in first_foe+foes.size():
@@ -445,7 +493,7 @@ func is_archer(i):
 
 func reach(i):
 	if is_archer(i): return Gear.REACH[3] if states[i].ranged else Gear.REACH[2]
-	return Gear.REACH[unit(i).weapon_id] if i<first_foe else REACH[i-first_foe]
+	return Gear.REACH[unit(i).weapon_id] if i<first_foe else enemy(i).reach
 
 func wind_time(i):
 	return 0.78 if states[i].ranged else WIND
@@ -454,10 +502,10 @@ func attack_period(i):
 	var id=unit(i).weapon_id
 	if is_archer(i) and not states[i].ranged: id=2
 	if i<first_foe: return Gear.PERIOD[id]*game.career.recovery(i,id==Gear.BOW)
-	return Gear.PERIOD[id] if is_archer(i) else PERIOD[i-first_foe]
+	return Gear.PERIOD[id] if is_archer(i) else enemy(i).period
 
 func power(i):
-	var amount=POWER[i-first_foe] if i>=first_foe else 0
+	var amount=enemy(i).damage if i>=first_foe else 0
 	if i<first_foe:
 		var id=unit(i).weapon_id
 		if is_archer(i) and not states[i].ranged: id=2

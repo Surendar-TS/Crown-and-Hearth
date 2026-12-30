@@ -32,6 +32,10 @@ func test():
 	key(KEY_C)
 	assert(game.active and game.work.panel=="")
 	key(KEY_TAB)
+	var release=InputEventKey.new()
+	release.keycode=KEY_TAB
+	root.push_input(release,true)
+	assert(game.selected==[1,2,3])
 	mouse(Vector2(944,125))
 	key(KEY_P)
 	for j in 120: game._physics_process(1.0/60)
@@ -45,6 +49,9 @@ func test():
 	key(KEY_ESCAPE)
 	key(KEY_P)
 	for j in 1500: game._physics_process(1.0/60)
+	if r.skirmish.phase==r.Skirmish.OFFER:
+		await settle()
+		mouse(game.hud.areas.accept.get_center())
 	assert(game.paused and r.result=="Pass secured")
 	await settle()
 	mouse(Vector2(530,666))
