@@ -36,7 +36,7 @@ var goal=Vector2.ZERO
 
 # Allies occupy the first slots. Recruitment is disabled during a raid.
 var first_foe:int:
-	get: return game.members.size()
+	get: return game.members.size()+game.military.actors.size()
 
 func enemy(i):
 	return Skirmish.TYPES[band[i-first_foe]]
@@ -47,10 +47,14 @@ func max_hp(i):
 	return roundi(base*0.76) if game.trail.battle>=0 else base
 
 func unit(i):
-	return game.members[i] if i<first_foe else foes[i-first_foe]
+	if i>=first_foe: return foes[i-first_foe]
+	if i<game.members.size(): return game.members[i]
+	return game.military.actors[i-game.members.size()]
 
 func title(i):
-	return game.TITLES[i] if i<first_foe else enemy(i).name
+	if i>=first_foe: return enemy(i).name
+	if i<game.members.size(): return game.TITLES[i]
+	return game.military.NAMES[game.military.deployed[i-game.members.size()]]
 
 func make_state():
 	return {"order":team.FREE,"post":Vector2.ZERO,"ammo":Gear.QUIVER,"ranged":false,"target":-1,"lock":-1,"guard":false,"aid":-1,"tending":0.0,
@@ -65,9 +69,10 @@ func make_bandit(j,kind):
 	b.arm(spec.weapon,true)
 	return b
 
-func spawn():
+func spawn(saved_muster=null):
 	states.clear()
 	active=true
+	if not duel: game.military.muster(saved_muster)
 	game.market.position_visitor(0)
 	marks.clear()
 	goal=game.nav.free_slot(Vector2(692,-125),[])
@@ -86,8 +91,8 @@ func spawn():
 		foes.append(b)
 	for i in first_foe+foes.size():
 		states.append(make_state())
-		if i<first_foe: states[i].ammo=game.gear.quiver(i)
-		var kind=game.gear.kits[i].weapon if i<first_foe else enemy(i).weapon
+		if i<game.members.size(): states[i].ammo=game.gear.quiver(i)
+		var kind=game.gear.kit(i).weapon if i<first_foe else enemy(i).weapon
 		if duel and i>0 and i<first_foe: unit(i).hide()
 		unit(i).arm(kind,i>=first_foe)
 		states[i].ranged=is_archer(i)
@@ -112,7 +117,7 @@ func begin(solo=false):
 	game.paused=true
 	game.rate=1
 	player=Personal.new(self)
-	game.distance=850 if duel else (1500 if foes.size()>3 else 1250)
+	game.distance=850 if duel else (1500 if foes.size()>3 or game.military.actors else 1250)
 	game.pitch=0.74
 	game.orbit=-1.18 if duel else -0.19
 	player.aim=unit(0).point.direction_to(foes[0].point)
@@ -266,7 +271,7 @@ func tick(dt):
 		if f.lock>=0 and unit(f.lock).health<=0: f.lock=-1
 		var target=-1
 		if i<first_foe:
-			target=team.decide(i,dt)
+			target=team.decide(i,dt) if i<game.members.size() else game.military.decide(i,dt)
 		elif duel: target=0
 		else:
 			var search=Gear.REACH[3]+1 if is_archer(i) and f.ammo>0 else 600
@@ -398,7 +403,7 @@ func damage(j,amount,impact,source=null):
 		clear_order(j)
 		if j==0: player.release_inputs()
 		if j<first_foe:
-			game.career.records[j].downs+=1
+			if j<game.members.size(): game.career.records[j].downs+=1
 			game.tell(title(j)+" down   •   Ctrl + right-click for aid")
 
 func finish(won,reason=""):
@@ -428,6 +433,7 @@ func finish(won,reason=""):
 	if game.trail.battle>=0: game.trail.resolve(won)
 	if reason=="withdraw": result="Company retreated"
 	if duel: report="Edwin   •   %d HP remaining   •   Sleep to heal"%ceili(unit(0).health)
+	game.military.stand_down(won)
 	duel=false
 	player=null
 	game.action("all")
@@ -448,7 +454,7 @@ func capture():
 		data.enemies.append(game.saves.values(b,["point","rotation","health","gait","breath","speed","sprint","blend"]))
 	return data
 
-func restore(data):
+func restore(data,saved_muster=null):
 	if data.has("skirmish"): skirmish.restore(data.skirmish)
 	team.roles=data.get("roles",team.DEFAULTS).duplicate()
 	enemy_bow=data.get("enemy_bow",false)
@@ -458,7 +464,7 @@ func restore(data):
 	plunder=data.plunder
 	if not data.active: return
 	duel=data.get("duel",false)
-	spawn()
+	spawn(saved_muster)
 	states=data.states.duplicate(true)
 	player=Personal.new(self)
 	if data.has("player"):
@@ -501,7 +507,8 @@ func wind_time(i):
 func attack_period(i):
 	var id=unit(i).weapon_id
 	if is_archer(i) and not states[i].ranged: id=2
-	if i<first_foe: return Gear.PERIOD[id]*game.career.recovery(i,id==Gear.BOW)
+	if i<game.members.size(): return Gear.PERIOD[id]*game.career.recovery(i,id==Gear.BOW)
+	if i<first_foe: return Gear.PERIOD[id]
 	return Gear.PERIOD[id] if is_archer(i) else enemy(i).period
 
 func power(i):

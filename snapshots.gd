@@ -1,7 +1,7 @@
 extends RefCounted
 ## A slot contains values only. Rebind jobs by kind and map position after
 ## regenerating terrain, completed facilities and navigation footprints.
-const VERSION=18
+const VERSION=19
 const Skirmish=preload("res://skirmish.gd")
 const Production=preload("res://production.gd")
 const MATERIALS=["stock","spent","refined","goals","renewed"]
@@ -35,6 +35,7 @@ func capture(g):
 	var data=values(g,WORLD)
 	data.version=VERSION
 	data.battle=g.raid.capture()
+	data.military=g.military.capture()
 	data.gear=g.gear.capture()
 	data.market=g.market.capture()
 	data.trail=g.trail.capture()
@@ -107,7 +108,8 @@ func restore(g,data):
 	if data.version>=9: g.trail.restore(data.trail)
 	if data.version>=10: g.village.restore(data.village)
 	else: g.village.tick(0)
-	if data.version>=6: g.raid.restore(data.battle)
+	if data.version>=19: g.military.restore(data.military)
+	if data.version>=6: g.raid.restore(data.battle,data.military if data.version>=19 else null)
 	g.frame()
 
 func path(i):
@@ -139,7 +141,7 @@ func read_slot(i):
 	hash.update(payload)
 	if hash.finish()!=digest: return null
 	var data=bytes_to_var(payload)
-	if not data is Dictionary or data.get("version") not in [5,6,7,8,9,10,11,12,13,14,15,16,17,VERSION]: return null
+	if not data is Dictionary or data.get("version") not in [5,6,7,8,9,10,11,12,13,14,15,16,17,18,VERSION]: return null
 	if data.version>=17 and not preload("res://companions.gd").valid(data.get("battle")): return null
 	if data.version>=10:
 		if not data.has("village") or not preload("res://village.gd").valid(data.village): return null
@@ -170,6 +172,11 @@ func read_slot(i):
 		if not data.has("careers") or not preload("res://progression.gd").valid(data.careers,data.market.hires,data.version): return null
 	if data.units.size()!=count or data.berries.size()!=4: return null
 	if data.version>=7 and data.gear.kits.size()!=count: return null
+	if data.version>=19:
+		var today=preload("res://market.gd").day_at(data.clock)
+		var field=data.battle.active and not data.battle.duel
+		if not preload("res://military.gd").valid(data.get("military"),data.careers,today,field): return null
+		count+=data.military.actors.size()
 	if data.version>=6 and data.battle.active:
 		var battle=data.battle
 		var foes=3
@@ -181,7 +188,10 @@ func read_slot(i):
 		elif battle.has("duel") or battle.has("player"): return null
 		if data.version>=18:
 			foes=Skirmish.lineup(battle.skirmish.group,battle.enemy_bow,battle.duel,data.trail.battle).size()
-			for f in battle.states:
+			for index in battle.states.size():
+				var f=battle.states[index]
+				if data.version>=19 and f.get("aid",-1)!=-1:
+					if index>=data.units.size() or not f.aid is int or f.aid>=count: return null
 				for key in ["target","lock","victim","aid"]:
 					if not f.get(key) is int or f[key]< -1 or f[key]>=count+foes: return null
 		if battle.states.size()!=count+foes or battle.enemies.size()!=foes: return null

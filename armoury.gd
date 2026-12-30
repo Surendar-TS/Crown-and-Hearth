@@ -49,19 +49,25 @@ func damage(id):
 	var pattern=1 if id==BOW else 0
 	return DAMAGE[id]+(4 if game.village.upgrades[pattern] else 0)
 
+func kit(i):
+	return kits[i] if i<kits.size() else game.military.soldier(i)
+
 func personal_damage(i,id):
+	if i>=kits.size(): return damage(id)+game.military.bonus(i)
 	return damage(id)+game.career.damage_bonus(i,id==BOW)
 
 func cost_for(id):
 	return game.career.recipe(who,COST[id])
 
 func quiver(i):
+	if i>=kits.size(): return QUIVER
 	return QUIVER+(2 if game.career.Stories.perk(game.career.records[i])=="quiver" else 0)
 
 func reduction(i):
-	var protection={-1:0, 5:15, 6:30}[kits[i].armour]
-	if game.village.upgrades[2] and kits[i].armour>=5: protection+=8
-	if game.career.Stories.perk(game.career.records[i])=="guard": protection+=5
+	var armour=kit(i).armour
+	var protection={-1:0, 5:15, 6:30}[armour]
+	if game.village.upgrades[2] and armour>=5: protection+=8
+	if i<kits.size() and game.career.Stories.perk(game.career.records[i])=="guard": protection+=5
 	return protection
 
 func order(op,id):

@@ -164,15 +164,18 @@ func aid_health(i):
 	return (50 if p.focus[0]==AID else 35)+(10 if Stories.perk(p)=="heal" else 0)
 
 func hit(i,j,ranged):
-	if i>=0 and i<records.size() and j>=records.size():
+	if j<game.raid.first_foe: return
+	if i>=records.size(): game.military.hit(i)
+	elif i>=0:
 		learn(i,BOW if ranged else MELEE,9 if ranged else 6)
 
 func rescue(i,j):
 	learn(i,AID,18)
 	update_spirit(i,6,2)
-	update_spirit(j,8,4)
-	log_event(i,"Brought "+game.TITLES[j]+" back to their feet")
-	log_event(j,"Was rescued by "+game.TITLES[i])
+	log_event(i,"Brought "+game.raid.title(j)+" back to their feet")
+	if j<records.size():
+		update_spirit(j,8,4)
+		log_event(j,"Was rescued by "+game.TITLES[i])
 
 func aftermath(won):
 	var field=game.trail.battle

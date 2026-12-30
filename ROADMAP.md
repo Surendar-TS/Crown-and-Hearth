@@ -2,7 +2,7 @@
 
 **You play one person. You can live a full life without fighting a single battle.** If you do take up arms, you can serve in someone else's ranks, command an army or hand your banner to a trusted general and fight beside old friends.
 
-The current [v1.4.2 player guide](README.md) describes what works today. **The rest of v1.x focuses exclusively on combat, with military companies next in v1.5.0.** Later milestones are plans. Controls, balance and battle sizes need playtesting.
+The current [v1.5.0 player guide](README.md) describes what works today. **The rest of v1.x focuses exclusively on combat, with mercenary service next in v1.5.1.** Later milestones are plans. Controls, balance and battle sizes need playtesting.
 
 ## The world beyond v1.x
 
@@ -21,14 +21,14 @@ Keep existing farming, crafting, trading, travel and settlement play working thr
 
 ## The combat roadmap
 
-The current game runs in real time with tactical pause. Encounters start paused. Edwin now fights under direct control. Companions fight according to their roles until given orders. The company has four to six members and faces groups of two, three or five, or Edwin can duel the Captain alone. Keep the existing equipment, weapon timing, arrows, injuries, aid and experience as the starting point.
+The current game runs in real time with tactical pause. Encounters start paused. Edwin now fights under direct control. Companions fight according to their roles until given orders. The personal party has four to six members and can field up to six additional soldiers in two units. It faces groups of two, three or five, or Edwin can duel the Captain alone. Keep the existing equipment, weapon timing, arrows, injuries, aid and experience as the starting point.
 
 | Version | Focus | Playable goal |
 | --- | --- | --- |
 | v1.4.0 | Personal combat (implemented) | Fight a bandit directly. Move, aim, strike, block, dodge and manage stamina while the camera follows the protagonist. |
 | v1.4.1 | Companion intelligence (implemented) | Fight alongside autonomous companions. Give quick orders to one person or the group and let them protect or rescue each other. |
 | v1.4.2 | Skirmishes (implemented) | Face different enemy types and group sizes. Break enemy morale, pursue, retreat or accept surrender. |
-| v1.5.0 | Military companies | Recruit, equip and pay soldiers. Promote veterans, form units and assign officers. |
+| v1.5.0 | Military companies (implemented) | Recruit, equip and pay soldiers. Promote veterans, form units and assign officers. |
 | v1.5.1 | Mercenary service | Join a lord's battle as a soldier or captain. Receive orders, earn pay and trust, and gain responsibility for a detachment. |
 | v1.6.0 | Large battles | Fight among hundreds, command formations, bring in reinforcements or delegate the battle to a general. |
 | v1.7.0 | Feudal military service | Muster levies, answer a liege's summons and establish who commands allied forces in offensive and defensive battles. |
@@ -64,6 +64,10 @@ Weapon reach, timing, stamina and positioning should make a duel readable and be
 In v1.4.1, Aldric guards Edwin, Hugo creates space for bow shots and Elsbeth tends the wounded. Players can change these roles and give individuals or groups eight orders from the wheel. The player stays in control of the protagonist.
 
 [Skirmishes](README.md#try-a-skirmish) in v1.4.2 add scouts and wardens, group morale, surrender, pursuit and a company retreat. Survivors can escape with their gear. Injuries, equipment and roles carry into the next encounter.
+
+[Military companies](README.md#raise-a-military-company) in v1.5.0 let the player pay and equip Oak and Hart, appoint companions or promoted soldiers as officers and command each unit independently.
+
+**First playtest for v1.5.1** — Join a lord’s battle as a hired soldier, follow an order and collect pay. Return with a company as its captain and check that commands apply only to the entrusted units.
 
 **First playtest for v1.5.0** — Recruit and equip a small unit, pay its wages and appoint an officer. Fight beside it at Briarwood Pass, promote a veteran, then save and reload. Check that soldier assignments and pay survive independently of the personal roster.
 
