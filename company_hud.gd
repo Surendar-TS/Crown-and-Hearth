@@ -895,9 +895,19 @@ func battlefield():
 		var hostile=i>=r.first_foe
 		var locked=hostile and game.selected.any(func(j):return r.states[j].lock==i)
 		var col=RED if hostile else REST_COLOR
+		var p=game.project(m.point,198)
+		if game.field.active and i!=0 and not locked and hovered!=i:
+			# A full row of rings, quivers and health bars can hide Edwin.
+			# Retain attack timing and injuries even in the compact view.
+			if hostile or (game.distance>2100 and f.tending<=0 and not f.guard):
+				if m.health<r.max_hp(i):
+					draw_rect(Rect2(p.x-11,p.y-3,22,5),INK)
+					draw_rect(Rect2(p.x-10,p.y-2,20*m.health/r.max_hp(i),3),col)
+				if f.wind>0:
+					draw_rect(Rect2(p.x-10,p.y+3,20*(1-f.wind/r.wind_time(i)),3),GOLD)
+				continue
 		if hostile:
 			circle_world(m.point,40,LIGHT if hovered==i or locked else CRIMSON,2.7)
-		var p=game.project(m.point,198)
 		panel(Rect2(p.x-26,p.y-4,52,8),INK,IVORY if locked else Color("141511"))
 		draw_rect(Rect2(p.x-24,p.y-2,48*m.health/r.max_hp(i),4),col)
 		if not hostile and i>=r.first_guest:
@@ -916,6 +926,10 @@ func battlefield():
 			var capacity=r.Gear.QUIVER if hostile else game.gear.quiver(i)
 			for j in capacity:
 				draw_rect(Rect2(p.x-24+48.0*j/capacity,p.y+10,3 if capacity>8 else 4,4),LIGHT if j<f.ammo else INK)
+	var hit_labels=[]
+	if game.field.active and hero.health>0:
+		var head=game.project(hero.point,198)
+		hit_labels.append(Rect2(head.x-28,head.y-26,56,33))
 	for hit_mark in r.marks:
 		if hit_mark.has("impact") and hit_mark.age<0.19:
 			var center=game.project(hit_mark.impact,111)
@@ -926,10 +940,26 @@ func battlefield():
 				line(center+ray*distance,center+ray*(distance+14*(1-t)),LIGHT if j%2 else GOLD,2.5*(1-t))
 		var p=game.project(hit_mark.point,219+hit_mark.age*62)
 		var amount=hit_mark.amount
+		if game.field.active:
+			# Stack simultaneous hits away from heads. Repeated misses at
+			# the same point only need one label.
+			p.y-=32
+			var label_box=Rect2(p.x-27,p.y-19,54,23)
+			if amount==0 and hit_labels.any(func(rect): return rect.intersects(label_box)): continue
+			while hit_labels.any(func(rect): return rect.intersects(label_box)):
+				label_box.position.y-=24
+				p.y-=24
+			if label_box.position.y<80: continue
+			hit_labels.append(label_box)
 		var label="-%d"%amount if amount>0 else ("Miss" if amount==0 else "+%d"%(-amount))
 		text_at(label,p.x-25,p.y+2,52,22,INK,DISPLAY)
 		text_at(label,p.x-26,p.y,52,22,(LIGHT if hit_mark.get("block",false) else RED) if amount>0 else REST_COLOR,DISPLAY)
-	if game.field.active: return
+	if game.field.active:
+		if hero.health>0:
+			var crown=game.project(hero.point,198)-Vector2(0,16)
+			jewel(crown,9,INK)
+			jewel(crown,6,LIGHT)
+		return hit_labels
 	panel(Rect2(26,26,298,88),INK,RED)
 	crossed(Vector2(54,54),RED)
 	var trail=game.trail

@@ -84,20 +84,52 @@ func summons(h):
 		h.button("line/release",Rect2(730,646,407,44),"Leave service",false,16)
 	h.text_at("Victory earns 1 favour. Retreat or refusal costs 1. At 2 favour the levy gains 10 morale at muster.",260,750,920,20,h.GOLD)
 
+# Keep badges clear of the central controls, the company and other badges.
+# Try above a rank first, then either flank or below its boots.
+func badges(h,occupied):
+	var g=h.game
+	var a=g.field
+	occupied.append(Rect2(562,0,316,85))
+	var scale_px=900.0/g.distance
+	var front=[]
+	for i in g.raid.first_guest:
+		var p=g.project(a.actors[i].point,205)
+		occupied.append(Rect2(p.x-40,p.y-23,80,205*scale_px+32))
+	for i in 8:
+		var line=a.lines[i]
+		if line.phase!=a.FIGHTING: continue
+		var box=Rect2(g.project(line.center,90),Vector2.ZERO)
+		for j in range(line.start,line.start+line.count):
+			if a.actors[j].health>0: box=box.expand(g.project(a.actors[j].point,90))
+		box=box.grow_individual(40*scale_px,100*scale_px,40*scale_px,94*scale_px)
+		front.append([i,box])
+		occupied.append(box)
+	for item in front:
+		var i=item[0]
+		var box=item[1]
+		var line=a.lines[i]
+		var center=box.get_center()
+		var sign_x=signf(center.x-720) if center.x!=720 else 1.0
+		var flank=Vector2(sign_x*(box.size.x/2+44),0)
+		var top=Vector2(0,box.size.y/2+23)
+		for p in [center-top,center+flank,center+top,center-flank,center-top*1.5]:
+			var badge=Rect2(p.x-36,p.y-14,72,28)
+			if not Rect2(330,6,770,680).encloses(badge): continue
+			if occupied.any(func(other): return badge.intersects(other)): continue
+			var col=h.RED if i>=4 else (h.LIGHT if i==a.selected else TEAL)
+			var marked=g.fealty.serving and a.commands(i)
+			h.panel(badge,h.INK,col)
+			if marked: h.jewel(p-Vector2(25,0),5,h.GOLD)
+			h.text_at("%d  ·  %d"%[i%4+1,line.alive],p.x-36+(6 if marked else 0),p.y+5,72,16,col)
+			h.draw_rect(Rect2(p.x-36,p.y+11,72*line.morale/100.0,3),col)
+			occupied.append(badge.grow(4))
+			break
+
 func draw(h):
 	var g=h.game
 	var a=g.field
 	var r=g.raid
-	h.battlefield()
-	for i in 8:
-		var line=a.lines[i]
-		if line.phase!=a.FIGHTING: continue
-		var p=g.project(line.center,270)
-		var col=h.RED if i>=4 else (h.LIGHT if i==a.selected else TEAL)
-		if g.fealty.serving and a.commands(i): h.jewel(p+Vector2(0,-18),5,h.GOLD)
-		h.panel(Rect2(p.x-34,p.y-14,68,23),h.INK,col)
-		h.text_at("%s  ·  %d"%[str(i%4+1),line.alive],p.x-33,p.y+3,66,16,col)
-		h.draw_rect(Rect2(p.x-34,p.y+9,68*line.morale/100.0,3),col)
+	badges(h,h.battlefield())
 	h.panel(Rect2(26,26,298,88),h.INK,h.GOLD)
 	h.text_at("Briar Meadow",26,62,298,22,h.LIGHT,h.DISPLAY)
 	h.text_at("Allies   %d"%a.tally[0],30,96,139,21,TEAL)

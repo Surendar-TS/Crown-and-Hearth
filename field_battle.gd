@@ -174,7 +174,11 @@ func enter(saved=null):
 	view.setup(self)
 	rebuild()
 	if not saved:
-		game.distance=3600 if oath.serving else 2450
+		# Frame the deployed wings around Edwin within the two side panels.
+		var reach=0.0
+		for m in actors:
+			if m.health>0: reach=maxf(reach,absf(m.point.x))
+		game.distance=clampf((reach+100)*2.4,1180,4600)
 		game.pitch=0.94
 		game.orbit=0.0
 		game.center_at(actors[0].point)

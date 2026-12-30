@@ -69,7 +69,12 @@ func test():
 	bad.fealty.sworn=false
 	assert(not g.fealty.valid(bad))
 	advance(60)
+	assert(g.distance<=1500)
+	g.distance=3600
+	g.orbit=0.42
+	g.frame()
 	reload_game()
+	assert(g.distance==3600 and g.cam.size==3600 and g.orbit==0.42)
 	assert(g.fealty.serving and not g.field.commands(2) and g.field.selected==3)
 	assert(g.field.lines[0].order==g.field.CHARGE and g.life.meals==1)
 	victory()

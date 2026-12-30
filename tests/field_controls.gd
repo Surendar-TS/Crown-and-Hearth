@@ -25,8 +25,9 @@ func test():
 	await click("line/handover")
 	await click("line/rally")
 	assert(a.rally_at==12)
+	var opening=game.distance
 	mouse(Vector2(718,432),MOUSE_BUTTON_WHEEL_DOWN)
-	assert(game.distance>2450)
+	assert(game.distance>opening)
 	key(KEY_P)
 	key(KEY_W)
 	for i in 275: game._physics_process(1.0/60)
