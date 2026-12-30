@@ -137,6 +137,8 @@ func tell(t):
 func frame():
 	cam.size=distance
 	var aim=Vector3(focus.x,53,focus.y)
+	# Leave room for the gate and standard ahead of Edwin on approach.
+	if field.siege: aim.z-=clampf(focus.y*0.5,0,minf(360,distance*0.15))
 	cam.position=aim+Vector3(0,0,7600 if field.active else 1780).rotated(Vector3.LEFT,pitch).rotated(Vector3.UP,orbit)
 	cam.look_at(aim)
 	hover_unit=pick(cursor)
@@ -450,6 +452,8 @@ func action(id,shift=false,double=false):
 			dragging=false
 			rotating=false
 			field.summons_open=false
+			field.siege_open=false
+			field.provisions=1
 			field.general=2
 			field.size_side=20
 			work.toggle("field")

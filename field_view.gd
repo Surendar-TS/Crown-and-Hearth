@@ -10,6 +10,7 @@ enum { CLOSE, MID, FAR }
 # Mesh resources are immutable and shared across encounters and reloads.
 static var uniforms=[]
 const TRIM=["f0c46f","ffad80"]
+var fort
 var batches=[]
 var last_tick=-1
 var lens=0.0
@@ -20,6 +21,10 @@ func setup(field):
 	var meadow=preload("res://meadow.gd").new()
 	add_child(meadow)
 	meadow.build(field.EDGE)
+	if field.siege:
+		fort=preload("res://siege_view.gd").new()
+		add_child(fort)
+		fort.build(field.siege)
 	if not uniforms:
 		for detail in [CLOSE,MID,FAR]:
 			for style in STYLES:
@@ -60,6 +65,7 @@ func refresh(field):
 	var half=Vector2(lens*0.8+260,lens*0.5+260)
 	var local=camera_transform.affine_inverse()
 	last_tick=field.ticks
+	if fort: fort.refresh(field.siege)
 	var used=PackedInt32Array()
 	used.resize(batches.size())
 	for i in range(field.raid.first_guest,field.actors.size()):

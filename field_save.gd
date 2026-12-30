@@ -1,5 +1,7 @@
 extends RefCounted
 ## Derive roster boundaries from the paid muster, never from saved offsets.
+const Siege=preload("res://siege.gd")
+
 static func counts(total,levy=0):
 	var fifth=floori(total/5.0)
 	var west=levy if levy else floori((total-2*fifth)/2.0)
@@ -45,7 +47,9 @@ static func valid(data,count):
 	if not field.get("lines") is Array or field.lines.size()!=8: return false
 	if not field.get("arrival") is Array or field.arrival.size()!=2: return false
 	for at in field.arrival:
-		if not number(at) or (at!=-1 and (at<4 or at>field.elapsed+4)): return false
+		if not number(at): return false
+		if field.has("siege") and at==Siege.RELIEF: continue
+		if at!=-1 and (at<4 or at>field.elapsed+4): return false
 	if not field.get("tally") is Array or field.tally.size()!=2: return false
 	for value in field.tally:
 		if not value is int or value<0 or value>field.size_side: return false
@@ -70,6 +74,7 @@ static func valid(data,count):
 			for j in line.count:
 				if field.troops[start-count+j].health!=0: return false
 		start+=sizes[id]
+	if field.has("siege") and not Siege.valid(data): return false
 	for i in battle.states.size():
 		var f=battle.states[i]
 		if not f.has_all(["wind","follow","cool","hit","victim","guard","ammo","ranged","target"]): return false

@@ -8,7 +8,7 @@ const TIPS=[
 	"Swing around the enemy before closing in.",
 	"Close ranks, hold ground and raise shields against attacks.",
 	"Screen your archers from the nearest enemy formation.",
-	"Regroup near the rear of the meadow.",
+	"Regroup behind the front line.",
 	"Let the formation’s own officer choose tactics."]
 
 func briefing(h):
@@ -17,8 +17,12 @@ func briefing(h):
 	h.draw_rect(Rect2(0,0,1440,900),Color("070c0bc0"))
 	h.panel(Rect2(235,112,970,676),h.INK,h.GOLD)
 	h.button("close",Rect2(1140,135,40,36),"X",false,17)
-	h.button("line/independent",Rect2(302,137,405,53),"Briar Meadow",not a.summons_open,21)
-	h.button("line/summons",Rect2(725,137,390,53),"Feudal service",a.summons_open,21)
+	h.button("line/independent",Rect2(302,137,263,53),"Briar Meadow",not a.summons_open and not a.siege_open,20)
+	h.button("line/summons",Rect2(577,137,263,53),"Feudal service",a.summons_open,20)
+	h.button("line/sieges",Rect2(852,137,263,53),"Sieges",a.siege_open,20)
+	if a.siege_open:
+		sieges(h)
+		return
 	if a.summons_open:
 		summons(h)
 		return
@@ -40,6 +44,54 @@ func briefing(h):
 	h.button("line/lead",Rect2(302,660,408,64),"Lead the host",true,21)
 	h.button("line/delegate",Rect2(730,660,407,64),"Delegate to "+a.officer(),false,20)
 	h.text_at("Injuries and experience return to camp. Local troops stand down after the battle.",260,763,920,19,h.GOLD)
+
+func sieges(h):
+	var g=h.game
+	var cost=g.field.provisions
+	var stocked=cost==2
+	var rules=g.field.Siege
+	h.muster.banner(h,Vector2(480,235),0)
+	h.muster.banner(h,Vector2(960,235),1)
+	h.text_at("Thornwatch Gate",260,246,920,32,h.LIGHT,h.DISPLAY)
+	h.text_at("20 per side     •     60 seconds     •     Defending relief arrives at 20 seconds",260,285,920,22,TEAL)
+	h.line(Vector2(291,308),Vector2(1149,308))
+	h.text_at("Provisions",302,351,198,20,h.GOLD,h.DISPLAY,HORIZONTAL_ALIGNMENT_LEFT)
+	h.button("line/provisions/1",Rect2(498,323,194,46),"1 meal",not stocked,18)
+	h.button("line/provisions/2",Rect2(704,323,194,46),"2 meals",stocked,18)
+	h.text_at("%d in camp"%g.life.meals,906,353,208,22,h.IVORY if g.life.meals>=cost else h.RED)
+	h.text_at("A second meal feeds a larger ram crew or the carpenters who brace the gate.",260,405,920,22,h.FADED)
+	for i in 2:
+		var x=302+428*i
+		var col=TEAL if i else h.GOLD
+		h.panel(Rect2(x,430,408,204),Color("192724"),col)
+		h.text_at("Hold the keep" if i else "Break through",x,471,408,22,col,h.DISPLAY)
+		var lines=["Escort the ram to the gate.","Outnumber defenders in the ring","for four uninterrupted seconds.","Torsten leads the enemy relief."]
+		if i: lines=["Guard the standard inside the wall.","Match the attackers in the ring","to reset their capture time.","Harland commands your relief."]
+		for j in lines.size(): h.text_at(lines[j],x,510+j*32,408,21,h.IVORY)
+	if g.life.meals>=cost:
+		h.button("line/assault",Rect2(302,650,408,60),"Assault   ·   %d per hit"%rules.RAM_DAMAGE[cost-1],true,19)
+		h.button("line/defend",Rect2(730,650,408,60),"Defend   ·   %d gate HP"%rules.GATE_HP[cost-1],true,19)
+	else:
+		h.text_at("Cook more meals in camp or reduce provisions.",260,689,920,24,h.RED)
+	h.text_at("Provisions are spent on departure. This battle leaves any pending summons in place.",260,754,920,20,h.GOLD)
+
+func siege_status(h):
+	var a=h.game.field
+	var s=a.siege
+	var col=TEAL if s.defending else h.RED
+	h.panel(Rect2(338,26,219,76),h.INK,h.GOLD)
+	var stalled=s.gate and not s.escorted(a)
+	h.text_at("Ram halted" if stalled else s.objective(),338,52,219,16,h.RED if stalled else h.LIGHT,h.DISPLAY)
+	var label="Gate   %d / %d"%[s.gate,s.strength()] if s.gate else "Capture   %.1f / 4 s"%s.held
+	h.text_at(label,338,80,219,20,h.IVORY)
+	h.meter(350,89,195,100.0*s.gate/s.strength() if s.gate else 100*s.held/s.HOLD,h.GOLD)
+	h.panel(Rect2(883,26,211,76),h.INK,col)
+	h.text_at(s.captain()+"’s relief",883,54,211,16,col,h.DISPLAY)
+	var relief=a.lines[s.relief()]
+	var state="In %d s"%maxi(0,ceili(s.RELIEF-a.elapsed))
+	if relief.phase!=a.WAITING:
+		state="%d still fighting"%relief.alive if relief.phase==a.FIGHTING else "Stood down"
+	h.text_at(state,883,84,211,20,h.IVORY)
 
 func summons(h):
 	var g=h.game
@@ -89,7 +141,7 @@ func summons(h):
 func badges(h,occupied):
 	var g=h.game
 	var a=g.field
-	occupied.append(Rect2(562,0,316,85))
+	occupied.append(Rect2(330,0,770,106) if a.siege else Rect2(562,0,316,85))
 	var scale_px=900.0/g.distance
 	var front=[]
 	for i in g.raid.first_guest:
@@ -129,9 +181,12 @@ func draw(h):
 	var g=h.game
 	var a=g.field
 	var r=g.raid
+	if a.siege:
+		h.circle_world(a.siege.standard(),a.siege.RADIUS,h.GOLD,2.5)
 	badges(h,h.battlefield())
+	if a.siege: siege_status(h)
 	h.panel(Rect2(26,26,298,88),h.INK,h.GOLD)
-	h.text_at("Briar Meadow",26,62,298,22,h.LIGHT,h.DISPLAY)
+	h.text_at(a.siege.title() if a.siege else "Briar Meadow",26,62,298,17 if a.siege else 22,h.LIGHT,h.DISPLAY)
 	h.text_at("Allies   %d"%a.tally[0],30,96,139,21,TEAL)
 	h.text_at("Enemy   %d"%a.tally[1],175,96,139,21,h.RED)
 	h.button("help",Rect2(26,123,144,38),"Help  [H]",false,15)
@@ -142,7 +197,7 @@ func draw(h):
 	if g.military.actors: h.muster.battle(h)
 	h.panel(Rect2(571,26,298,51))
 	h.button("pause",Rect2(578,32,137,39),"Play  [P]" if g.paused else "Pause  [P]",g.paused,16)
-	h.text_at("%d s   ·   %s×"%[ceili(a.LIMIT-a.elapsed),str(g.SPEEDS[g.rate])],719,60,145,20,h.GOLD)
+	h.text_at("%d s   ·   %s×"%[ceili((a.siege.LIMIT if a.siege else a.LIMIT)-a.elapsed),str(g.SPEEDS[g.rate])],719,60,145,20,h.GOLD)
 	h.panel(Rect2(1108,26,306,105))
 	if g.fealty.serving:
 		h.text_at(g.fealty.summons()+"   ·   Harland",1110,61,302,19,h.LIGHT,h.DISPLAY)
@@ -157,7 +212,7 @@ func draw(h):
 		h.areas["line/select/"+str(i)]=box
 		var active=i==a.selected
 		h.panel(box,Color("27332c") if active else h.INK,h.GOLD if active else h.EDGE)
-		var who=a.CAPTAINS[i]
+		var who=a.siege.captain() if a.siege and i==a.siege.relief() else a.CAPTAINS[i]
 		if a.actors[line.start].health<=0 and line.phase!=a.WAITING: who+=" down"
 		if g.fealty.serving: who=("You" if a.commands(i) else "Lord")+" · "+who
 		if g.fealty.serving and a.commands(i): h.jewel(Vector2(1236,y+19),5,h.GOLD)
@@ -171,20 +226,24 @@ func draw(h):
 		h.meter(1120,y+57,281,line.morale,TEAL)
 	var line=a.lines[a.selected]
 	var y=445
-	if g.fealty.serving and not a.commands(a.selected):
+	if a.siege and a.selected==a.siege.relief():
+		h.panel(Rect2(1108,y,306,74))
+		h.text_at("Harland’s command",1110,y+29,302,17,h.LIGHT,h.DISPLAY)
+		h.text_at("Relief guards the standard.",1110,y+55,302,20,h.FADED)
+	elif g.fealty.serving and not a.commands(a.selected):
 		h.panel(Rect2(1108,y,306,74))
 		h.text_at("Harland’s command",1110,y+29,302,17,h.LIGHT,h.DISPLAY)
 		h.text_at("Select 1 or 3 to give orders." if a.commands(2) else "Select 1 to lead the levy.",1110,y+55,302,20,h.FADED)
 	elif a.delegated:
 		h.panel(Rect2(1108,y,306,74))
-		h.text_at(a.doctrine()+" command",1110,y+29,302,18,h.LIGHT,h.DISPLAY)
+		h.text_at("Siege command" if a.siege else a.doctrine()+" command",1110,y+29,302,18,h.LIGHT,h.DISPLAY)
 		h.text_at("The general issues orders.",1110,y+55,302,20,h.FADED)
 	elif line.phase==a.FIGHTING:
 		for i in a.ORDERS.size():
 			h.button("line/order/"+str(i),Rect2(1108+(i%2)*156,y+floori(i/2.0)*42,150,38),a.ORDERS[i],line.order==i,14)
 		var wait=ceili(a.rally_at-a.elapsed)
 		h.button("line/rally",Rect2(1264,y+168,150,38),"Rally  %ds"%wait if wait>0 else "Rally",false,14)
-	if a.lines[3].phase==a.WAITING:
+	if a.lines[3].phase==a.WAITING and not (a.siege and a.siege.defending):
 		if a.arrival[0]>=0:
 			h.panel(Rect2(1108,662,306,47))
 			h.text_at("Reserves in %d s"%maxi(0,ceili(a.arrival[0]-a.elapsed)),1110,693,302,21,TEAL)
@@ -192,8 +251,14 @@ func draw(h):
 			h.button("line/call",Rect2(1108,662,306,47),"Call reserves   ·   +%d"%a.lines[3].count,true,16)
 	h.roster_panel()
 	var note=g.hint if g.hint_time>0 else "Ctrl + 1–4 select formations    •    Morale breaks at 0%    •    Hold Tab for companions"
+	if a.siege and g.hint_time<=0:
+		note="Outnumber defenders inside the gold ring for four seconds to capture the standard."
+		if a.siege.defending: note="Match the attackers in the ring to reset their capture time. Hold until the horn."
+		if a.siege.gate:
+			note="Prepare for the breach. Defend the gold ring until the horn." if a.siege.defending else "Keep a fighter within 4.3 m of the ram. It strikes every two seconds at the gate."
 	var hover=h.hit(g.cursor)
 	if hover.begins_with("line/order/"): note=TIPS[int(hover.get_slice("/",2))]
+	if a.siege and hover in ["line/order/0","line/order/8"]: note="Move in formation to the gate, then fight for the standard."
 	if hover=="line/rally": note="Give the selected formation +25 morale. The next rally takes 12 seconds."
 	h.player_bar(note)
 	if g.work.panel=="saves": h.save_panel()
