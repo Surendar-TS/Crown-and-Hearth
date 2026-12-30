@@ -15,6 +15,7 @@ var production=preload("res://production.gd").new()
 var life=preload("res://settlement.gd").new()
 var saves=preload("res://snapshots.gd").new()
 var gear=preload("res://armoury.gd").new()
+var fealty=preload("res://fealty.gd").new()
 var service=preload("res://service.gd").new()
 var military=preload("res://military.gd").new()
 var field=preload("res://field_battle.gd").new()
@@ -448,6 +449,7 @@ func action(id,shift=false,double=false):
 				return
 			dragging=false
 			rotating=false
+			field.summons_open=false
 			field.general=2
 			field.size_side=20
 			work.toggle("field")

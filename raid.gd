@@ -60,7 +60,7 @@ func unit(i):
 	return game.military.actors[i-game.members.size()]
 
 func title(i):
-	if game.field.active and i>=first_guest: return game.field.LINES[unit(i).line%4]
+	if game.field.active and i>=first_guest: return game.field.line_name(unit(i).line)
 	if i>=first_foe: return enemy(i).name
 	if i>=first_guest: return game.service.NAMES[i-first_guest]
 	if i<game.members.size(): return game.TITLES[i]
@@ -119,6 +119,7 @@ func begin(solo=false,large=false):
 	for m in game.members: game.work.cancel(m)
 	game.gear.spoils.clear()
 	result=""
+	game.fealty.report=""
 	debrief=false
 	report=""
 	plunder=0
@@ -134,7 +135,7 @@ func begin(solo=false,large=false):
 	player=Personal.new(self)
 	if large:
 		game.action("all")
-		game.tell("Break their formations   •   Ctrl + 1–4 selects a line")
+		game.tell(game.fealty.orders() if game.fealty.serving else "Break their formations   •   Ctrl + 1–4 selects a line")
 		return
 	game.distance=850 if duel else (1500 if foes.size()>3 or game.military.actors else 1250)
 	game.pitch=0.74

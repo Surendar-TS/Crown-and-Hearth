@@ -331,6 +331,9 @@ func guide():
 		rows[15]=["Formation orders","Right panel under your lines"]
 		rows[19]=["Call reserves","Arrive after four seconds"]
 		rows[20]=["Rally / hand over","Right panel, while leading"]
+		if game.fealty.serving:
+			rows[19]=["Reserve","Called by Lord Harland"]
+			rows[20]=["Your formations","Levy and Bows" if game.field.commands(2) else "Levy"]
 	for i in rows.size():
 		var y=205+20*i
 		text_at(rows[i][0],421,y,279,22,FADED,TEXT,HORIZONTAL_ALIGNMENT_LEFT)
@@ -1000,7 +1003,8 @@ func battle_choice():
 		button("spare",Rect2(868,497,189,52),"Let them go",false,16)
 	else:
 		var cost="Meals lost at the stockpile    •    %d"%mini(3,game.life.meals)
-		if game.field.active: cost="Both hosts will stand down. Your camp supplies are safe."
+		if game.fealty.serving: cost="−1 favour. The levy stands down. Provisions are spent."
+		elif game.field.active: cost="Both hosts will stand down. Your camp supplies are safe."
 		elif game.service.role: cost="No pay and −1 trust. Your camp supplies are safe."
 		elif game.trail.battle>=0:
 			cost="The escort will end unpaid." if game.trail.escorting else "The patrol will keep the road."
@@ -1034,7 +1038,9 @@ func aftermath():
 		button("continue_road",Rect2(435,642,275,44),"Guard cart" if game.trail.escorting else "North Road",true,16)
 	else: button("recover",Rect2(435,642,275,44),"Manage recovery",true,16)
 	button("resume",Rect2(730,642,275,44),"Resume   [Space]",false,16)
-	if r.result in game.service.RESULTS:
+	if game.fealty.report:
+		text_at(game.fealty.report,410,723,620,20,field_panel.TEAL)
+	elif r.result in game.service.RESULTS:
 		var status="Reed Guard available to captains" if game.service.trust>=game.service.COMMAND_TRUST else "Earn 2 trust for detachment command"
 		text_at("Service   [F3]    •    "+status,410,723,620,19,commissions.BLUE)
 	elif game.gear.spoils:
@@ -1250,7 +1256,7 @@ func market_shortcut():
 	if game.work.panel or game.work.recipe>=0: return
 	button("military",Rect2(26,405,298,38),"Military company   [F2]",false,15)
 	button("service",Rect2(26,451,298,38),"Mercenary service   [F3]",false,15)
-	button("field",Rect2(26,497,298,38),"Large battles   [F4]",false,15)
+	button("field",Rect2(26,497,298,38),"Battles & feudal service  [F4]",false,14)
 	var c=game.career
 	var available=0
 	var ready=[]
