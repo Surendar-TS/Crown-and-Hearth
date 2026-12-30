@@ -2,7 +2,7 @@
 
 **You play one person. You can live a full life without fighting a single battle.** If you do take up arms, you can serve in someone else's ranks, command an army or hand your banner to a trusted general and fight beside old friends.
 
-The current [v1.7.1 player guide](README.md) describes what works today. **Sieges are next in v1.8.0.** Later milestones are plans. Controls, balance and battle sizes need playtesting.
+The current [v1.8.0 player guide](README.md) covers combat through the [Siege of Thornwatch Gate](README.md#siege-of-thornwatch-gate). Controls, balance and battle sizes need playtesting.
 
 ## The world beyond v1.x
 
@@ -33,7 +33,7 @@ The current game runs in real time with tactical pause. Encounters start paused.
 | v1.6.0 | Large battles (implemented) | Fight among hundreds, command formations, bring in reinforcements or delegate the battle to a general. |
 | v1.7.0 | Feudal military service (implemented) | Muster levies, answer a liege's summons and establish who commands allied forces in offensive and defensive battles. |
 | v1.7.1 | Battlefield graphics restoration (implemented) | Find Edwin in a closer opening view, inspect the ranks and zoom out to command the host on a [landscaped meadow](HANDOFF-v1.7.1.md#visual-evidence). |
-| v1.8.0 | Sieges | Assault or defend fortifications using siege equipment, provisions and relief forces. |
+| v1.8.0 | Sieges (implemented) | Escort a ram to the gate of Thornwatch or defend the standard. Allocate provisions and time the battle around the defending relief force. |
 
 Introduce cavalry once infantry movement and formations work reliably. Keep contracts, wages, vassalage, alliances and supplies in v1.x limited to what battles and military service require.
 
@@ -76,7 +76,7 @@ In v1.4.1, Aldric guards Edwin, Hugo creates space for bow shots and Elsbeth ten
 
 **First playtest for v1.7.1** — Answer the smallest summons. Compare the opening with the [reference captures](HANDOFF-v1.7.1.md#visual-evidence), orbit at camp zoom and follow the levy into battle. Check shadows, grass, clothing and command markers through the full zoom range. Repeat at 250 per side.
 
-**First playtest for v1.8.0** — Assault and defend a gate. Check that provisions matter, troops can pass through a breach and relief forces arrive under the correct commander.
+**First playtest for v1.8.0** — Try [both sides at Thornwatch](HANDOFF-v1.8.0.md). Compare the breach with one and two meals, follow a formation through the gate and inspect the relief commander after handover.
 
 **First playtest for v1.7.0** — Muster a levy, answer a summons and compare the player's authority over personal and allied formations when attacking and defending.
 

@@ -1,14 +1,29 @@
-# Crown & Hearth v1.7.1 • Briar Meadow
+# Crown & Hearth v1.8.0 • Thornwatch Gate
 
 Lead a party of four to six people, build a settlement, recruit up to six soldiers and fight alongside hundreds in this Godot 4 prototype. Tested with Godot 4.7.2, standard edition, Compatibility renderer. No external assets or add-ons are needed.
 
-The [project roadmap](ROADMAP.md) covers the long-term vision for a medieval life simulation where combat is optional, and the combat milestones planned for the rest of v1.x. This guide covers the playable v1.7.1 build.
+The [project roadmap](ROADMAP.md) covers the long-term vision for a medieval life simulation where combat is optional, and the combat milestones planned for the rest of v1.x. This guide covers the playable v1.8.0 build.
 
 ## Start playing
 
 In Godot Project Manager, choose **Import** and open `project.godot` from the repository root. Press F5 to play. The world and characters are generated at runtime, so the editor scene looks empty before you press Play.
 
-## See the new meadow
+## Siege of Thornwatch Gate
+
+At Briarwood Pass, finish any escort and press **F4 → Sieges**. Choose **Assault** or **Defend**. Each side has 20 fighters including reserves. The battle opens paused. Give orders, then press **P** to start the 60-second clock. You can try both sides with the two meals in a new camp.
+
+| Provisions | On assault | On defence |
+| --- | --- | --- |
+| 1 meal | The ram deals 20 damage per hit. Five hits break the gate. | The gate has 100 HP. Five hits break it. |
+| 2 meals | The ram deals 30 damage per hit. Four hits break the gate. | The gate has 150 HP. It withstands seven hits and breaks on the eighth. |
+
+**Assault.** Call your reserves early and leave at least one fighter within 4.3 metres of the ram. It advances and strikes automatically while escorted. Watch the gate meter. Once the doors split, follow your infantry through the opening and fight inside the gold ring. Use **Ctrl + right-click** on open ground inside the ring to send your companions ahead. Outnumber the defenders there for **four continuous seconds** to take the standard. Torsten brings the red relief force at 20 seconds.
+
+**Defend.** Keep the attackers from capturing your standard until the horn, or break their entire assault force. A tie in the ring resets their progress. Try a shield wall at the opening and keep your archers back. With extra bracing, Harland arrives before the breach. Select **Ctrl + 4** to inspect his relief line. He retains command even if you hand over your other formations and take them back.
+
+**Both sides.** Use **Ctrl + 1–3** for West, East and Bows. Advance moves these formations to the gate, then towards the standard. The wall blocks movement and shots outside the breach. **K** saves the siege. Meals are spent once on entry, including if you withdraw. Injuries and experience carry back to camp. No oath is required and a waiting levy stays mustered. See the [playtest and screenshots](HANDOFF-v1.8.0.md).
+
+## See Briar Meadow
 
 Answer a four-levy summons or lead a 20 vs 20 battle. Both open paused, close enough to see Edwin’s red cloak, the levy’s helmets and the worn track through the grass. A gold diamond above Edwin’s health bar marks him. During a summons, a diamond **inside** a formation label marks a line you command. The right panel keeps every line available even when labels would overlap the fighting.
 
@@ -44,7 +59,7 @@ Victory earns 1 favour up to 5. At 2 favour your levy starts with a 10-point mor
 
 ## Fight at Briar Meadow
 
-Finish any escort and bring everyone back to Briarwood Pass. Press **F4** or click **Battles & feudal service**. This independent battle is optional. It requires no contract, rank or paid troops. Start with **20 vs 20** to learn the controls. The other choices are 50, 100 and 250 per side, including reserves. Larger battles can run slowly, particularly with software rendering.
+Finish any escort and bring everyone back to Briarwood Pass. Press **F4** or click **Battles & sieges**. This independent battle is optional. It requires no contract, rank or paid troops. Start with **20 vs 20** to learn the controls. The other choices are 50, 100 and 250 per side, including reserves. Larger battles can run slowly, particularly with software rendering.
 
 1. Choose **Lead the host**. You start paused. Your party and paid Oak and Hart soldiers fight alongside the local teal host against the red host. Local captains lead West, East, Bows and Reserve. The totals at the top left count those currently standing on the field.
 2. Use **Ctrl + 1–4** or click a formation on the right. Try **Shield wall** on West, **Flank** on East and **Advance** on Bows. Press **P**. Orders also work in real time. Scroll out to watch the lines meet. Scroll in to fight as Edwin with the [usual controls](#try-personal-combat). Hold **Tab** to command companions. Ctrl + right-click on open ground assigns them defensive posts.
@@ -382,7 +397,7 @@ Changing a duty replaces current orders. Woodcutters and miners start with autom
 
 ## Saving a settlement
 
-K opens three local slots under the Godot user data folder in files named briarwood_1.dat through briarwood_3.dat. Confirm before overwriting or loading. Saves include the leader look, camera, groups, time, pause, jobs and queues, needs, deliveries, depleted resources, buildings and work in progress. Menus and unplaced previews are transient. A fresh launch starts a new camp until you load a slot. There is no autosave. You can load v0.5 through v1.7.0 slots. This graphics update keeps format 22. Format 22 saves the oath, service record, pending muster, active call and levy report. Older companies start free of any oath. Format 21 added the temporary field, formation states, command, reserves, return positions and camera. Format 20 introduced service trust, earnings, the current contract, progress, return positions and the lord’s troops. Older companies begin with a clean service record. Format 19 introduced the military roster, wages, equipment, assignments, officers and active deployment. Older saves start with no soldiers. Format 18 introduced the selected group, surrender offers, pursuits and battle reports. Older camp raids use the original three enemies. Format 17 introduced combat roles, active orders and defensive posts. The wheel and unconfirmed targets close on load. Older slots receive default roles. Older battles switch Edwin to direct control while keeping committed attacks. Format 16 introduced stamina, dodge movement, aim, attacks and duels. Opening the ledger releases held controls. The restored date determines the season. Existing v1.3.2 fields retain their deadlines and original yields. Older merchants gain workshop stock and a third order. Saves from before v1.3.2 start with empty production stores and queues. New saves keep crops, snare timers, ingredients, batches and producer assignments. Camps from before v1.3.1 start with basic buildings, empty processed stores and fresh renewal timers on depleted nodes. New saves preserve tier progress, processing orders, targets, stocks and renewal deadlines. Versions before v1.1 keep their world and start with fresh level 1 records. Existing v1.1 records carry over and count toward stories at the next full hour outside combat. The new save format preserves waiting stories and permanent replies. Use a different slot for the first v1.7.1 save to keep the original intact. Pre-armoury saves retain the original melee kits. Pre-market camps start with 32 silver. Saves record personal experience, attributes, focus choices, morale, loyalty, history, daily bonuses and arrow ownership as well as village jobs, reputation, rumours, local goods, upgrades, explored ground, caches, patrol victories, escort progress and field battles. New saves also preserve recruits in order, silver, trader stock and purse, contract progress and the marketplace. They include combatants, HP, targeting, movement, attack timing, first aid, plunder, gear, loot, ammunition and arrows in flight.
+K opens three local slots under the Godot user data folder in files named briarwood_1.dat through briarwood_3.dat. Confirm before overwriting or loading. Saves include the leader look, camera, groups, time, pause, jobs and queues, needs, deliveries, depleted resources, buildings and work in progress. Menus and unplaced previews are transient. A fresh launch starts a new camp until you load a slot. There is no autosave. You can load v0.5 through v1.7.1 slots. Format 23 adds the siege role, spent provisions, ram travel and swing, gate health, timed relief, capture progress and report. Format 22 saves the oath, service record, pending muster, active call and levy report. Older companies start free of any oath. Format 21 added the temporary field, formation states, command, reserves, return positions and camera. Format 20 introduced service trust, earnings, the current contract, progress, return positions and the lord’s troops. Older companies begin with a clean service record. Format 19 introduced the military roster, wages, equipment, assignments, officers and active deployment. Older saves start with no soldiers. Format 18 introduced the selected group, surrender offers, pursuits and battle reports. Older camp raids use the original three enemies. Format 17 introduced combat roles, active orders and defensive posts. The wheel and unconfirmed targets close on load. Older slots receive default roles. Older battles switch Edwin to direct control while keeping committed attacks. Format 16 introduced stamina, dodge movement, aim, attacks and duels. Opening the ledger releases held controls. The restored date determines the season. Existing v1.3.2 fields retain their deadlines and original yields. Older merchants gain workshop stock and a third order. Saves from before v1.3.2 start with empty production stores and queues. New saves keep crops, snare timers, ingredients, batches and producer assignments. Camps from before v1.3.1 start with basic buildings, empty processed stores and fresh renewal timers on depleted nodes. New saves preserve tier progress, processing orders, targets, stocks and renewal deadlines. Versions before v1.1 keep their world and start with fresh level 1 records. Existing v1.1 records carry over and count toward stories at the next full hour outside combat. The new save format preserves waiting stories and permanent replies. Use a different slot for the first v1.8.0 save to keep the original intact. Pre-armoury saves retain the original melee kits. Pre-market camps start with 32 silver. Saves record personal experience, attributes, focus choices, morale, loyalty, history, daily bonuses and arrow ownership as well as village jobs, reputation, rumours, local goods, upgrades, explored ground, caches, patrol victories, escort progress and field battles. New saves also preserve recruits in order, silver, trader stock and purse, contract progress and the marketplace. They include combatants, HP, targeting, movement, attack timing, first aid, plunder, gear, loot, ammunition and arrows in flight.
 
 ## Build your first storehouse
 
@@ -419,7 +434,7 @@ These are the company controls. During combat use the [personal combat bindings]
 | North Road journal and escort | N outside combat |
 | Farmer’s almanac | O or click the season under the stockpile |
 | Trade, contracts and recruitment | M outside combat. Shift-click Buy or Sell for five |
-| Large battles and feudal service | F4 at the pass. Ctrl + 1–4 selects a formation at Briar Meadow |
+| Battles, feudal service and sieges | F4 at the pass. Ctrl + 1–4 selects a formation |
 | Mercenary service | F3 at the pass. Command the Reed Guard below the minimap when entrusted |
 | Military company | F2 outside combat. Click unit orders on the left during battle |
 | Equipment, transfers and crafting | L outside combat |
@@ -465,6 +480,7 @@ Returning to Company applies the appearance to Edwin and keeps existing orders. 
 - figure.gd and builder.gd generate the meshes in centimetres. marcher.gd generates a 13-bone Skeleton3D with vertex weights and procedural idle, walking and running motion.
 - road.gd defines scenery and obstacle footprints. trails.gd manages a 25 cm A* grid with diagonal corner checks. company.gd manages destination assignment, queues, crowd movement and the tactical camera. company_hud.gd renders portraits, the map and the controls.
 - fealty.gd tracks the oath, calls, muster costs, authority and favour.
+- siege.gd directs the ram, checks the wall and breach, assigns relief and resolves control of the standard. siege_view.gd builds Thornwatch and animates the siege equipment.
 - field_battle.gd manages formations, fixed simulation steps and spatial queries. field_view.gd batches troop meshes at three levels of detail. meadow.gd builds the ground, track, plants, fences and woodland. field_panel.gd draws the briefing and command panel. field_save.gd checks saved field data.
 - service.gd tracks Harland’s commissions, troops, orders, trust and pay. service_panel.gd draws the briefing and battlefield objective.
 - military.gd handles soldier records, wages, unit orders and deployment. military_panel.gd draws the muster roll and unit controls.
@@ -474,12 +490,13 @@ Returning to Company applies the appearance to Edwin and keeps existing orders. 
 
 ## Verification
 
-After importing, run these commands from the project folder with the Godot executable on your PATH. The twenty controls tests need a graphical display.
+After importing, run these commands from the project folder with the Godot executable on your PATH. The twenty-one controls tests need a graphical display.
 
 ```
 godot --headless --script res://tests/routes.gd
 godot --headless --script res://tests/resources.gd
 godot --headless --script res://tests/settlement.gd
+godot --headless --script res://tests/siege.gd
 godot --headless --script res://tests/fealty.gd
 godot --headless --script res://tests/field.gd
 godot --headless --script res://tests/service.gd
@@ -506,6 +523,7 @@ godot --resolution 1440x900 --script res://tests/village_controls.gd
 godot --resolution 1440x900 --script res://tests/expedition_controls.gd
 godot --resolution 1440x900 --script res://tests/market_controls.gd
 godot --resolution 1440x900 --script res://tests/gear_controls.gd
+godot --resolution 1440x900 --script res://tests/siege_controls.gd
 godot --resolution 1440x900 --script res://tests/fealty_controls.gd
 godot --resolution 1440x900 --script res://tests/field_controls.gd
 godot --resolution 1440x900 --script res://tests/service_controls.gd
@@ -518,6 +536,8 @@ godot --resolution 1440x900 --script res://tests/camp_controls.gd
 godot --resolution 1440x900 --script res://tests/work_controls.gd
 godot --resolution 1440x900 --script res://tests/controls.gd
 ```
+
+For siege screenshots, run the graphical siege check with `THORNWATCH_CAPTURES` set to an existing empty directory. It writes seven PNGs, including the briefing, both openings and the breach.
 
 For [field performance and camera parity](HANDOVER.md#field-performance), run both modes separately. Append `-- --stretch` for the experimental 500 vs 500 case.
 
