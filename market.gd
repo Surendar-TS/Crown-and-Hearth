@@ -58,7 +58,10 @@ func setup(g):
 	tick(0)
 
 func day():
-	return floori((game.clock/game.life.HOUR+9)/24)
+	return day_at(game.clock)
+
+static func day_at(clock):
+	return floori((clock/preload("res://settlement.gd").HOUR+9)/24)
 
 func closing():
 	return 20+stall.tier if stall!=null else 18

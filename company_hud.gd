@@ -10,6 +10,7 @@ const FADED=Color("cac4ae")
 const MAP=Rect2(1234,31,174,174)
 const MAP_CENTER=Vector2(1321,118)
 var game
+var muster=preload("res://military_panel.gd").new()
 var almanac=preload("res://almanac.gd").new()
 var production_panel=preload("res://production_panel.gd").new()
 var works=preload("res://works_panel.gd").new()
@@ -294,7 +295,7 @@ func guide():
 		["Jobs, meals, sleep / saves","J / K"],
 		["Forage / cook / sleep","Right-click berries, pot or bed"],
 		["Duel or raid / combat help","V / H in battle"],
-		["Equip and craft gear","L outside combat"],
+		["Armoury / military company","L / F2 outside combat"],
 		["Trade, contracts and hiring","M outside combat"],
 		["North Road and escorts","N outside combat"],
 		["Northgate village","U outside combat"],
@@ -315,6 +316,7 @@ func guide():
 			["Select companions","Portraits or 2–6"],
 			["All / open orders","Tap / hold Tab"],
 			["Change role","Click role beside a name"],
+			["Command soldiers","Advance, Guard or Hold"],
 			["Focus attacks","Click a raider row"],
 			["Move, attack or aid","Ctrl + right-click"],
 			["Brace / release orders","Z / X"],
@@ -331,6 +333,9 @@ func guide():
 func _draw():
 	if not game.active: return
 	areas.clear()
+	if game.work.panel=="military":
+		muster.draw(self)
+		return
 	if game.work.panel=="almanac":
 		almanac.draw(self)
 		return
@@ -363,6 +368,11 @@ func _draw():
 	button("pause",Rect2(589,26,86,42),"Play" if game.paused else "Pause",game.paused,16)
 	camp_bar()
 	map_panel()
+	for n in game.military.actors.size():
+		var m=game.military.actors[n]
+		if m.health>0:
+			var unit=game.military.soldiers[game.military.deployed[n]].unit
+			jewel(to_map(m.point).clamp(MAP.position+Vector2.ONE*5,MAP.end-Vector2.ONE*5),4,muster.COLORS[unit])
 	if not game.raid.active:
 		stock_panel()
 		if not game.work.panel and game.work.recipe<0 and not game.raid.debrief: trail_shortcuts()
@@ -771,7 +781,10 @@ func briefing():
 	var tactics=["Bring down the Captain to shake the band.","A swift knife fighter closes in while a bowman fires.","The Warden raises a buckler while closing on a target."]
 	text_at(tactics[s.group],368,437,704,21,IVORY)
 	line(Vector2(390,460),Vector2(1050,460))
-	text_at("Enemy morale   •   %d"%s.RESOLVE[s.group],377,494,686,18,GOLD,DISPLAY)
+	var morale="Enemy morale   •   %d"%s.RESOLVE[s.group]
+	if game.military.soldiers:
+		morale+="      |      Soldiers ready   •   %d"%game.military.ready(game.market.day()).size()
+	text_at(morale,377,494,686,18,GOLD,DISPLAY)
 	text_at("Wounds and losses break morale. Accept surrender or give chase.",367,526,706,21,IVORY)
 	text_at("A duel pits Edwin alone against the Captain. Injuries count. No loot.",380,570,680,21,FADED)
 	if s.group==s.RAIDERS:
@@ -816,6 +829,9 @@ func player_bar(note):
 	if hit_id.begins_with("battle_role/") and not game.orders.open:
 		var id=int(hit_id.get_slice("/",1))
 		note=r.team.TIPS[r.team.role(id)]+"    •    Click to change role"
+	if hit_id.begins_with("tactic/") and not game.orders.open:
+		var order=int(hit_id.get_slice("/",2))
+		note=["Close on the nearest enemy","Intercept threats near Edwin","Stay in place and brace with bucklers"][order]
 	text_at(note,356,763,722,19,FADED)
 
 func battlefield():
@@ -854,6 +870,9 @@ func battlefield():
 		var p=game.project(m.point,198)
 		panel(Rect2(p.x-26,p.y-4,52,8),INK,IVORY if locked else Color("141511"))
 		draw_rect(Rect2(p.x-24,p.y-2,48*m.health/r.max_hp(i),4),col)
+		if not hostile and i>=game.members.size():
+			var unit=game.military.soldier(i).unit
+			jewel(p+Vector2(33,0),6,muster.COLORS[unit])
 		if locked:
 			draw_colored_polygon(PackedVector2Array([p+Vector2(-7,-18),p+Vector2(7,-18),p+Vector2(0,-9)]),LIGHT)
 		if f.wind>0:
@@ -885,7 +904,9 @@ func battlefield():
 	text_at("Duel" if r.duel else ("Road ambush" if field else "Bandit raid"),79,64,230,24,IVORY,DISPLAY,HORIZONTAL_ALIGNMENT_LEFT)
 	text_at(("Defend the cart" if trail.at_risk() else "Defeat the patrol") if field else ("Defeat the Captain" if r.duel else "Protect the stockpile"),43,96,263,21,GOLD,TEXT,HORIZONTAL_ALIGNMENT_LEFT)
 	button("raid",Rect2(26,123,141,38),"Focus   [V]",false,15)
-	if not r.duel: game.orders.roster(self)
+	if not r.duel:
+		game.orders.roster(self)
+		if game.military.actors: muster.battle(self)
 	if not r.duel: button("guard",Rect2(26,170,141,38),"Brace   [Z]",false,15)
 	panel(Rect2(344,26,224,88))
 	if r.duel:
@@ -960,6 +981,9 @@ func aftermath():
 	var pad=(game.members.size()-4)*73
 	var box=Rect2(393-pad,460,654+pad*2,291)
 	var tint=GOLD if r.result.ends_with("secured") or r.result=="Duel won" else RED
+	if game.military.report:
+		panel(Rect2(box.position.x,407,box.size.x,46),INK,GOLD)
+		text_at(game.military.report,box.position.x,438,box.size.x,21,LIGHT)
 	panel(box,INK,tint)
 	crossed(Vector2(450,532),tint)
 	crossed(Vector2(990,532),tint)
@@ -1186,6 +1210,7 @@ func market_shortcut():
 	text_at(str(m.silver),212,290,50,19,SILVER)
 	draw_circle(Vector2(301,284),5,REST_COLOR if m.is_open() else EDGE)
 	if game.work.panel or game.work.recipe>=0: return
+	button("military",Rect2(26,405,298,38),"Military company   [F2]",false,15)
 	var c=game.career
 	var available=0
 	var ready=[]
@@ -1199,7 +1224,7 @@ func market_shortcut():
 		panel(Rect2(353,672,734,39),INK,GOLD)
 		text_at(c.notice,353,698,734,20,LIGHT)
 	var p=game.project(m.location(),342 if m.stall else 198)
-	if not Rect2(32,166,1375,516).has_point(p) or (p.x<352 and p.y<429) or (p.x>1180 and p.y<245): return
+	if not Rect2(32,166,1375,516).has_point(p) or (p.x<352 and p.y<452) or (p.x>1180 and p.y<245): return
 	if not m.is_open() and not m.stall: return
 	areas["market/pin"]=Rect2(p-Vector2(22,22),Vector2(44,44))
 	draw_circle(p,20,INK)

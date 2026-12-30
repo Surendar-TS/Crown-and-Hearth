@@ -1,12 +1,31 @@
-# Crown & Hearth v1.4.2 • Skirmishes
+# Crown & Hearth v1.5.0 • Military companies
 
-Lead a company of four to six people, build a settlement and fight in real time in this Godot 4 prototype. Tested with Godot 4.7.2, standard edition, Compatibility renderer. No external assets or add-ons are needed.
+Lead a party of four to six people, build a settlement, recruit up to six soldiers and fight in real time in this Godot 4 prototype. Tested with Godot 4.7.2, standard edition, Compatibility renderer. No external assets or add-ons are needed.
 
-The [project roadmap](ROADMAP.md) covers the long-term vision for a medieval life simulation where combat is optional, and the combat milestones planned for the rest of v1.x. This guide covers the playable v1.4.2 build.
+The [project roadmap](ROADMAP.md) covers the long-term vision for a medieval life simulation where combat is optional, and the combat milestones planned for the rest of v1.x. This guide covers the playable v1.5.0 build.
 
 ## Start playing
 
 In Godot Project Manager, choose **Import** and open `project.godot` from the repository root. Press F5 to play. The world and characters are generated at runtime, so the editor scene looks empty before you press Play.
+
+## Raise a military company
+
+1. Press **F2** or click **Military company** at camp. Recruit Bram for 5 silver. He brings a short blade and joins Oak. Click **Hunting bow** and **Gambeson** to issue both from the starting rack. His blade goes back on the rack.
+2. Click **Pay today**. Recruit Freya, assign her to **Hart** and pay her too. Two recruits and their first wages leave 18 of your starting 32 silver. Click the officer buttons to put Hugo in charge of Oak and Aldric in charge of Hart.
+3. Close with **Esc**. Press **V**, choose **Scouts** and sound the horn. Set Oak to **Hold** and Hart to **Guard**. Press **P** to fight. Try switching Hart to **Advance** as the Scout closes in. You can give orders while paused or while fighting.
+4. After victory, press **F2**, select Bram and click **Promote**. Cycle Oak’s officer to Bram. Close the roll, save with **K** and reload. Check the officer, paid status, equipment and HP.
+
+| Unit order | What soldiers do |
+| --- | --- |
+| Advance | Close on the nearest enemy and fight. Each battle starts with this order. |
+| Guard | Stay close to Edwin and intercept threats within 3.6 metres of him. |
+| Hold | Stay in place, brace with a buckler if equipped and attack within reach. |
+
+**Service.** The muster roll pauses time. Select a soldier by row or with **1–6**. Recruits cost 2 silver per day and veterans cost 3. Pay once for the current day. At midnight their pay expires without an automatic charge. Anyone already fighting finishes that battle. Paid members of Oak and Hart join camp raids and North Road ambushes. Reserve and unpaid soldiers sit out. Duels remain solo. Soldiers take no companion slots, jobs or beds. You can leave both units empty for the entire campaign.
+
+**Equipment and recovery.** Issue gear from the shared rack. A replacement returns the old piece. Click worn armour or a buckler to return it. Bows free the buckler automatically. Craft more equipment in **L**. Soldiers keep injuries and can receive first aid from Edwin and companions. Anyone still down at the end returns with 20 HP. Use **Recover** in F2 to restore a wounded soldier to full health for one meal.
+
+**Promotion and command.** Deployed soldiers earn 2 XP per hit and 10 for a victory. Promote at 10 XP for +3 damage and eligibility to lead their unit. The new wage applies at the next payment. Each unit may have one officer, either a companion or a veteran in that unit. A standing officer grants +2 damage to soldiers within four metres, including a veteran leading in person. Moving a veteran out of the unit clears their appointment. A companion officer still follows personal orders. Teal and gold diamonds mark Oak and Hart. The left panel shows the number standing and the officer. Tab and the order wheel control companions separately.
 
 ## Try a skirmish
 
@@ -193,7 +212,7 @@ Once a standing companion reaches town, press **U** or click a service label ove
 | Forge | 07:00–19:00 | Buy a permanent pattern from Torsten. Tempered edges add 4 melee damage. Steel arrowheads add 4 ranged damage. Reinforced seams add 8 percentage points of protection to gambesons and mail. These bonuses cover matching equipment across the company, including future recruits. Inspect totals in L. |
 | Market | 08:00–19:00 | Buy or sell timber, stone, meals, bows, gambesons and mail. Lina has a separate purse and stock that reset at midnight. Trade uses your camp storage. M still opens the travelling market. |
 
-**Recruitment.** Choose up to two permanent hires from Rowan, Ansel and Sigrid. The company limit is six. Sigrid is a sword guard in mail with a buckler. She costs 32 silver before discounts and only joins at the inn. Confirming a tavern hire places the recruit beside the inn. There are no dismissals in this build. Leave a place open for Sigrid if you want her.
+**Recruitment.** Choose up to two permanent hires from Rowan, Ansel and Sigrid. The personal party limit is six. Soldiers have a separate roster. Sigrid is a sword guard in mail with a buckler. She costs 32 silver before discounts and only joins at the inn. Confirming a tavern hire places the recruit beside the inn. There are no dismissals in this build. Leave a place open for Sigrid if you want her.
 
 **Reputation.** Clear both patrols for 28 silver, deliver four prepared meals for 18 and recover the seal for 22. Follow any order. Every completed job raises your standing and takes 2 silver off the price of each inn hire and forge pattern. Known unlocks better buying prices, Trusted adds 1 silver per item sold and Honoured gives the best purchase prices. After visiting, you can check job progress in U from the road, even when the guildhall is closed.
 
@@ -282,7 +301,7 @@ Injuries, food and rest persist between camp and combat. Camp tools, building an
 
 ## Food, sleep and duties
 
-A day takes 6 minutes 24 seconds at 1×. At 8× it takes 48 seconds. The simulation stops for Space, the controls guide, the creator, the almanac, the market, armoury, records, road journal, village services and save ledger. The Jobs, Build, Production and Packs panels allow time to pass unless paused.
+A day takes 6 minutes 24 seconds at 1×. At 8× it takes 48 seconds. The simulation stops for Space, the controls guide, the creator, the almanac, the market, armoury, muster roll, records, road journal, village services and save ledger. The Jobs, Build, Production and Packs panels allow time to pass unless paused.
 
 Right-click a berry marker to gather one portion per worker. Each patch holds six portions and regrows eight game hours after it empties. Foragers repeat the job. Berries go straight to the shared pantry. Right-click the watchfire or use Cook with selected in J. Each batch costs two portions and makes three meals, or four with a Cooking specialisation. Cooks pause production at 12 or more meals. A hungry companion automatically eats at 35% food when a meal is available. Each meal restores up to 65 points.
 
@@ -292,7 +311,7 @@ Changing a duty replaces current orders. Woodcutters and miners start with autom
 
 ## Saving a settlement
 
-K opens three local slots under the Godot user data folder in files named briarwood_1.dat through briarwood_3.dat. Confirm before overwriting or loading. Saves include the leader look, camera, groups, time, pause, jobs and queues, needs, deliveries, depleted resources, buildings and work in progress. Menus and unplaced previews are transient. A fresh launch starts a new camp until you load a slot. There is no autosave. You can load v0.5 through v1.4.1 slots. Format 18 saves the selected group, surrender offers, pursuits and battle reports. Older camp raids use the original three enemies. Format 17 introduced combat roles, active orders and defensive posts. The wheel and unconfirmed targets close on load. Older slots receive default roles. Older battles switch Edwin to direct control while keeping committed attacks. Format 16 introduced stamina, dodge movement, aim, attacks and duels. Opening the ledger releases held controls. The restored date determines the season. Existing v1.3.2 fields retain their deadlines and original yields. Older merchants gain workshop stock and a third order. Saves from before v1.3.2 start with empty production stores and queues. New saves keep crops, snare timers, ingredients, batches and producer assignments. Camps from before v1.3.1 start with basic buildings, empty processed stores and fresh renewal timers on depleted nodes. New saves preserve tier progress, processing orders, targets, stocks and renewal deadlines. Versions before v1.1 keep their world and start with fresh level 1 records. Existing v1.1 records carry over and count toward stories at the next full hour outside combat. The new save format preserves waiting stories and permanent replies. Use a different slot for the first v1.4.2 save to keep the original intact. Pre-armoury saves retain the original melee kits. Pre-market camps start with 32 silver. Saves record personal experience, attributes, focus choices, morale, loyalty, history, daily bonuses and arrow ownership as well as village jobs, reputation, rumours, local goods, upgrades, explored ground, caches, patrol victories, escort progress and field battles. New saves also preserve recruits in order, silver, trader stock and purse, contract progress and the marketplace. They include combatants, HP, targeting, movement, attack timing, first aid, plunder, gear, loot, ammunition and arrows in flight.
+K opens three local slots under the Godot user data folder in files named briarwood_1.dat through briarwood_3.dat. Confirm before overwriting or loading. Saves include the leader look, camera, groups, time, pause, jobs and queues, needs, deliveries, depleted resources, buildings and work in progress. Menus and unplaced previews are transient. A fresh launch starts a new camp until you load a slot. There is no autosave. You can load v0.5 through v1.4.2 slots. Format 19 adds the military roster, wages, equipment, assignments, officers and active deployment. Older saves start with no soldiers. Format 18 introduced the selected group, surrender offers, pursuits and battle reports. Older camp raids use the original three enemies. Format 17 introduced combat roles, active orders and defensive posts. The wheel and unconfirmed targets close on load. Older slots receive default roles. Older battles switch Edwin to direct control while keeping committed attacks. Format 16 introduced stamina, dodge movement, aim, attacks and duels. Opening the ledger releases held controls. The restored date determines the season. Existing v1.3.2 fields retain their deadlines and original yields. Older merchants gain workshop stock and a third order. Saves from before v1.3.2 start with empty production stores and queues. New saves keep crops, snare timers, ingredients, batches and producer assignments. Camps from before v1.3.1 start with basic buildings, empty processed stores and fresh renewal timers on depleted nodes. New saves preserve tier progress, processing orders, targets, stocks and renewal deadlines. Versions before v1.1 keep their world and start with fresh level 1 records. Existing v1.1 records carry over and count toward stories at the next full hour outside combat. The new save format preserves waiting stories and permanent replies. Use a different slot for the first v1.5.0 save to keep the original intact. Pre-armoury saves retain the original melee kits. Pre-market camps start with 32 silver. Saves record personal experience, attributes, focus choices, morale, loyalty, history, daily bonuses and arrow ownership as well as village jobs, reputation, rumours, local goods, upgrades, explored ground, caches, patrol victories, escort progress and field battles. New saves also preserve recruits in order, silver, trader stock and purse, contract progress and the marketplace. They include combatants, HP, targeting, movement, attack timing, first aid, plunder, gear, loot, ammunition and arrows in flight.
 
 ## Build your first storehouse
 
@@ -329,6 +348,7 @@ These are the company controls. During combat use the [personal combat bindings]
 | North Road journal and escort | N outside combat |
 | Farmer’s almanac | O or click the season under the stockpile |
 | Trade, contracts and recruitment | M outside combat. Shift-click Buy or Sell for five |
+| Military company | F2 outside combat. Click unit orders on the left during battle |
 | Equipment, transfers and crafting | L outside combat |
 | Start a raid / focus the current fight | V |
 | Give battle orders | Hold Tab or click Orders. Tap Tab to select all companions |
@@ -371,18 +391,20 @@ Returning to Company applies the appearance to Edwin and keeps existing orders. 
 - workshop.gd switches between the game and the original creator. The layout uses 1440 by 900 design coordinates, scaled to the window.
 - figure.gd and builder.gd generate the meshes in centimetres. marcher.gd generates a 13-bone Skeleton3D with vertex weights and procedural idle, walking and running motion.
 - road.gd defines scenery and obstacle footprints. trails.gd manages a 25 cm A* grid with diagonal corner checks. company.gd manages destination assignment, queues, crowd movement and the tactical camera. company_hud.gd renders portraits, the map and the controls.
+- military.gd handles soldier records, wages, unit orders and deployment. military_panel.gd draws the muster roll and unit controls.
 - personal.gd handles direct input, stamina, directional attacks, defence and dodges.
 - raid.gd resolves attacks after a wind-up with a final distance and line-of-sight check. Companions may briefly overlap when another member blocks the only exit. Some clothing combinations may clip during movement.
 - Cinzel and EB Garamond include their SIL Open Font Licenses in fonts/.
 
 ## Verification
 
-After importing, run these commands from the project folder with the Godot executable on your PATH. The sixteen controls tests need a graphical display.
+After importing, run these commands from the project folder with the Godot executable on your PATH. The seventeen controls tests need a graphical display.
 
 ```
 godot --headless --script res://tests/routes.gd
 godot --headless --script res://tests/resources.gd
 godot --headless --script res://tests/settlement.gd
+godot --headless --script res://tests/military.gd
 godot --headless --script res://tests/skirmishes.gd
 godot --headless --script res://tests/raid.gd
 godot --headless --script res://tests/companions.gd
@@ -405,6 +427,7 @@ godot --resolution 1440x900 --script res://tests/village_controls.gd
 godot --resolution 1440x900 --script res://tests/expedition_controls.gd
 godot --resolution 1440x900 --script res://tests/market_controls.gd
 godot --resolution 1440x900 --script res://tests/gear_controls.gd
+godot --resolution 1440x900 --script res://tests/military_controls.gd
 godot --resolution 1440x900 --script res://tests/skirmishes_controls.gd
 godot --resolution 1440x900 --script res://tests/raid_controls.gd
 godot --resolution 1440x900 --script res://tests/companions_controls.gd

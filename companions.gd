@@ -22,7 +22,7 @@ func role(i):
 	return roles[raid.game.career.records[i].id]
 
 func cycle(i):
-	if i<=0 or i>=raid.first_foe or raid.duel: return
+	if i<=0 or i>=raid.game.members.size() or raid.duel: return
 	var id=raid.game.career.records[i].id
 	roles[id]=(roles[id]+1)%NAMES.size()
 	raid.game.tell("%s   •   %s"%[raid.title(i),NAMES[roles[id]]])
@@ -62,7 +62,7 @@ func assign_rescues():
 		var safe=raid.nearest(ally.point,raid.first_foe,raid.states.size(),160)<0
 		var best=-1
 		var cost=INF
-		for i in range(1,raid.first_foe):
+		for i in range(1,raid.game.members.size()):
 			var f=raid.states[i]
 			var m=raid.unit(i)
 			if m.health<=0 or m.targets or f.aid>=0 or f.wind>0 or f.lock>=0 or f.guard: continue
