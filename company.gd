@@ -15,6 +15,7 @@ var production=preload("res://production.gd").new()
 var life=preload("res://settlement.gd").new()
 var saves=preload("res://snapshots.gd").new()
 var gear=preload("res://armoury.gd").new()
+var service=preload("res://service.gd").new()
 var military=preload("res://military.gd").new()
 var orders=preload("res://orders.gd").new()
 var raid=preload("res://raid.gd").new()
@@ -72,6 +73,7 @@ func begin(camera,style):
 		add_child(raid)
 		raid.game=self
 		military.game=self
+		service.game=self
 		gear.setup(self)
 		add_child(market)
 		market.setup(self)
@@ -163,7 +165,7 @@ func _process(dt):
 	if not active: return
 	get_parent().lighting(life.hour())
 	orders.update(dt)
-	if not raid.active and not help and work.panel not in ["saves","raid","gear","market","trail","village","records","almanac","military"]:
+	if not raid.active and not help and work.panel not in ["saves","raid","gear","market","trail","village","records","almanac","military","service"]:
 		var move=Vector2(
 			int(Input.is_key_pressed(KEY_D))-int(Input.is_key_pressed(KEY_A)),
 			int(Input.is_key_pressed(KEY_S))-int(Input.is_key_pressed(KEY_W)))
@@ -177,7 +179,7 @@ func _process(dt):
 	if work.recipe>=0: work.move_preview()
 	# Keep trunk footprints visible while removing foreground canopies.
 	var screens=[]
-	for m in members+military.actors+raid.foes: screens.append(cam.to_local(m.position+Vector3.UP*87))
+	for m in members+military.actors+service.actors+raid.foes: screens.append(cam.to_local(m.position+Vector3.UP*87))
 	for i in canopies.size():
 		var tree=canopies[i]
 		var center=cam.to_local(tree.get_aabb().get_center())
@@ -190,7 +192,7 @@ func _process(dt):
 	hud.queue_redraw()
 
 func _physics_process(dt):
-	if not active or help or work.panel in ["saves","raid","gear","market","trail","village","records","almanac","military"] or paused: return
+	if not active or help or work.panel in ["saves","raid","gear","market","trail","village","records","almanac","military","service"] or paused: return
 	var reps=maxi(1,int(SPEEDS[rate]))
 	for i in reps:
 		step(dt*SPEEDS[rate]/reps)
@@ -335,6 +337,7 @@ func centroid(ids):
 func roster(ids,additive=false):
 	if not additive: selected.clear()
 	for id in ids:
+		if id<0 or id>=members.size(): continue
 		if raid.active and (id==0 or raid.duel): continue
 		if additive and selected.has(id) and ids.size()==1:
 			selected.erase(id)
@@ -421,13 +424,23 @@ func action(id,shift=false,double=false):
 	var parts=id.split("/")
 	var index=int(parts[1]) if parts.size()>1 else 0
 	if raid.skirmish.pending() and parts[0] not in ["accept","spare","pursue","withdraw","stay","saves","write","read","confirm","back","close"]: return
-	if raid.active and parts[0] in ["records","stories","record","village","town","trail","market","gear","editor","build","packs","jobs","deposit","cook","rest","role","works","production","batch","catalogue","almanac","military","troop"]:
+	if raid.active and parts[0] in ["records","stories","record","village","town","trail","market","gear","editor","build","packs","jobs","deposit","cook","rest","role","works","production","batch","catalogue","almanac","military","troop","service","sign_service"]:
 		tell("Camp duties resume after the raid")
 		return
 	if raid.active and parts[0] in ["pause","help","saves"]:
 		raid.player.release_inputs()
 		if parts[0]!="pause": orders.cancel()
 	match parts[0]:
+		"service":
+			if not service.available():
+				tell("Return to Briarwood Pass and finish the escort first")
+				return
+			rotating=false
+			dragging=false
+			work.toggle("service")
+		"sign_service":
+			if work.panel=="service": service.sign_contract(index)
+		"detachment": service.command(index)
 		"military":
 			rotating=false
 			dragging=false
@@ -585,6 +598,15 @@ func _notification(what):
 
 func input_event(e):
 	if e is InputEventKey and e.echo: return
+	if work.panel=="service":
+		if e is InputEventKey and e.pressed:
+			if e.keycode in [KEY_ESCAPE,KEY_F3]: work.panel=""
+			elif e.keycode==KEY_F2: action("military")
+		if e is InputEventMouseMotion: cursor=e.position
+		if e is InputEventMouseButton and e.pressed and e.button_index==MOUSE_BUTTON_LEFT:
+			var command=hud.hit(e.position)
+			if command in ["close","military","sign_service/1","sign_service/2"]: action(command)
+		return
 	if work.panel=="military":
 		if e is InputEventKey and e.pressed:
 			if e.keycode in [KEY_ESCAPE,KEY_F2]: work.panel=""
@@ -688,6 +710,7 @@ func input_event(e):
 		if key==KEY_L: action("gear")
 		if key==KEY_V: action("raid")
 		if key==KEY_F2: action("military")
+		if key==KEY_F3: action("service")
 		if key==KEY_Z and raid.active: action("guard")
 		if key==KEY_J: action("jobs")
 		if key==KEY_K: action("saves")

@@ -2,7 +2,7 @@
 
 **You play one person. You can live a full life without fighting a single battle.** If you do take up arms, you can serve in someone else's ranks, command an army or hand your banner to a trusted general and fight beside old friends.
 
-The current [v1.5.0 player guide](README.md) describes what works today. **The rest of v1.x focuses exclusively on combat, with mercenary service next in v1.5.1.** Later milestones are plans. Controls, balance and battle sizes need playtesting.
+The current [v1.5.1 player guide](README.md) describes what works today. **The rest of v1.x focuses exclusively on combat, with large battles next in v1.6.0.** Later milestones are plans. Controls, balance and battle sizes need playtesting.
 
 ## The world beyond v1.x
 
@@ -29,7 +29,7 @@ The current game runs in real time with tactical pause. Encounters start paused.
 | v1.4.1 | Companion intelligence (implemented) | Fight alongside autonomous companions. Give quick orders to one person or the group and let them protect or rescue each other. |
 | v1.4.2 | Skirmishes (implemented) | Face different enemy types and group sizes. Break enemy morale, pursue, retreat or accept surrender. |
 | v1.5.0 | Military companies (implemented) | Recruit, equip and pay soldiers. Promote veterans, form units and assign officers. |
-| v1.5.1 | Mercenary service | Join a lord's battle as a soldier or captain. Receive orders, earn pay and trust, and gain responsibility for a detachment. |
+| v1.5.1 | Mercenary service (implemented) | Join a lord's battle as a soldier or captain. Receive orders, earn pay and trust, and gain responsibility for a detachment. |
 | v1.6.0 | Large battles | Fight among hundreds, command formations, bring in reinforcements or delegate the battle to a general. |
 | v1.7.0 | Feudal military service | Muster levies, answer a liege's summons and establish who commands allied forces in offensive and defensive battles. |
 | v1.8.0 | Sieges | Assault or defend fortifications using siege equipment, provisions and relief forces. |
@@ -66,6 +66,10 @@ In v1.4.1, Aldric guards Edwin, Hugo creates space for bow shots and Elsbeth ten
 [Skirmishes](README.md#try-a-skirmish) in v1.4.2 add scouts and wardens, group morale, surrender, pursuit and a company retreat. Survivors can escape with their gear. Injuries, equipment and roles carry into the next encounter.
 
 [Military companies](README.md#raise-a-military-company) in v1.5.0 let the player pay and equip Oak and Hart, appoint companions or promoted soldiers as officers and command each unit independently.
+
+[Mercenary service](README.md#serve-lord-harland) in v1.5.1 adds one-battle commissions at the pass. Hold Harland’s standard and win for pay and trust. At two trust he entrusts the Reed Guard to captains while retaining his own command.
+
+**First playtest for v1.6.0** — Establish a 20 vs 20 baseline using the performance checks below. Compare command responsiveness, crowding and casualty tracking with the camera close to Edwin and zoomed out before scaling up.
 
 **First playtest for v1.5.1** — Join a lord’s battle as a hired soldier, follow an order and collect pay. Return with a company as its captain and check that commands apply only to the entrusted units.
 

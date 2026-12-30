@@ -172,30 +172,34 @@ func bonus(i):
 
 func command(unit,order):
 	var r=game.raid
-	if not r.active or r.duel or unit not in [0,1] or order not in [ADVANCE,GUARD,HOLD]: return
+	if not r.active or not actors or unit not in [0,1] or order not in [ADVANCE,GUARD,HOLD]: return
 	orders[unit]=order
-	for i in range(game.members.size(),r.first_foe):
+	for i in range(game.members.size(),r.first_guest):
 		if soldier(i).unit==unit:
 			r.clear_order(i)
 			r.states[i].guard=order==HOLD
 
 func decide(i,dt):
+	return follow_order(i,orders[soldier(i).unit],dt)
+
+func follow_order(i,order,dt):
 	var r=game.raid
-	var m=r.unit(i)
-	match orders[soldier(i).unit]:
+	match order:
 		HOLD:
 			r.states[i].guard=true
 			var reach=Gear.REACH[3] if r.is_archer(i) and r.states[i].ammo>0 else r.reach(i)
 			return r.team.nearest(i,reach+1)
-		GUARD:
-			var center=r.unit(0).point
-			var target=r.team.threat(center,360)
-			if target<0 and m.point.distance_to(center)>255: r.approach(i,center,dt)
-			return target
+		GUARD: return guard_leader(i,r.unit(0).point,dt)
 	return r.team.nearest(i,INF)
 
+func guard_leader(i,center,dt):
+	var r=game.raid
+	var target=r.team.threat(center,360)
+	if target<0 and r.unit(i).point.distance_to(center)>255: r.approach(i,center,dt)
+	return target
+
 func hit(i):
-	if i>=game.members.size() and i<game.raid.first_foe: soldier(i).xp+=2
+	if i>=game.members.size() and i<game.raid.first_guest: soldier(i).xp+=2
 
 func stand_down(won):
 	var wounded=0
@@ -256,9 +260,12 @@ static func valid(data,careers,today,field):
 			if not s.veteran or s.unit!=unit: return false
 	if not data.get("actors") is Array or data.actors.size()!=count: return false
 	for m in data.actors:
-		if not m is Dictionary or not m.has_all(ACTOR): return false
-		if not m.point is Vector2 or not m.point.is_finite() or not m.rotation is Vector3 or not m.rotation.is_finite(): return false
-		for k in ["health","gait","breath","speed","sprint","blend"]:
-			if typeof(m[k]) not in [TYPE_INT,TYPE_FLOAT] or not is_finite(m[k]): return false
-		if m.health<0 or m.health>100: return false
+		if not valid_actor(m): return false
 	return true
+
+static func valid_actor(m):
+	if not m is Dictionary or not m.has_all(ACTOR): return false
+	if not m.point is Vector2 or not m.point.is_finite() or not m.rotation is Vector3 or not m.rotation.is_finite(): return false
+	for k in ["health","gait","breath","speed","sprint","blend"]:
+		if typeof(m[k]) not in [TYPE_INT,TYPE_FLOAT] or not is_finite(m[k]): return false
+	return m.health>=0 and m.health<=100

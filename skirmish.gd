@@ -34,6 +34,10 @@ static func lineup(group_id,bow,duel,field):
 		return [CAPTAIN,REAVER,BOWMAN]
 	return BANDS[group_id]
 
+func current_group():
+	if raid.game.service.role: return WARBAND
+	return RAIDERS if raid.game.trail.battle>=0 else group
+
 func reset():
 	phase=FIGHT
 	remaining=0.0
@@ -52,7 +56,7 @@ func morale():
 		if raid.foes[j].health<=0:
 			fallen+=1
 			if raid.band[j]==CAPTAIN: leader_lost=true
-	var base=RESOLVE[RAIDERS if raid.game.trail.battle>=0 else group]
+	var base=RESOLVE[current_group()]
 	var loss=65.0*(1.0-hp/total+float(fallen)/raid.foes.size())
 	return clampi(ceili(base-loss)-(25 if leader_lost else 0),0,base)
 
@@ -114,7 +118,7 @@ func resolve(won,reason):
 	var fate="surrendered" if surrendered else ("escaped" if won else "standing")
 	summary="Enemies    •    %d down"%[raid.band.size()-left]
 	if left: summary+="    •    %d %s"%[left,fate]
-	if won:
+	if won and not raid.game.service.role:
 		for j in raid.band.size():
 			if surrendered or raid.foes[j].health<=0:
 				raid.game.gear.reward(TYPES[raid.band[j]].loot)
