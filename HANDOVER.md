@@ -1,10 +1,10 @@
-# Crown & Hearth | v1.7.0 project handoff
+# Crown & Hearth | v1.7.1 project handoff
 
-**Current milestone** — Feudal military service<br>
+**Current milestone** — [Briar Meadow graphics restoration](HANDOFF-v1.7.1.md)<br>
 **Entry point** — `project.godot` → `workshop.tscn` → `workshop.gd`  
 **Tested runtime** — Godot 4.7.2 standard edition, GDScript, Compatibility renderer  
 **State** — Playable single-player prototype. Save format 22 reads versions 5–22.<br>
-**Next milestone** — [v1.7.1 battlefield graphics restoration](HANDOFF-v1.7.1.md). Restore the visual quality of Briarwood Pass at Briar Meadow before v1.8.0 sieges.
+**Next milestone** — v1.8.0 sieges. See the [roadmap](ROADMAP.md) for the gate, provisions and relief playtest.
 
 ## Start here in a new session
 
@@ -47,7 +47,7 @@ The project declares Godot 4.4 features. Use 4.7.2 to reproduce this release. Ot
 
 The long-term goal is a full medieval life simulation in which one protagonist can live an entire life without combat. Focus new features for the rest of v1.x exclusively on real-time combat. Preserve existing civilian play, company management and the connection between camp life, travel and battle. Keep the setting grounded, with danger from people and scarcity. There is no magic.
 
-In v1.7.0 the player controls Edwin directly during combat. Keep the high, rotatable camera, optional tactical pause, personal equipment, companion orders and camp controls. See [personal combat](README.md#try-personal-combat) for bindings.
+In v1.7.1 the player controls Edwin directly during combat. Keep the high, rotatable camera, optional tactical pause, personal equipment, companion orders and camp controls. See [personal combat](README.md#try-personal-combat) for bindings.
 
 The art is original, faceted low-poly 3D. The hair uses stepped shapes. Bodies are articulated skinned meshes with the slimmer v0.2 proportions. Preserve readable silhouettes at tactical distance, muted cloth colours, warm daylight, dark forest greens and brass accents. The creator is a close-up view of the same character language. The stepped look comes from mesh geometry. Avoid large changes to scale, rig proportions or the camera without checking both modes.
 
@@ -77,6 +77,15 @@ The art is original, faceted low-poly 3D. The hair uses stepped shapes. Bodies a
 | 1.5.1 | Mercenary service as soldier or captain, a timed flank order, pay, trust and command of Harland’s Reed Guard |
 | 1.6.0 | Briar Meadow, two infantry wings, archers, reserves, formation morale and orders, delegation to a companion or paid veteran |
 | 1.7.0 | Optional oath, provisioned levies, attack and defence summons, limited formation command and favour |
+| 1.7.1 | Irregular meadow terrain, opening camera based on wing width, command labels and three levels of detail for the local ranks |
+
+## Meadow rendering
+
+The [visual comparison](HANDOFF-v1.7.1.md#visual-evidence) shows both summons. Fresh field battles use the widest deployed fighter’s horizontal offset plus a margin to choose an opening size between 1180 and 4600. The wheel still reaches 500–5500. Only the fresh-entry path may set the camera. Format 22 stays unchanged.
+
+`meadow.gd` uses the builder’s local seeded generator. Static meshes are shared between fields, while each field owns its scene nodes. Keep fences and tree trunks outside `EDGE`. No decorative object joins navigation. The party, soldiers and creator still use the original character rigs.
+
+`field_view.gd` selects a uniform from the actor index. The same index staggers detail changes as the projected height changes. Each level keeps the shader’s vertex alpha masks for legs, weapon and guard, plus instance data for gait, attack, hit and block. The renderer needs white instance colours and nonempty culling bounds even for batches with zero visible instances. Check the very first frame after a zoom change. A second frame can hide a missing batch. All three levels cast shadows.
 
 ## Feudal military service
 
@@ -92,7 +101,7 @@ Read the [field guide](README.md#fight-at-briar-meadow) for controls. F4 uses th
 
 The first indices belong to the personal party and paid soldiers. `raid.first_guest` ends this group and limits aid. Local allies fill the remaining indices below `raid.first_foe`. The red host occupies the upper half. Waiting reserves have indices from the start. Only a waiting reserve can enter. Keep these indices stable for arrows, formation captains, targeting, saved states and general selection.
 
-`field_battle.gd` updates formation objectives every 0.2 seconds. A shared anchor carries each line's rank offsets. A 160 cm spatial grid supports avoidance, attacks and picking. Local troops step at 20 Hz and check targets more often near Edwin. The party and paid units retain the regular raid tick, personal weapon timings and career hooks. The camera only changes rendering and manual aiming. MultiMesh batches use per-instance gait, windup, shield and hit values. Close and distant meshes share the same actor state.
+`field_battle.gd` updates formation objectives every 0.2 seconds. A shared anchor carries each line's rank offsets. A 160 cm spatial grid supports avoidance, attacks and picking. Local troops step at 20 Hz and check targets more often near Edwin. The party and paid units retain the regular raid tick, personal weapon timings and career hooks. The camera only changes rendering and manual aiming. MultiMesh batches use per-instance gait, windup, shield and hit values. Close, intermediate and distant meshes share the same actor state.
 
 ## Seasonal farming and trade
 
@@ -204,7 +213,7 @@ All paths below are relative to this folder. Scripts are loaded directly with `p
 | `production.gd`, `production_panel.gd`, `production_art.gd` | Recipes, station registration, dispatch, progress, ingredient storage, batch controls and workshop geometry |
 | `settlement.gd` | Camp clock, meals, rest, beds, foraging, cooking and idle duty dispatch |
 | `armoury.gd` | Personal kits, equipment transfers, shared rack, effective damage and protection, smithing prices, crafting and spoils |
-| `fealty.gd`, `field_battle.gd`, `field_panel.gd`, `field_save.gd`, `field_view.gd` | Oath and summons, formation authority, host simulation, briefing, saves and batched rendering |
+| `fealty.gd`, `field_battle.gd`, `field_panel.gd`, `field_save.gd`, `field_view.gd`, `meadow.gd` | Oath and summons, formation authority, host simulation, briefing, saves and batched rendering |
 | `service.gd`, `service_panel.gd` | Commission eligibility, objectives, temporary allies, command authority, payment, validation and service UI |
 | `military.gd`, `military_panel.gd` | Enlistment, pay, unit membership, command, deployment, military save validation and HUD |
 | `personal.gd` | Roster slot zero, camera-relative movement, mouse aim, defence, stamina, attack timing and player pose |
@@ -259,9 +268,9 @@ Advance the 2.5-second hold only in the fighting phase. Leaving the 145 cm radiu
 
 Use **K** for three local settlement slots. Overwriting and loading require confirmation. There is no autosave. Use Godot’s **Project → Open User Data Folder** to find `user://briarwood_1.dat`, `briarwood_2.dat` and `briarwood_3.dat`. The creator’s S key writes `user://character.json` independently. A settlement stores its own leader style. Loading a camp leaves the separate appearance file intact. Changing the project name changes the default user-data location.
 
-**Backup before migration.** Copy the slot files with the game closed. Open the original in v1.7.0 and write the result to another slot. Check the party, camp and jobs after reloading. An older game may reject a v1.7.0 slot. To roll back, use the previous build with the untouched backup. Moving only the project folder to another computer carries no saved playthrough.
+**Backup before migration.** Copy the slot files with the game closed. Open the original in v1.7.1 and write the result to another slot. Check the party, camp and jobs after reloading. An older game may reject a v1.7.1 slot. To roll back, use the previous build with the untouched backup. Moving only the project folder to another computer carries no saved playthrough.
 
-| Save version | Restore behaviour in v1.7.0 |
+| Save version | Restore behaviour in v1.7.1 |
 | --- | --- |
 | 5 | Camp, leader, clock, needs, tasks and building state. No active raid |
 | 6 | Adds battle state. Pre-7 characters receive the original melee loadouts and starter rack |
@@ -292,6 +301,8 @@ Use **K** for three local settlement slots. Overwriting and loading require conf
 
 ### Field performance
 
+See [v1.7.1 measurements](HANDOFF-v1.7.1.md#performance) for the comparison with v1.7.0. The older v1.6.0 results below used a different host.
+
 Reproduce with [the two benchmark commands](README.md#verification). One Linux cloud run used Godot 4.7.2 Compatibility, an AMD EPYC 9V45 host with a two-CPU quota and Mesa 25.0.7 llvmpipe on a virtual X display. The same script calls reserves, moves Edwin, hands over command and resumes it when available. It compares formation orders, morale, strength and phases every two simulated seconds, plus final reports and party health. All five headless pairs matched through resolution. The graphical pairs matched through 6.5 simulated seconds.
 
 Values are mean / 95th percentile milliseconds. Headless costs cover each 1/60 s simulation step over a complete battle. Graphical costs cover 30 consecutive 1440 × 900 frames around first contact, one simulation step per frame. Camera sizes are 1050 close and 5000 wide.
@@ -307,6 +318,8 @@ Values are mean / 95th percentile milliseconds. Headless costs cover each 1/60 s
 Software rendering was too slow for fluid personal combat at every size. Skipping offscreen instances and reducing distant geometry lowered average 250-per-side frame times from 805 to 353 ms close and 700 to 206 ms wide in this environment. Verify sustained responsiveness on a hardware GPU before raising the playable cap. Check crowding where the wings converge and where reserves cross archers. The open meadow has no narrow gates. Chokepoint navigation, remote group simulation and hardware GPU performance remain untested.
 
 ## Verification and release
+
+**v1.7.1** passed all 20 simulation and 20 graphical control checks on Linux with Godot 4.7.2 Compatibility. The two field control checks cover the opening camera, wheel input, eight orbit angles, both zoom directions, stable uniforms, first-frame visibility, picking, four and six party members, paid orders, delegation, reserves and the return to camp. A format 22 defence created on v1.7.0 matched in full after loading, saving and loading again. The camp PNG matched byte for byte. See the [eight comparisons and measurements](HANDOFF-v1.7.1.md) for the capture procedure, performance limits and parity checks.
 
 **v1.7.0** passed 20 simulation and 20 graphical checks on Linux with Godot 4.7.2 and the Compatibility renderer. The headless field benchmark matched both camera distances through 250 per side. A format 21 save from v1.6.0 kept its paid deployment, general, Hold order and incoming reserves through a format 22 round trip. The new tests cover provision shortages, a pending muster, restricted orders, both summons, the full twelve campaign fighters, favour, release and independent command.
 
@@ -379,9 +392,9 @@ For every completed milestone, follow [AGENTS.md](AGENTS.md). Verify the work, c
 
 1. Update `config/version` in `project.godot`, README and this handoff. Keep save schema changes explicit.
 2. Run the simulation and control tests. Check both four- and six-person layouts. Verify representative old slots before claiming compatibility.
-3. From the repository root, package the committed source with `git archive --format=zip --prefix=Crown/ -o ../Crown-Hearth-v1.7.0.zip HEAD` using the intended new filename. Exclude local saves, scratch files, logs and exports. Retain README.md, HANDOVER.md, ROADMAP.md, the fonts and their licences.
+3. From the repository root, package the committed source with `git archive --format=zip --prefix=Crown/ -o ../Crown-Hearth-v1.7.1.zip HEAD` using the intended new filename. Exclude local saves, scratch files, logs and exports. Retain README.md, HANDOVER.md, ROADMAP.md, the fonts and their licences.
 4. Extract to a clean directory, import, launch with F5, test a new camp and a save round trip. Keep the previous release and original saves intact.
 
 ### Suggested message for a new chat
 
-> I’m continuing Crown & Hearth from this v1.7.0 Godot source repository. Read ROADMAP.md, HANDOVER.md and README.md first. Use the existing project and preserve its medieval low-poly art, civilian gameplay and save compatibility. Check the current build before changing it. Read HANDOFF-v1.7.1.md and inspect its five reference images. My next priority is v1.7.1 battlefield graphics restoration. Compare both battlefield modes with the v1.2 camp art and measure rendering performance before and after. Leave sieges for v1.8.0. Follow AGENTS.md when completing the milestone. Deliver the updated source ZIP with the project documentation, test results and any remaining limitations.
+> I’m continuing Crown & Hearth from this v1.7.1 Godot source repository. Read ROADMAP.md, HANDOVER.md and README.md first. Use the existing project and preserve its medieval low-poly art, civilian gameplay and save compatibility. Check the current build before changing it. Read HANDOFF-v1.7.1.md and inspect its five reference images. My next priority is v1.7.1 battlefield graphics restoration. Compare both battlefield modes with the v1.2 camp art and measure rendering performance before and after. Leave sieges for v1.8.0. Follow AGENTS.md when completing the milestone. Deliver the updated source ZIP with the project documentation, test results and any remaining limitations.

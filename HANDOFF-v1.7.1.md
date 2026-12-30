@@ -1,58 +1,54 @@
-# Crown & Hearth | v1.7.1 battlefield graphics restoration
+# Crown & Hearth v1.7.1 | Briar Meadow
 
-**Next milestone · Planning handoff**<br>
-Start from v1.7.0 (`32815a2`, PR #8) or a newer revision containing its feudal service changes. Use Godot 4.7.2 standard edition with the Compatibility renderer. Sieges follow in v1.8.0.
-
-**The first acceptance check is the view a player gets when they answer a summons.** At 20 per side, Edwin should be easy to find, the levy should look like people from Briarwood Pass and the ground should feel like a meadow in the same valley. A player should see that quality before touching the zoom wheel.
+A four-person party answering the smallest summons now starts at size 1180, with Edwin and both infantry wings visible between the command panels. The v1.7.0 opening used size 3600. Scroll out to see the archers, the red host and the approaching reserves. In a saved battle, the camera stays where you left it.
 
 ## Visual evidence
 
-These are unedited 1440 × 900 Godot captures from the same Linux software renderer. They show the starting builds. Use them for comparison when reviewing v1.7.1.
+These are 1440 × 900 Godot captures. Open any image at full resolution to inspect the equipment and labels. The [v1.2 camp](docs/v1.7.1/camp-1.2.png) guided the palette and shapes. The two current camp captures matched byte for byte, so they share one file.
 
-| Reference | What to look for |
-| --- | --- |
-| [v1.2 camp](docs/v1.7.1/camp-1.2.png) · `1ca286b` | Faceted clothing, distinct silhouettes, warm light, long shadows, worn paths, mixed ground cover and irregular edges. This is the art reference. |
-| [v1.7.0 camp](docs/v1.7.1/camp-1.7.0.png) | The original character geometry and detail are still present. Spring changes the palette. Preserve the camp and creator. |
-| [v1.7.0 summons opening](docs/v1.7.1/meadow-default.png) | The empty grid dominates the frame. The party is tiny, formation labels crowd the figures and soldiers cast little visible shade. |
-| [Meadow at camp zoom](docs/v1.7.1/meadow-close.png) · [same view rotated 180°](docs/v1.7.1/meadow-reversed.png) | At the same scale as camp the repeated soldiers and bare ground are still visible. Grass reappears when the camera turns. |
+| Scene | v1.7.0 | v1.7.1 |
+| --- | --- | --- |
+| First summons, untouched camera | ![Old attack](docs/v1.7.1/meadow-default.png) | ![New attack](docs/v1.7.1/opening.png) |
+| Camp zoom, size 1050 | ![Old close](docs/v1.7.1/meadow-close.png) | ![New close](docs/v1.7.1/close.png) |
+| Same zoom, turned 180° | ![Old reverse](docs/v1.7.1/meadow-reversed.png) | ![New reverse](docs/v1.7.1/reversed.png) |
+| First contact, size 1500 | ![Old contact](docs/v1.7.1/meadow-contact.png) | ![New contact](docs/v1.7.1/contact.png) |
+| Command view, size 5000 | ![Old wide](docs/v1.7.1/meadow-wide.png) | ![New wide](docs/v1.7.1/wide.png) |
+| Defence, six party members plus one paid soldier | ![Old defence](docs/v1.7.1/meadow-defence.png) | ![New defence](docs/v1.7.1/defence.png) |
+| Harland’s reserves arrive, size 5000 | ![Old reserves](docs/v1.7.1/meadow-reinforcements.png) | ![New reserves](docs/v1.7.1/reinforcements.png) |
+| Briarwood Pass | ![Old camp](docs/v1.7.1/camp-1.7.0.png) | ![Unchanged camp](docs/v1.7.1/camp-1.7.0.png) |
 
-![Starting point for a four-person company answering its first summons in v1.7.0](docs/v1.7.1/meadow-default.png)
+## Reproduce the playtest
 
-## Implementation order
+Start a new camp. Press **F4 → Feudal service → Swear to Lord Harland → 4 levies → Muster the west levy → Answer summons**. Compare the opening before moving the wheel. Orbit with the middle mouse button, zoom from the levy out to the red line and back, then press P. Edwin’s diamond sits above his health bar. A diamond inside a formation badge marks a line entrusted to him. In a crush, use the right panel to inspect formations whose badges have no clear space.
 
-1. **Make the ground readable from every direction.** In `field_view.gd`, `meadow()` lays down a regular 230 cm grid. Its grass triangles all face the same way. Fix face orientation and test crossed or two-sided tufts. Break up the grid with irregular colour patches, worn tracks, stones and groups of grass or wildflowers. Borrow the forms and colours in `road.gd` and `builder.gd`. Frame the field with woodland and fences outside the fighting area. Keep the walkable surface flat and clear so fighters never pass through decorative obstacles.
-2. **Frame the party and the battle.** In `company.gd`, `distance` sets the orthographic camera size. Camp starts at 1050. In `field_battle.gd`, `enter()` starts independent battles at 2450 and summons at 3600, even with 20 per side. Try a closer opening for small groups and scale framing with the formation footprint. Keep the wide command view available. Check the placement of labels and the gold command diamonds in `field_panel.gd`. Apply new defaults only to fresh encounters.
-3. **Restore detail to nearby fighters.** Compare `field_view.gd`’s `uniform()` and `distant()` with `figure.gd` and `marcher.gd`. Give nearby ranks distinct helmets, tunics, belts, shields, boots and weapon profiles. Keep teal and red legible. Use stable variations keyed to fighter identity so turning the camera or loading a save never changes an outfit. Retain batched rendering for the ranks and the existing personal character rigs.
-4. **Keep soldiers grounded as the camera moves.** In `refresh()`, camera sizes above 2200 force every batched fighter into the simplest mesh. At closer zoom, screen position also affects detail. In `setup()`, distant batches have shadow casting disabled. Both current opening views trigger this combination. Test an intermediate mesh and smoother transitions based on projected size. Keep cast shadows nearby and visible contact shade at command scale. Check `field_troops.gdshader` for matching limb motion, attacks, blocking and hit feedback across detail levels.
+[Run the capture script](README.md#verification) to compare the scenes. It advances Edwin for 366 simulation steps for the contact shot, withdraws and brings two recruits and a paid soldier to the next call. It then turns the camera towards the rear to catch the first allied reserve deployment. The opening, close, reverse and camp references came from the original handoff. The remaining baseline shots use the same script against main at `425fc93`.
 
-## First playtest and sign-off
+## Performance
 
-From a fresh camp, use **F4 → Feudal service → Swear to Lord Harland → 4 levies → Muster the west levy → Answer summons**. Capture the untouched opening. While paused, zoom to camp scale, orbit a full circle, then move through the detail transition in both directions. Unpause, fight through first contact and inspect a reserve arrival. Save with **K**, reload, finish or retreat and repeat on defence.
+Both builds ran on the same Linux host with an Intel Xeon Platinum 8573C, a two-CPU quota, Godot 4.7.2 Compatibility and Mesa 25.0.7 llvmpipe under a virtual X display. These are software-rendered timings. The graphical runs were repeated one at a time after the controls suite finished. Other checks shared the CPU during the headless runs, so small differences in simulation time can reflect host load. The benchmark uses independent battles, with paired camera sizes of 1050 and 5000.
 
-| Check | Evidence to deliver |
-| --- | --- |
-| Visual comparison | Same-resolution before and after images of the opening, close view at size 1050 with orbit 0 and π, first contact and wide view at 5000. Include an unchanged camp view. Keep the HUD visible in the opening. |
-| Readability | Edwin, archers, infantry, sides and controllable formations remain identifiable. Grass stays visible through rotation. No mass change of silhouettes or disappearing shadows during zoom. |
-| Gameplay | Repeat with six party members, paid troops and an independent battle. Verify aim, picking, orders, delegation, reserve timing and return to camp. Edwin controls Levy on attack and Levy plus Bows on defence. Harland retains the reserve. |
-| Persistence | Load a real v1.7.0 format 22 field save. Verify camera, identities, injuries, orders and authority before and after a round trip. Preserve readers for formats 5–22. Keep visual variation separate from simulation state and randomness. |
-| Scale | Compare 20, 50, 100 and 250 per side on the same hardware and renderer before and after. Record mean and 95th-percentile simulation and frame times, plus any visible stutter. Check camera parity. Keep 500 per side experimental. |
+Each cell gives mean / 95th percentile milliseconds. Headless timings cover each simulation step over a full battle. Graphical timings cover 30 consecutive 1440 × 900 frames near first contact, with a simulation step per frame.
 
-The previous Linux runs used Mesa llvmpipe. Record that separately from hardware GPU results. The existing benchmark covers independent battles, so inspect both feudal openings separately. Headless checks skip the field meshes and cannot verify visual quality.
+| Simulation time | v1.7.0 close | v1.7.1 close | v1.7.0 wide | v1.7.1 wide |
+| --- | ---: | ---: | ---: | ---: |
+| 20 per side | 0.79 / 2.83 | 1.32 / 4.41 | 0.83 / 2.98 | 1.07 / 2.24 |
+| 50 per side | 3.96 / 13.62 | 3.32 / 10.03 | 1.46 / 4.59 | 2.61 / 8.26 |
+| 100 per side | 3.26 / 13.21 | 2.44 / 8.17 | 3.15 / 12.92 | 2.59 / 9.39 |
+| 250 per side | 10.13 / 48.74 | 5.37 / 23.12 | 10.77 / 53.79 | 6.95 / 30.45 |
 
-## Verification and delivery
+| Frame time | v1.7.0 close | v1.7.1 close | v1.7.0 wide | v1.7.1 wide |
+| --- | ---: | ---: | ---: | ---: |
+| 20 per side | 1111.47 / 1915.66 | 552.36 / 670.02 | 648.98 / 960.75 | 669.77 / 747.01 |
+| 50 per side | 670.19 / 812.44 | 742.97 / 882.74 | 511.18 / 660.86 | 674.86 / 747.78 |
+| 100 per side | 886.33 / 1051.65 | 1027.41 / 1104.31 | 521.43 / 725.08 | 733.54 / 866.96 |
+| 250 per side | 1069.97 / 1259.05 | 1523.42 / 2270.69 | 644.19 / 788.97 | 847.31 / 1011.27 |
 
-Run from the project root. The graphical commands need a display.
+The camera pairs matched at every size. In both versions, the 20 and 50 battles ended in victory and the 100 and 250 battles in defeat. Both builds took the same number of steps to resolve each encounter. The graphical comparison covers 6.5 simulated seconds. The full headless battles cover resolution.
 
-```sh
-godot --headless --import
-godot --headless --script res://tests/field.gd
-godot --headless --script res://tests/fealty.gd
-godot --resolution 1440x900 --audio-driver Dummy --script res://tests/field_controls.gd
-godot --resolution 1440x900 --audio-driver Dummy --script res://tests/fealty_controls.gd
-godot --headless --script res://tests/field_benchmark.gd
-godot --resolution 1440x900 --audio-driver Dummy --script res://tests/field_benchmark.gd
-```
+Software rendering stuttered even at 20 per side. The 250-per-side close view rose from 1070 to 1523 ms per frame, and the wide view rose from 644 to 847 ms. The close view reached 2271 ms at the 95th percentile. The 20-per-side close baseline was unusually slow, and the host varied between runs. These short samples cannot establish a speedup. Retest on a hardware GPU before raising the cap. The 500-per-side experiment remains outside the playable menu.
 
-If the starting zoom changes, update the fixed 2450 comparison in `tests/field_controls.gd` to check zoom against the actual starting size. Keep the assertion that the wheel moves the camera. Add coverage for the feudal opening and reload. Run the regression suite in README.md before release.
+## Verification and limits
 
-When the graphics work is complete, follow AGENTS.md and the packaging checklist in HANDOVER.md. Update the version and documentation, include the comparison images, performance results and remaining limitations in the PR, and deliver a verified source ZIP. Leave merging to the maintainer.
+A real format 22 defence saved on v1.7.0 loaded in v1.7.1 and matched the original data after saving again and reloading. It retained a rotated size-3600 camera, six party members, an injured companion at 84 HP, one paid soldier, Oak on Hold and Bows on Follow. Edwin commanded Levy and Bows. Harland retained East and Reserve. The readers for versions 5–22 are unchanged. This check used one format 22 sample.
+
+The ranks use three uniform styles with shared weapons and animations. At close quarters, fighters can still overlap. A formation badge can disappear when the formation leaves the screen or no clear label position remains. The side panel still lists every allied line. Ground cover is decorative. The track and stones do not change movement. See the [project handover](HANDOVER.md#verification-and-release) for the regression suite and next milestone.
