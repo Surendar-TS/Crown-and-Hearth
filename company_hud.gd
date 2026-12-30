@@ -10,6 +10,7 @@ const FADED=Color("cac4ae")
 const MAP=Rect2(1234,31,174,174)
 const MAP_CENTER=Vector2(1321,118)
 var game
+var field_panel=preload("res://field_panel.gd").new()
 var commissions=preload("res://service_panel.gd").new()
 var muster=preload("res://military_panel.gd").new()
 var almanac=preload("res://almanac.gd").new()
@@ -296,7 +297,7 @@ func guide():
 		["Jobs, meals, sleep / saves","J / K"],
 		["Forage / cook / sleep","Right-click berries, pot or bed"],
 		["Duel or raid / combat help","V / H in battle"],
-		["Gear / military / service","L / F2 / F3 outside combat"],
+		["Gear / troops / service / field","L / F2 / F3 / F4"],
 		["Trade, contracts and hiring","M outside combat"],
 		["North Road and escorts","N outside combat"],
 		["Northgate village","U outside combat"],
@@ -325,6 +326,11 @@ func guide():
 			["Save or load","K"],
 			["Leave a group fight","Retreat under enemy morale"],
 			["At zero enemy morale","Accept, pursue or let go"]]
+	if game.field.active:
+		rows[14]=["Select formation","Ctrl + 1–4 or click a line"]
+		rows[15]=["Formation orders","Right panel under your lines"]
+		rows[19]=["Call reserves","Arrive after four seconds"]
+		rows[20]=["Rally / hand over","Right panel, while leading"]
 	for i in rows.size():
 		var y=205+20*i
 		text_at(rows[i][0],421,y,279,22,FADED,TEXT,HORIZONTAL_ALIGNMENT_LEFT)
@@ -335,6 +341,12 @@ func guide():
 func _draw():
 	if not game.active: return
 	areas.clear()
+	if game.work.panel=="field":
+		field_panel.briefing(self)
+		return
+	if game.field.active:
+		field_panel.draw(self)
+		return
 	if game.work.panel=="service":
 		commissions.draw(self)
 		return
@@ -856,7 +868,13 @@ func battlefield():
 		var base=tip-p.aim*20
 		circle_world(hero.point,47,tint,2.4)
 		draw_colored_polygon(PackedVector2Array([game.project(tip,4),game.project(base+side,4),game.project(base-side,4)]),tint)
-	for i in r.states.size():
+	var ids=range(r.states.size())
+	if game.field.active:
+		ids=range(r.first_guest)
+		for i in game.field.nearby(hero.point,265):
+			if i>=r.first_foe and r.unit(i).point.distance_to(hero.point)<265: ids.append(i)
+		if hovered>=r.first_foe and hovered not in ids: ids.append(hovered)
+	for i in ids:
 		var m=r.unit(i)
 		var f=r.states[i]
 		if r.duel and i>0 and i<r.first_foe: continue
@@ -908,6 +926,7 @@ func battlefield():
 		var label="-%d"%amount if amount>0 else ("Miss" if amount==0 else "+%d"%(-amount))
 		text_at(label,p.x-25,p.y+2,52,22,INK,DISPLAY)
 		text_at(label,p.x-26,p.y,52,22,(LIGHT if hit_mark.get("block",false) else RED) if amount>0 else REST_COLOR,DISPLAY)
+	if game.field.active: return
 	panel(Rect2(26,26,298,88),INK,RED)
 	crossed(Vector2(54,54),RED)
 	var trail=game.trail
@@ -981,7 +1000,8 @@ func battle_choice():
 		button("spare",Rect2(868,497,189,52),"Let them go",false,16)
 	else:
 		var cost="Meals lost at the stockpile    •    %d"%mini(3,game.life.meals)
-		if game.service.role: cost="No pay and −1 trust. Your camp supplies are safe."
+		if game.field.active: cost="Both hosts will stand down. Your camp supplies are safe."
+		elif game.service.role: cost="No pay and −1 trust. Your camp supplies are safe."
 		elif game.trail.battle>=0:
 			cost="The escort will end unpaid." if game.trail.escorting else "The patrol will keep the road."
 			cost+=" Regroup at the watchfire."
@@ -995,7 +1015,7 @@ func aftermath():
 	var r=game.raid
 	var pad=(game.members.size()-4)*73
 	var box=Rect2(393-pad,460,654+pad*2,291)
-	var tint=GOLD if r.result.ends_with("secured") or r.result in ["Duel won",game.service.RESULTS[0]] else RED
+	var tint=GOLD if r.result.ends_with("secured") or r.result in ["Duel won","Meadow won",game.service.RESULTS[0]] else RED
 	if game.military.report:
 		panel(Rect2(box.position.x,407,box.size.x,46),INK,GOLD)
 		text_at(game.military.report,box.position.x,438,box.size.x,21,LIGHT)
@@ -1230,6 +1250,7 @@ func market_shortcut():
 	if game.work.panel or game.work.recipe>=0: return
 	button("military",Rect2(26,405,298,38),"Military company   [F2]",false,15)
 	button("service",Rect2(26,451,298,38),"Mercenary service   [F3]",false,15)
+	button("field",Rect2(26,497,298,38),"Large battles   [F4]",false,15)
 	var c=game.career
 	var available=0
 	var ready=[]

@@ -79,7 +79,7 @@ func key(event):
 			if raid.duel: return true
 			var patient=-1
 			var distance=94.0
-			for i in range(1,raid.first_foe):
+			for i in range(1,raid.aid_limit):
 				var ally=raid.unit(i)
 				if ally.health<=0 and not raid.team.claimed(i) and raid.in_range(raid.unit(0).point,ally.point,distance):
 					patient=i
@@ -131,7 +131,9 @@ func attack(is_bash):
 func target_in_arc(reach,minimum):
 	var src=raid.unit(0).point
 	var best=-1
-	for i in range(raid.first_foe,raid.states.size()):
+	var ids=game.field.nearby(src,reach+28) if game.field.active else range(raid.first_foe,raid.states.size())
+	for i in ids:
+		if i<raid.first_foe: continue
 		var m=raid.unit(i)
 		if m.health<=0 or not raid.in_range(src,m.point,reach): continue
 		var score=aim.dot(src.direction_to(m.point))
@@ -170,7 +172,9 @@ func move(delta,dt):
 		var p=m.point+step
 		if not game.nav.clear_at(p) or not game.nav.visible_line(m.point,p): continue
 		var clear=true
-		for i in range(1,raid.states.size()):
+		var ids=game.field.nearby(p,86) if game.field.active else range(1,raid.states.size())
+		for i in ids:
+			if i==0: continue
 			var other=raid.unit(i)
 			if other.health<=0 or (raid.duel and i<raid.first_foe): continue
 			if p.distance_to(other.point)<minf(58,m.point.distance_to(other.point)):

@@ -1,7 +1,7 @@
 extends RefCounted
 ## A slot contains values only. Rebind jobs by kind and map position after
 ## regenerating terrain, completed facilities and navigation footprints.
-const VERSION=20
+const VERSION=21
 const Service=preload("res://service.gd")
 const Skirmish=preload("res://skirmish.gd")
 const Production=preload("res://production.gd")
@@ -45,7 +45,7 @@ func capture(g):
 	data.careers=g.career.records
 	data.production=values(g.production,Production.SAVE)
 	data.label=g.life.stamp()+"    •    "
-	data.label+="Raid in progress" if g.raid.active else "%d people    •    %d silver"%[g.members.size(),g.market.silver]
+	data.label+=("Briar Meadow" if g.field.active else "Raid in progress") if g.raid.active else "%d people    •    %d silver"%[g.members.size(),g.market.silver]
 	data.style=g.styles[0]
 	data.materials=values(w,MATERIALS)
 	data.pantry=values(g.life,["food","meals"])
@@ -146,7 +146,7 @@ func read_slot(i):
 	hash.update(payload)
 	if hash.finish()!=digest: return null
 	var data=bytes_to_var(payload)
-	if not data is Dictionary or data.get("version") not in [5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,VERSION]: return null
+	if not data is Dictionary or data.get("version") not in [5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,VERSION]: return null
 	if data.version>=17 and not preload("res://companions.gd").valid(data.get("battle")): return null
 	if data.version>=10:
 		if not data.has("village") or not preload("res://village.gd").valid(data.village): return null
@@ -191,6 +191,9 @@ func read_slot(i):
 		if not preload("res://military.gd").valid(data.get("military"),data.careers,today,field): return null
 		if service_role==Service.CAPTAIN and data.service.trust<Service.COMMAND_TRUST and not data.military.actors: return null
 		count+=data.military.actors.size()
+	var large=data.version>=6 and data.battle.has("field")
+	if large:
+		if data.version<21 or not preload("res://field_save.gd").valid(data,count): return null
 	if data.version>=6 and data.battle.active:
 		var battle=data.battle
 		var foes=3
@@ -200,21 +203,26 @@ func read_slot(i):
 				if data.trail.battle>=0: return null
 				foes=1
 		elif battle.has("duel") or battle.has("player"): return null
-		if data.version>=18:
+		# Meadow troops on both sides use field.troops instead of
+		# battle.enemies. Aid still ends at the paid muster.
+		if large: foes=0
+		elif data.version>=18:
 			var group=Skirmish.WARBAND if service_role else battle.skirmish.group
 			foes=Skirmish.lineup(group,battle.enemy_bow,battle.duel,data.trail.battle).size()
+		var total=2*battle.field.size_side if large else count+foes
+		if battle.states.size()!=total or battle.enemies.size()!=foes: return null
+		if data.version>=18:
 			for index in battle.states.size():
 				var f=battle.states[index]
 				if data.version>=19 and f.get("aid",-1)!=-1:
 					if index>=data.units.size() or not f.aid is int or f.aid>=count: return null
 				for key in ["target","lock","victim","aid"]:
-					if not f.get(key) is int or f[key]< -1 or f[key]>=count+foes: return null
-		if battle.states.size()!=count+foes or battle.enemies.size()!=foes: return null
+					if not f.get(key) is int or f[key]< -1 or f[key]>=total: return null
 		for shot in battle.get("shots",[]):
 			if not shot is Dictionary: return null
 			var owner=shot.get("owner",-1)
-			if not owner is int or owner< -1 or owner>=count+foes: return null
-			if not shot.get("target") is int or shot.target< -1 or shot.target>=count+foes: return null
+			if not owner is int or owner< -1 or owner>=total: return null
+			if not shot.get("target") is int or shot.target< -1 or shot.target>=total: return null
 	for unit in data.units:
 		if not unit.has_all(UNIT+["task","jobs"]) or unit.jobs.size()!=unit.targets.size(): return null
 	return data

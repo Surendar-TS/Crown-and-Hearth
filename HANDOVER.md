@@ -1,17 +1,17 @@
-# Crown & Hearth | v1.5.1 project handoff
+# Crown & Hearth | v1.6.0 project handoff
 
-**Current milestone** — Mercenary service<br>
+**Current milestone** — Large battles<br>
 **Entry point** — `project.godot` → `workshop.tscn` → `workshop.gd`  
 **Tested runtime** — Godot 4.7.2 standard edition, GDScript, Compatibility renderer  
-**State** — Playable single-player prototype. Save format 20 reads versions 5–20.<br>
-**Next milestone** — v1.6.0 large battles. See the [project roadmap](ROADMAP.md) for the plan and first playtest.
+**State** — Playable single-player prototype. Save format 21 reads versions 5–21.<br>
+**Next milestone** — v1.7.0 feudal military service. See the [project roadmap](ROADMAP.md) for the plan and first playtest.
 
 ## Start here in a new session
 
 This folder contains the editable game, player guide, this handoff, scripts, assets, font licences and tests. Everything needed to continue development is in the repository root. The old conversation, earlier archives, screenshots and video are optional. Player saves live outside the project.
 
 1. Clone the repository to a writable directory. Keep the directory structure and filename case. In Godot Project Manager import `project.godot`. Wait for the first asset import and press **F5**. The mostly empty editor scene is expected. The world is created at runtime.
-2. Read [README.md](README.md) for the player guide, controls, recipes, quest walkthroughs and all 36 test commands. Read the sections below before changing saves, the roster or simulation timing.
+2. Read [README.md](README.md) for the player guide, controls, recipes, quest walkthroughs, 38 regression checks and a field benchmark. Read the sections below before changing saves, the roster or simulation timing.
 3. Play the short check below. Run the relevant tests before and after making changes. A new game starts at every launch. Load an existing camp explicitly with **K**.
 4. Keep a clean copy of the source and a separate backup of any important saves. This repository contains a source release. It has no compiled executable, platform export presets, editor cache, external add-ons, server dependency or bundled personal saves.
 
@@ -35,6 +35,7 @@ The project declares Godot 4.4 features. Use 4.7.2 to reproduce this release. Ot
 - **Production** — Open Workshops in B. Build a farm with three timber and one stone. Press Y, assign a producer and queue vegetables and stew. Look for three more meals and one spare vegetable after harvest.
 - **Service** — Follow the [F3 walkthrough](README.md#serve-lord-harland). Save during the hold and test withdrawal. After two successes, command the Reed Guard as captain and check that Harland remains independent.
 - **Military companies** — Follow the [F2 walkthrough](README.md#raise-a-military-company). Check both units, companion and veteran officers, mid-battle saves and the next midnight.
+- **Large battles** — Press F4, choose 20 vs 20, lead the host and issue orders with Ctrl + 1–4. Call reserves, hand over command and save before they arrive. Reload, reclaim command, fight or withdraw and verify the report and camp positions. Repeat at 100 vs 100.
 - **Skirmishes** — Press V, select Scouts, sound the horn, focus the Scout and press P. Save at surrender. Accept it, reload and pursue instead. Start a Warband fight and confirm Retreat. Compare reports, injuries, personal equipment and roles.
 - **Combat** — V opens the briefing. Choose Duel captain and press P. Move with WASD, aim with the mouse, hold right to block, press Space to dodge and click left to counter. In a raid, click the Reaver row to focus companions. Z braces them and Ctrl + right-click orders aid. Edwin can press E beside a fallen companion. P pauses combat and opens Records outside battle.
 - **Companions** — Sound the horn, select Aldric and hold Tab. Move over Protect me and release. Tap Tab for everyone, click Orders → Defend area and pick ground. Check the separate posts after a reload and press X to return to autonomous roles.
@@ -45,7 +46,7 @@ The project declares Godot 4.4 features. Use 4.7.2 to reproduce this release. Ot
 
 The long-term goal is a full medieval life simulation in which one protagonist can live an entire life without combat. Focus new features for the rest of v1.x exclusively on real-time combat. Preserve existing civilian play, company management and the connection between camp life, travel and battle. Keep the setting grounded, with danger from people and scarcity. There is no magic.
 
-In v1.5.1 the player controls Edwin directly during combat. Keep the high, rotatable camera, optional tactical pause, personal equipment, companion orders and camp controls. See [personal combat](README.md#try-personal-combat) for bindings.
+In v1.6.0 the player controls Edwin directly during combat. Keep the high, rotatable camera, optional tactical pause, personal equipment, companion orders and camp controls. See [personal combat](README.md#try-personal-combat) for bindings.
 
 The art is original, faceted low-poly 3D. The hair uses stepped shapes. Bodies are articulated skinned meshes with the slimmer v0.2 proportions. Preserve readable silhouettes at tactical distance, muted cloth colours, warm daylight, dark forest greens and brass accents. The creator is a close-up view of the same character language. The stepped look comes from mesh geometry. Avoid large changes to scale, rig proportions or the camera without checking both modes.
 
@@ -73,6 +74,15 @@ The art is original, faceted low-poly 3D. The hair uses stepped shapes. Bodies a
 | 1.4.2 | Three camp groups, enemy morale, surrender, timed pursuit, escape, company retreat and outcome reports |
 | 1.5.0 | Separate military muster, rack equipment, paid service, veterans, officers and two commandable units |
 | 1.5.1 | Mercenary service as soldier or captain, a timed flank order, pay, trust and command of Harland’s Reed Guard |
+| 1.6.0 | Briar Meadow, two infantry wings, archers, reserves, formation morale and orders, delegation to a companion or paid veteran |
+
+## Large battles
+
+Read the [field guide](README.md#fight-at-briar-meadow) for controls. F4 uses the same camp and escort gate as service. It cannot start under contract. The campaign clock, jobs and travel simulation stop while the temporary map is active. Beginning combat cancels personal work as in raids. Restore the camp map, navigation and camera on every exit. The local troops never enter the hire list, equipment rack or payroll.
+
+The first indices belong to the personal party and paid soldiers. `raid.first_guest` ends this group and limits aid. Local allies fill the remaining indices below `raid.first_foe`. The red host occupies the upper half. Waiting reserves have indices from the start. Only a waiting reserve can enter. Keep these indices stable for arrows, formation captains, targeting, saved states and general selection.
+
+`field_battle.gd` updates formation objectives every 0.2 seconds. A shared anchor carries each line's rank offsets. A 160 cm spatial grid supports avoidance, attacks and picking. Local troops step at 20 Hz and check targets more often near Edwin. The party and paid units retain the regular raid tick, personal weapon timings and career hooks. The camera only changes rendering and manual aiming. MultiMesh batches use per-instance gait, windup, shield and hit values. Close and distant meshes share the same actor state.
 
 ## Seasonal farming and trade
 
@@ -238,9 +248,9 @@ Advance the 2.5-second hold only in the fighting phase. Leaving the 145 cm radiu
 
 Use **K** for three local settlement slots. Overwriting and loading require confirmation. There is no autosave. Use Godot’s **Project → Open User Data Folder** to find `user://briarwood_1.dat`, `briarwood_2.dat` and `briarwood_3.dat`. The creator’s S key writes `user://character.json` independently. A settlement stores its own leader style. Loading a camp leaves the separate appearance file intact. Changing the project name changes the default user-data location.
 
-**Backup before migration.** Copy the slot files with the game closed. Open the original in v1.5.1 and write the result to another slot. Check the party, camp and jobs after reloading. An older game may reject a v1.5.1 slot. To roll back, use the previous build with the untouched backup. Moving only the project folder to another computer carries no saved playthrough.
+**Backup before migration.** Copy the slot files with the game closed. Open the original in v1.6.0 and write the result to another slot. Check the party, camp and jobs after reloading. An older game may reject a v1.6.0 slot. To roll back, use the previous build with the untouched backup. Moving only the project folder to another computer carries no saved playthrough.
 
-| Save version | Restore behaviour in v1.5.1 |
+| Save version | Restore behaviour in v1.6.0 |
 | --- | --- |
 | 5 | Camp, leader, clock, needs, tasks and building state. No active raid |
 | 6 | Adds battle state. Pre-7 characters receive the original melee loadouts and starter rack |
@@ -258,6 +268,7 @@ Use **K** for three local settlement slots. Overwriting and loading require conf
 | 18 | Adds `battle.skirmish` with the camp group, battle phase, remaining pursuit time and outcome summary. Combatant and arrow indices use the actual lineup. Format 17 and earlier default to Raiders for group fights. Retreat confirmation is transient. A pending surrender remains paused on reload. |
 | 19 | Adds `military` with soldier records, officer IDs, battle report, muster day, unit orders and deployed actors. Earlier slots start with no soldiers. Rebuild deployment from paid dates and assignments on the **muster day**, even if the clock has crossed midnight. |
 | 20 | Adds `service` with trust, commissions fulfilled, earnings, active role, hold timer, standard position, camp positions, guard order and three temporary actors during service. Earlier slots start with no contract or trust. |
+| 21 | Optional `battle.field` stores the active meadow, home positions, camera, troop values, timing, formations, general and reserve arrivals. Rebuild rank offsets and the spatial grid on load. Earlier saves have no field. |
 
 **Storage.** `snapshots.gd` captures value data, serialises it with Godot’s Variant format and prepends a 32-byte SHA-256 checksum for corruption detection. The writer flushes a temporary file before renaming it. Read checks include length, checksum, version, required collections, hire uniqueness, roster sizes, paired jobs, valid profile IDs, XP and point limits, focus category and unlocks, log structure, story state and arrow owner bounds. Treat these as local game files. The checksum does not authenticate a sender.
 
@@ -265,9 +276,27 @@ Use **K** for three local settlement slots. Overwriting and loading require conf
 
 **Career payload.** Each record stores `id`, `story`, nine `skills`, three `spent` values, two `focus` indices (−1 means empty), `morale`, `loyalty`, `paid` (zero-based market day or −1), `work` (fractional build credit), `wins`, `downs` and `log` rows of timestamp and text. Levels, points, traits and effective stats are derived. Open panels, pending training and story confirmations, notifications and unplaced previews are transient.
 
-**Compatibility hazards.** Resource quantities depend on original map order. Keep northern decorations out of the labour array. Stable positions matter for existing queued work. Do not reorder IDs for recipes, skills, gear or recruits without explicit conversion. If changing the schema, bump the format, keep readers through 20, update validation and test earlier versions with copies. Reordering initialisation can break hire identities, a field battle’s cargo target or the first timestamp.
+**Compatibility hazards.** Resource quantities depend on original map order. Keep northern decorations out of the labour array. Stable positions matter for existing queued work. Do not reorder IDs for recipes, skills, gear or recruits without explicit conversion. If changing the schema, bump the format, keep readers through 21, update validation and test earlier versions with copies. Reordering initialisation can break hire identities, a field battle’s cargo target or the first timestamp.
+
+### Field performance
+
+Reproduce with [the two benchmark commands](README.md#verification). One Linux cloud run used Godot 4.7.2 Compatibility, an AMD EPYC 9V45 host with a two-CPU quota and Mesa 25.0.7 llvmpipe on a virtual X display. The same script calls reserves, moves Edwin, hands over command and resumes it when available. It compares formation orders, morale, strength and phases every two simulated seconds, plus final reports and party health. All five headless pairs matched through resolution. The graphical pairs matched through 6.5 simulated seconds.
+
+Values are mean / 95th percentile milliseconds. Headless costs cover each 1/60 s simulation step over a complete battle. Graphical costs cover 30 consecutive 1440 × 900 frames around first contact, one simulation step per frame. Camera sizes are 1050 close and 5000 wide.
+
+| Per side | Simulation close | Simulation wide | Frame close | Frame wide |
+| --- | --- | --- | --- | --- |
+| 20 | 0.16 / 0.41 | 0.15 / 0.39 | 182 / 208 | 167 / 194 |
+| 50 | 0.32 / 0.97 | 0.31 / 0.94 | 214 / 242 | 164 / 175 |
+| 100 | 0.54 / 1.93 | 0.51 / 1.91 | 286 / 319 | 173 / 183 |
+| 250 | 1.49 / 5.46 | 1.46 / 5.40 | 353 / 414 | 206 / 233 |
+| 500 experimental | 3.07 / 11.18 | 3.10 / 11.56 | — | — |
+
+Software rendering was too slow for fluid personal combat at every size. Skipping offscreen instances and reducing distant geometry lowered average 250-per-side frame times from 805 to 353 ms close and 700 to 206 ms wide in this environment. Verify sustained responsiveness on a hardware GPU before raising the playable cap. Check crowding where the wings converge and where reserves cross archers. The open meadow has no narrow gates. Chokepoint navigation, remote group simulation and hardware GPU performance remain untested.
 
 ## Verification and release
+
+**v1.6.0** passed 19 simulation and 19 graphical checks plus the benchmark above. New coverage includes four and six party members, a veteran general, reserve arrival across a reload, an arrow in flight, control handover, a fallen commander, rout and surrender, a 250-per-side save, withdrawal, camp restoration and a subsequent duel. A format 20 save made on v1.5.1 during a captain commission retained its hold progress, paid deployment and Oak order through a format 21 round trip.
 
 **v1.5.1** passed all 18 simulation and 18 graphical scripts on Linux with Godot 4.7.2, Compatibility and a virtual X display. Service checks include a pause mid-order, a household arrow in flight, a surrender reload, an interrupted hold, pay without duplication, defeat, retreat, lost trust and detachment authority with and without a personal unit. A v1.5.0 Warband save migrated through format 20 with a soldier’s arrow, target and Hold order intact.
 
@@ -282,8 +311,8 @@ Use **K** for three local settlement slots. Overwriting and loading require conf
 [README.md](README.md#verification) lists all commands. Use a debug-capable Godot editor binary so GDScript assertions run. The graphical scripts require a display at 1440 × 900. The `--audio-driver Dummy` flag is fine for these tests. Example focused checks after import follow.
 
 ```sh
-godot --headless --script res://tests/service.gd
-godot --resolution 1440x900 --audio-driver Dummy --script res://tests/service_controls.gd
+godot --headless --script res://tests/field.gd
+godot --resolution 1440x900 --audio-driver Dummy --script res://tests/field_controls.gd
 ```
 
 | Area | Simulation script | Graphical script | Regression to watch |
@@ -292,6 +321,7 @@ godot --resolution 1440x900 --audio-driver Dummy --script res://tests/service_co
 | Materials | resources | work_controls | Conservation, tool restrictions, interruptible placement and hauling |
 | Camp | settlement | camp_controls | Needs, beds, clock, corrupt slot rejection, overwrite and load |
 | Personal combat | personal | personal_controls | Movement, charge, dodge, block, bash, shots, aid, duel results and combat saves |
+| Large battles | field | field_controls | Roster boundaries, camera, veteran general, aid limits, orders, arrival, casualties and camp return |
 | Mercenary service | service | service_controls | Soldier and captain access, time on post, combat saves, command limits, pay, trust changes, failed orders and return to camp |
 | Military companies | military | military_controls | Paid and reserve soldiers, officer range, rack exchanges, revival, overnight deployment, road battle, promotion and saves |
 | Skirmishes | skirmishes | skirmishes_controls | Group sizes, morale, surrender, pursuit, escape, loot, withdrawal, escort and reloads |
@@ -318,7 +348,7 @@ Expect PASS output or `failures: 0` from routes. Check for script errors as well
 
 ### Known limits and next decisions
 
-This is a finite sandbox with a flat map, one pass, one road and one outdoor village. There are no interiors, multiplayer, permanent death, dismissals or building relocation. Armoury crafting, trade and inn effects are immediate. Workshop orders take time. Hunting uses snares. There are no roaming animals. Seasons follow a fixed calendar. Workshop goods can be traded with travelling merchants. Northgate has its own narrower catalogue. Camp supplies are shared remotely. Only wood, stone and berries renew in place. Stumps and rubble keep their footprints. Berries regrow. Cart movement follows the road without vehicle collision. Soldiers appear in group fights only. Two units share a six-soldier cap. Mercenary service has one lord, one warband encounter and two flank positions. Contracts last one battle. Harland and his guards recover between commissions. Duels have one enemy, patrols have three and camp groups have two, three or five. Morale applies to the whole enemy group. Prisoners and escaped fighters have no persistent roster. There is no friendly fire. Characters can briefly overlap in bottlenecks. Some equipment and clothing combinations clip during motion. The build has no finished audio pass. Long campaigns, balance beyond the sample runs, other operating systems and standalone exports remain unverified.
+This is a finite sandbox with a flat map, one pass, one road and one outdoor village. There are no interiors, multiplayer, permanent death, dismissals or building relocation. Armoury crafting, trade and inn effects are immediate. Workshop orders take time. Hunting uses snares. There are no roaming animals. Seasons follow a fixed calendar. Workshop goods can be traded with travelling merchants. Northgate has its own narrower catalogue. Camp supplies are shared remotely. Only wood, stone and berries renew in place. Stumps and rubble keep their footprints. Berries regrow. Cart movement follows the road without vehicle collision. Soldiers appear in group fights only. Two units share a six-soldier cap. Mercenary service has one lord, one warband encounter and two flank positions. Contracts last one battle. Harland and his guards recover between commissions. Field formations use a temporary open meadow. Casualties among local troops and prisoners are reported for that battle only. Duels have one enemy, patrols have three and camp groups have two, three or five. Skirmish morale applies to the whole enemy group. The field uses separate morale for each formation. Prisoners and escaped fighters have no persistent roster. There is no friendly fire. Characters can briefly overlap in bottlenecks. Some equipment and clothing combinations clip during motion. The build has no finished audio pass. Long campaigns, balance beyond the sample runs, other operating systems and standalone exports remain unverified.
 
 For a regression check, compare a generalist against a specialist through one camp day, a raid and a return trip. Record how often points are earned, whether spending is understandable and whether shortages change the chosen duties. Compare both replies to a story by reloading a spare slot. Check whether the effects feel distinct. Movement and equipment clipping also remain open for work.
 
@@ -330,9 +360,9 @@ For every completed milestone, follow [AGENTS.md](AGENTS.md). Verify the work, c
 
 1. Update `config/version` in `project.godot`, README and this handoff. Keep save schema changes explicit.
 2. Run the simulation and control tests. Check both four- and six-person layouts. Verify representative old slots before claiming compatibility.
-3. From the repository root, package the committed source with `git archive --format=zip --prefix=Crown/ -o ../Crown-Hearth-v1.5.1.zip HEAD` using the intended new filename. Exclude local saves, scratch files, logs and exports. Retain README.md, HANDOVER.md, ROADMAP.md, the fonts and their licences.
+3. From the repository root, package the committed source with `git archive --format=zip --prefix=Crown/ -o ../Crown-Hearth-v1.6.0.zip HEAD` using the intended new filename. Exclude local saves, scratch files, logs and exports. Retain README.md, HANDOVER.md, ROADMAP.md, the fonts and their licences.
 4. Extract to a clean directory, import, launch with F5, test a new camp and a save round trip. Keep the previous release and original saves intact.
 
 ### Suggested message for a new chat
 
-> I’m continuing Crown & Hearth from this v1.5.1 Godot source repository. Read ROADMAP.md, HANDOVER.md and README.md first. Use the existing project and preserve its medieval low-poly art, civilian gameplay and save compatibility. Check the current build before changing it. My next priority is v1.6.0 large battles. Follow AGENTS.md when completing the milestone. Deliver the updated source ZIP with the project documentation, test results and any remaining limitations.
+> I’m continuing Crown & Hearth from this v1.6.0 Godot source repository. Read ROADMAP.md, HANDOVER.md and README.md first. Use the existing project and preserve its medieval low-poly art, civilian gameplay and save compatibility. Check the current build before changing it. My next priority is v1.7.0 feudal military service. Follow AGENTS.md when completing the milestone. Deliver the updated source ZIP with the project documentation, test results and any remaining limitations.

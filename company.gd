@@ -17,6 +17,7 @@ var saves=preload("res://snapshots.gd").new()
 var gear=preload("res://armoury.gd").new()
 var service=preload("res://service.gd").new()
 var military=preload("res://military.gd").new()
+var field=preload("res://field_battle.gd").new()
 var orders=preload("res://orders.gd").new()
 var raid=preload("res://raid.gd").new()
 var work=preload("res://labour.gd").new()
@@ -72,6 +73,9 @@ func begin(camera,style):
 		career.setup(self)
 		add_child(raid)
 		raid.game=self
+		add_child(field)
+		field.game=self
+		field.raid=raid
 		military.game=self
 		service.game=self
 		gear.setup(self)
@@ -132,7 +136,7 @@ func tell(t):
 func frame():
 	cam.size=distance
 	var aim=Vector3(focus.x,53,focus.y)
-	cam.position=aim+Vector3(0,0,1780).rotated(Vector3.LEFT,pitch).rotated(Vector3.UP,orbit)
+	cam.position=aim+Vector3(0,0,7600 if field.active else 1780).rotated(Vector3.LEFT,pitch).rotated(Vector3.UP,orbit)
 	cam.look_at(aim)
 	hover_unit=pick(cursor)
 	hud.queue_redraw()
@@ -165,7 +169,7 @@ func _process(dt):
 	if not active: return
 	get_parent().lighting(life.hour())
 	orders.update(dt)
-	if not raid.active and not help and work.panel not in ["saves","raid","gear","market","trail","village","records","almanac","military","service"]:
+	if not raid.active and not help and work.panel not in ["saves","raid","gear","market","trail","village","records","almanac","military","service","field"]:
 		var move=Vector2(
 			int(Input.is_key_pressed(KEY_D))-int(Input.is_key_pressed(KEY_A)),
 			int(Input.is_key_pressed(KEY_S))-int(Input.is_key_pressed(KEY_W)))
@@ -176,6 +180,10 @@ func _process(dt):
 			orbit+=dt*1.6*(int(Input.is_key_pressed(KEY_Q))-int(Input.is_key_pressed(KEY_E)))
 			frame()
 	hint_time-=dt
+	if field.active:
+		field.view.refresh(field)
+		hud.queue_redraw()
+		return
 	if work.recipe>=0: work.move_preview()
 	# Keep trunk footprints visible while removing foreground canopies.
 	var screens=[]
@@ -192,7 +200,7 @@ func _process(dt):
 	hud.queue_redraw()
 
 func _physics_process(dt):
-	if not active or help or work.panel in ["saves","raid","gear","market","trail","village","records","almanac","military","service"] or paused: return
+	if not active or help or work.panel in ["saves","raid","gear","market","trail","village","records","almanac","military","service","field"] or paused: return
 	var reps=maxi(1,int(SPEEDS[rate]))
 	for i in reps:
 		step(dt*SPEEDS[rate]/reps)
@@ -200,6 +208,9 @@ func _physics_process(dt):
 
 func step(dt):
 	if raid.skirmish.pending(): return
+	if field.active:
+		raid.tick(dt)
+		return
 	var hour=floori(clock/life.HOUR)
 	clock+=dt
 	if floori(clock/life.HOUR)!=hour: career.hourly()
@@ -424,13 +435,23 @@ func action(id,shift=false,double=false):
 	var parts=id.split("/")
 	var index=int(parts[1]) if parts.size()>1 else 0
 	if raid.skirmish.pending() and parts[0] not in ["accept","spare","pursue","withdraw","stay","saves","write","read","confirm","back","close"]: return
-	if raid.active and parts[0] in ["records","stories","record","village","town","trail","market","gear","editor","build","packs","jobs","deposit","cook","rest","role","works","production","batch","catalogue","almanac","military","troop","service","sign_service"]:
+	if raid.active and parts[0] in ["records","stories","record","village","town","trail","market","gear","editor","build","packs","jobs","deposit","cook","rest","role","works","production","batch","catalogue","almanac","military","troop","service","sign_service","field"]:
 		tell("Camp duties resume after the raid")
 		return
 	if raid.active and parts[0] in ["pause","help","saves"]:
 		raid.player.release_inputs()
 		if parts[0]!="pause": orders.cancel()
 	match parts[0]:
+		"field":
+			if not service.available():
+				tell("Return to Briarwood Pass and finish the escort first")
+				return
+			dragging=false
+			rotating=false
+			field.general=2
+			field.size_side=20
+			work.toggle("field")
+		"line": field.action(parts[1],int(parts[2]) if parts.size()>2 else 0)
 		"service":
 			if not service.available():
 				tell("Return to Briarwood Pass and finish the escort first")
@@ -598,6 +619,13 @@ func _notification(what):
 
 func input_event(e):
 	if e is InputEventKey and e.echo: return
+	if work.panel=="field":
+		if e is InputEventKey and e.pressed and e.keycode in [KEY_ESCAPE,KEY_F4]: work.panel=""
+		if e is InputEventMouseMotion: cursor=e.position
+		if e is InputEventMouseButton and e.pressed and e.button_index==MOUSE_BUTTON_LEFT:
+			var command=hud.hit(e.position)
+			if command=="close" or command.begins_with("line/"): action(command)
+		return
 	if work.panel=="service":
 		if e is InputEventKey and e.pressed:
 			if e.keycode in [KEY_ESCAPE,KEY_F3]: work.panel=""
@@ -688,6 +716,9 @@ func input_event(e):
 		return
 	if raid.active and not raid.duel and not help and orders.input(self,e): return
 	if raid.active and not help and e is InputEventKey:
+		if field.active and e.pressed and e.ctrl_pressed and e.keycode>=KEY_1 and e.keycode<=KEY_4:
+			field.action("select",e.keycode-KEY_1)
+			return
 		if raid.player.key(e): return
 		if e.pressed and e.keycode==KEY_P:
 			action("pause")
@@ -711,6 +742,7 @@ func input_event(e):
 		if key==KEY_V: action("raid")
 		if key==KEY_F2: action("military")
 		if key==KEY_F3: action("service")
+		if key==KEY_F4: action("field")
 		if key==KEY_Z and raid.active: action("guard")
 		if key==KEY_J: action("jobs")
 		if key==KEY_K: action("saves")
@@ -804,11 +836,12 @@ func input_event(e):
 				var fighter=raid.pick(cursor)
 				if fighter>=raid.first_foe: raid.command(fighter)
 				elif fighter>=0: raid.aid(fighter)
+				elif field.active: raid.team.issue(raid.team.DEFEND,ground_point(cursor))
 				else: order(ground_point(cursor),e.shift_pressed)
 				return
 			var target=hud.target_at(cursor)
 			if target!=null: work.command(target,e.shift_pressed)
 			else: order(ground_point(cursor),e.shift_pressed)
 		MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN:
-			distance=clampf(distance*(0.89 if e.button_index==4 else 1.125),500,1660)
+			distance=clampf(distance*(0.89 if e.button_index==4 else 1.125),500,5500 if field.active else 1660)
 			frame()
