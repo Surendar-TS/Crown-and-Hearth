@@ -2,7 +2,7 @@
 
 **You play one person. You can live a full life without fighting a single battle.** If you do take up arms, you can serve in someone else's ranks, command an army or hand your banner to a trusted general and fight beside old friends.
 
-The current [v1.5.1 player guide](README.md) describes what works today. **The rest of v1.x focuses exclusively on combat, with large battles next in v1.6.0.** Later milestones are plans. Controls, balance and battle sizes need playtesting.
+The current [v1.6.0 player guide](README.md) describes what works today. **The rest of v1.x focuses exclusively on combat, with feudal military service next in v1.7.0.** Later milestones are plans. Controls, balance and battle sizes need playtesting.
 
 ## The world beyond v1.x
 
@@ -21,7 +21,7 @@ Keep existing farming, crafting, trading, travel and settlement play working thr
 
 ## The combat roadmap
 
-The current game runs in real time with tactical pause. Encounters start paused. Edwin now fights under direct control. Companions fight according to their roles until given orders. The personal party has four to six members and can field up to six additional soldiers in two units. It faces groups of two, three or five, or Edwin can duel the Captain alone. Keep the existing equipment, weapon timing, arrows, injuries, aid and experience as the starting point.
+The current game runs in real time with tactical pause. Encounters start paused. Edwin now fights under direct control. Companions fight according to their roles until given orders. The personal party has four to six members and can field up to six additional soldiers in two units. It faces groups of two, three or five, or Edwin can duel the Captain alone. At Briar Meadow, temporary formations bring each side up to 20, 50, 100 or 250 fighters including reserves. Keep the existing equipment, weapon timing, arrows, injuries, aid and experience as the starting point.
 
 | Version | Focus | Playable goal |
 | --- | --- | --- |
@@ -30,7 +30,7 @@ The current game runs in real time with tactical pause. Encounters start paused.
 | v1.4.2 | Skirmishes (implemented) | Face different enemy types and group sizes. Break enemy morale, pursue, retreat or accept surrender. |
 | v1.5.0 | Military companies (implemented) | Recruit, equip and pay soldiers. Promote veterans, form units and assign officers. |
 | v1.5.1 | Mercenary service (implemented) | Join a lord's battle as a soldier or captain. Receive orders, earn pay and trust, and gain responsibility for a detachment. |
-| v1.6.0 | Large battles | Fight among hundreds, command formations, bring in reinforcements or delegate the battle to a general. |
+| v1.6.0 | Large battles (implemented) | Fight among hundreds, command formations, bring in reinforcements or delegate the battle to a general. |
 | v1.7.0 | Feudal military service | Muster levies, answer a liege's summons and establish who commands allied forces in offensive and defensive battles. |
 | v1.8.0 | Sieges | Assault or defend fortifications using siege equipment, provisions and relief forces. |
 
@@ -53,7 +53,7 @@ The character created at the start remains the protagonist throughout the campai
 | Hold Ctrl and use number keys | Choose a formation and issue an order |
 | Mouse wheel | Zoom |
 
-The [current combat controls](README.md#try-personal-combat) use P for pause, a tap of Tab to select all companions, a hold of Tab for the [order wheel](README.md#give-companion-orders) and Ctrl + right-click for direct orders. Army formation shortcuts are a future proposal. Camp controls stay separate. Test whether optional slow motion helps with complex orders while keeping full-speed play possible.
+The [current combat controls](README.md#try-personal-combat) use P for pause, a tap of Tab to select all companions, a hold of Tab for the [order wheel](README.md#give-companion-orders) and Ctrl + right-click for direct orders. At Briar Meadow, Ctrl + 1–4 selects a formation and the right panel issues orders. Camp controls stay separate. Test whether optional slow motion helps with complex orders while keeping full-speed play possible.
 
 Weapon reach, timing, stamina and positioning should make a duel readable and being surrounded dangerous. A fighter who steps out of reach during a wind-up can avoid the hit. A shield raised in time can save a wounded fighter.
 
@@ -68,6 +68,10 @@ In v1.4.1, Aldric guards Edwin, Hugo creates space for bow shots and Elsbeth ten
 [Military companies](README.md#raise-a-military-company) in v1.5.0 let the player pay and equip Oak and Hart, appoint companions or promoted soldiers as officers and command each unit independently.
 
 [Mercenary service](README.md#serve-lord-harland) in v1.5.1 adds one-battle commissions at the pass. Hold Harland’s standard and win for pay and trust. At two trust he entrusts the Reed Guard to captains while retaining his own command.
+
+[Large battles](README.md#fight-at-briar-meadow) in v1.6.0 add an independent field encounter, formation orders, morale, reserves and delegation. The local host stands down after each battle. Permanent armies, cavalry, sending troops without attending and a prisoner economy remain future work.
+
+**First playtest for v1.7.0** — Muster a levy, answer a summons and compare the player's authority over personal and allied formations when attacking and defending.
 
 **First playtest for v1.6.0** — Establish a 20 vs 20 baseline using the performance checks below. Compare command responsiveness, crowding and casualty tracking with the camera close to Edwin and zoomed out before scaling up.
 
@@ -119,4 +123,4 @@ The one- to five-enemy encounters in [raid.gd](raid.gd) and exhaustive formation
 | 250 vs 250 | Sustained large battle with responsive personal controls |
 | 500 vs 500 | Stretch performance experiment after measuring smaller battles |
 
-These sizes are benchmark targets. The current prototype has yet to demonstrate them.
+See [field performance](HANDOVER.md#field-performance) for measured results. The 500 vs 500 experiment is available only through the benchmark. Group simulation of remote formations remains future work.

@@ -39,23 +39,28 @@ var first_guest:int:
 	get: return game.members.size()+game.military.actors.size()
 
 var first_foe:int:
-	get: return first_guest+game.service.actors.size()
+	get: return game.field.size_side if game.field.active else first_guest+game.service.actors.size()
+
+var aid_limit:int:
+	get: return first_guest if game.field.active else first_foe
 
 func enemy(i):
 	return Skirmish.TYPES[band[i-first_foe]]
 
 func max_hp(i):
-	if i<first_foe: return 100
+	if i<first_foe or game.field.active: return 100
 	var base=enemy(i).hp
 	return roundi(base*0.76) if game.trail.battle>=0 else base
 
 func unit(i):
+	if game.field.active: return game.field.actors[i]
 	if i>=first_foe: return foes[i-first_foe]
 	if i>=first_guest: return game.service.actors[i-first_guest]
 	if i<game.members.size(): return game.members[i]
 	return game.military.actors[i-game.members.size()]
 
 func title(i):
+	if game.field.active and i>=first_guest: return game.field.LINES[unit(i).line%4]
 	if i>=first_foe: return enemy(i).name
 	if i>=first_guest: return game.service.NAMES[i-first_guest]
 	if i<game.members.size(): return game.TITLES[i]
@@ -104,8 +109,8 @@ func spawn(saved_muster=null,saved_service=null):
 		states[i].ranged=is_archer(i)
 		unit(i).battle_pose(states[i],wind_time(i))
 
-func begin(solo=false):
-	if active: return
+func begin(solo=false,large=false):
+	if active or (large and (solo or not game.service.available())): return
 	duel=solo
 	game.work.panel=""
 	game.work.cancel_preview()
@@ -119,10 +124,18 @@ func begin(solo=false):
 	plunder=0
 	skirmish.reset()
 	skirmish.summary=""
-	spawn()
+	if large:
+		active=true
+		game.military.muster(null)
+		game.field.enter()
+	else: spawn()
 	game.paused=true
 	game.rate=1
 	player=Personal.new(self)
+	if large:
+		game.action("all")
+		game.tell("Break their formations   •   Ctrl + 1–4 selects a line")
+		return
 	game.distance=850 if duel else (1500 if foes.size()>3 or game.military.actors else 1250)
 	game.pitch=0.74
 	game.orbit=-1.18 if duel else -0.19
@@ -140,6 +153,7 @@ func count_alive(first,last):
 	return n
 
 func nearest(p,first,last,limit):
+	if game.field.active: return game.field.nearest(p,first,last,limit)
 	var best=-1
 	for i in range(first,last):
 		if unit(i).health<=0: continue
@@ -202,13 +216,15 @@ func aid(id):
 func pick(pos):
 	var best=-1
 	var score=INF
-	for i in first_foe+foes.size():
+	var ids=game.field.nearby(game.ground_point(pos,90),300) if game.field.active else range(first_foe+foes.size())
+	for i in ids:
+		if i>=aid_limit and i<first_foe: continue
 		var m=unit(i)
 		if (i<first_foe)!=(m.health<=0): continue
 		var base=game.project(m.point,8)
 		var head=game.project(m.point,58 if i<first_foe else 198)
 		var d=Geometry2D.get_closest_point_to_segment(pos,base,head).distance_to(pos)
-		if d<maxf(25,43*900/game.distance) and d<score:
+		if d<maxf(6 if game.field.active else 25,43*900/game.distance) and d<score:
 			best=i
 			score=d
 	return best
@@ -244,7 +260,11 @@ func tick(dt):
 	if game.service.role: game.service.tick(dt)
 	if not duel: team.assign_rescues()
 	var looting=false
-	for i in first_foe+foes.size():
+	var limit=first_foe+foes.size()
+	if game.field.active:
+		game.field.tick(dt)
+		limit=first_guest
+	for i in limit:
 		var f=states[i]
 		var m=unit(i)
 		f.hit=maxf(0,f.hit-dt)
@@ -308,13 +328,14 @@ func tick(dt):
 				looting=true
 			else: approach(i,goal,dt)
 	plunder=clampf(plunder+dt*(1 if looting else -0.45),0,LOOT_TIME)
-	for i in first_foe+foes.size():
+	for i in limit:
 		var m=unit(i)
 		m.animate(dt)
 		m.battle_pose(player.pose() if i==0 else states[i],wind_time(i))
 	if unit(0).health>0 and game.focus!=unit(0).point:
 		game.center_at(unit(0).point)
-	if not count_alive(first_foe,states.size()): finish(true)
+	if game.field.active: game.field.check_end()
+	elif not count_alive(first_foe,states.size()): finish(true)
 	elif not count_alive(0,1 if duel else first_foe) or plunder>=LOOT_TIME: finish(false)
 	elif skirmish.phase==Skirmish.CHASE:
 		skirmish.remaining-=dt
@@ -330,6 +351,9 @@ func face(m,p,dt):
 
 func approach(i,p,dt):
 	var m=unit(i)
+	if game.field.active:
+		game.field.move(i,p,dt,214*m.condition())
+		return
 	var f=states[i]
 	if f.replan<=0 or not f.route:
 		# Give companions heading to a post room to pass a stationary line.
@@ -402,6 +426,12 @@ func damage(j,amount,impact,source=null):
 	var blocked=states[j].guard and victim.shield_on
 	if blocked and j==0: blocked=player.blocks(source)
 	if blocked: amount=ceili(amount*0.5)
+	if game.field.active and j>=first_guest:
+		victim.health=maxf(0,victim.health-amount)
+		states[j].hit=0.22
+		if victim.point.distance_squared_to(unit(0).point)<450*450:
+			marks.append({"point":victim.point,"amount":amount,"age":0.0,"impact":impact,"block":blocked})
+		return
 	if j<first_foe: amount=maxi(1,roundi(amount*(100-game.gear.reduction(j))/100.0))
 	victim.health=maxf(0,victim.health-amount)
 	states[j].hit=0.22
@@ -423,12 +453,14 @@ func finish(won,reason=""):
 	models.clear()
 	shots.clear()
 	game.career.aftermath(won)
-	if not duel: skirmish.resolve(won,reason)
+	if not duel and not game.field.active: skirmish.resolve(won,reason)
 	debrief=true
 	result="Pass secured" if won else "Camp overrun"
 	if duel: result="Duel won" if won else "Duel lost"
-	var lost=0 if duel or won or game.service.role or game.trail.battle>=0 else mini(3,game.life.meals)
+	var lost=0 if duel or won or game.field.active or game.service.role or game.trail.battle>=0 else mini(3,game.life.meals)
 	game.life.meals-=lost
+	var field_battle=game.field.active
+	if field_battle: game.field.leave(won,reason)
 	var wounded=0
 	for m in game.members:
 		game.work.cancel(m)
@@ -437,7 +469,7 @@ func finish(won,reason=""):
 		m.disarm()
 		if m.health<100: wounded+=1
 		m.next_job=game.clock+1.0
-	report=("%d wounded   •   Sleep to heal"%wounded) if won else ("%d meals lost   •   Sleep to heal"%lost)
+	if not field_battle: report=("%d wounded   •   Sleep to heal"%wounded) if won else ("%d meals lost   •   Sleep to heal"%lost)
 	if game.trail.battle>=0: game.trail.resolve(won)
 	if reason=="withdraw": result="Company retreated"
 	if duel: report="Edwin   •   %d HP remaining   •   Sleep to heal"%ceili(unit(0).health)
@@ -458,6 +490,7 @@ func capture():
 	data.skirmish=skirmish.capture()
 	data.duel=duel
 	data.roles=team.roles.duplicate()
+	if game.field.active: data.field=game.field.capture()
 	if active: data.player=game.saves.values(player,Personal.SAVE)
 	for b in foes:
 		data.enemies.append(game.saves.values(b,["point","rotation","health","gait","breath","speed","sprint","blend"]))
@@ -473,8 +506,14 @@ func restore(data,saved_muster=null,saved_service=null):
 	plunder=data.plunder
 	if not data.active: return
 	duel=data.get("duel",false)
-	spawn(saved_muster,saved_service)
-	states=data.states.duplicate(true)
+	if data.has("field"):
+		active=true
+		states=data.states.duplicate(true)
+		game.military.muster(saved_muster)
+		game.field.enter(data.field)
+	else:
+		spawn(saved_muster,saved_service)
+		states=data.states.duplicate(true)
 	player=Personal.new(self)
 	if data.has("player"):
 		game.saves.apply_values(player,data.player,Personal.SAVE)
@@ -499,7 +538,7 @@ func restore(data,saved_muster=null,saved_service=null):
 	for j in foes.size():
 		var values=data.enemies[j]
 		game.saves.apply_values(foes[j],values,values.keys())
-	for i in first_foe+foes.size():
+	for i in (first_guest if game.field.active else first_foe+foes.size()):
 		unit(i).animate(0)
 		unit(i).battle_pose(states[i],wind_time(i))
 
@@ -508,7 +547,7 @@ func is_archer(i):
 
 func reach(i):
 	if is_archer(i): return Gear.REACH[3] if states[i].ranged else Gear.REACH[2]
-	return Gear.REACH[unit(i).weapon_id] if i<first_foe else enemy(i).reach
+	return Gear.REACH[unit(i).weapon_id] if i<first_foe or game.field.active else enemy(i).reach
 
 func wind_time(i):
 	return 0.78 if states[i].ranged else WIND
@@ -517,10 +556,12 @@ func attack_period(i):
 	var id=unit(i).weapon_id
 	if is_archer(i) and not states[i].ranged: id=2
 	if i<game.members.size(): return Gear.PERIOD[id]*game.career.recovery(i,id==Gear.BOW)
-	if i<first_foe: return Gear.PERIOD[id]
+	if i<first_foe or game.field.active: return Gear.PERIOD[id]
 	return Gear.PERIOD[id] if is_archer(i) else enemy(i).period
 
 func power(i):
+	if game.field.active and i>=first_guest:
+		return Gear.DAMAGE[2 if is_archer(i) and not states[i].ranged else unit(i).weapon_id]
 	var amount=enemy(i).damage if i>=first_foe else 0
 	if i<first_foe:
 		var id=unit(i).weapon_id

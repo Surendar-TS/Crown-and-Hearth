@@ -49,14 +49,14 @@ func issue(order,point=Vector2.ZERO):
 	g.tell("Select a standing companion" if not slots else "%s   •   %d ordered"%[ORDERS[order],slots.size()])
 
 func claimed(patient):
-	for i in raid.first_foe:
+	for i in raid.aid_limit:
 		if raid.states[i].aid==patient: return true
 	return false
 
 func assign_rescues():
 	# Reserve each casualty once. Explicit rescue orders accept risk.
 	# In free combat, medics help anyone and others can pick up Edwin.
-	for patient in raid.first_foe:
+	for patient in raid.aid_limit:
 		var ally=raid.unit(patient)
 		if ally.health>0 or claimed(patient): continue
 		var safe=raid.nearest(ally.point,raid.first_foe,raid.states.size(),160)<0
@@ -88,7 +88,9 @@ func threat(center,radius):
 	# Prefer an enemy already striking a friend inside the protected area.
 	var best=-1
 	var cost=INF
-	for j in range(raid.first_foe,raid.states.size()):
+	var ids=raid.game.field.nearby(center,radius+28) if raid.game.field.active else range(raid.first_foe,raid.states.size())
+	for j in ids:
+		if j<raid.first_foe: continue
 		var foe=raid.unit(j)
 		var d=center.distance_to(foe.point)
 		if foe.health<=0 or d>radius: continue
