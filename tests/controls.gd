@@ -27,6 +27,20 @@ func key(code,ctrl=false):
 	event.ctrl_pressed=ctrl
 	root.push_input(event,true)
 
+func press_ui(id,shift=false):
+	assert(game.hud.areas.has(id),id)
+	mouse(game.hud.areas[id].get_center(),MOUSE_BUTTON_LEFT,shift)
+	await process_frame
+	await RenderingServer.frame_post_draw
+
+func menu_item(tab,id):
+	await press_ui("nav/"+str(tab))
+	await press_ui(id)
+
+func set_duty(who,role,group=false):
+	await press_ui("choose/"+str(who))
+	await press_ui("role/%d/%d"%[who,role],group)
+
 func test():
 	scene=load("res://workshop.tscn").instantiate()
 	root.add_child(scene)
@@ -69,7 +83,7 @@ func test():
 	var original=game.distance
 	mouse(Vector2(701,451),MOUSE_BUTTON_WHEEL_DOWN)
 	assert(game.distance>original)
-	mouse(Vector2(823,44))
+	await press_ui("speed/2")
 	assert(not game.paused and game.rate==2)
 	key(KEY_H)
 	assert(game.help)

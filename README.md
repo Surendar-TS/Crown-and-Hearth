@@ -1,12 +1,38 @@
-# Crown & Hearth v1.8.1 • Thornwatch Gate
+# Crown & Hearth v1.8.2 • Life at camp
 
 Lead a party of four to six people, build a settlement, recruit up to six soldiers and fight alongside hundreds in this Godot 4 prototype. Tested with Godot 4.7.2, standard edition, Compatibility renderer. No external assets or add-ons are needed.
 
-The [project roadmap](ROADMAP.md) covers the long-term vision for a medieval life simulation where combat is optional, and the combat milestones planned for the rest of v1.x. This guide covers the playable v1.8.1 build.
+The [project roadmap](ROADMAP.md) covers the long-term vision for a medieval life simulation where combat is optional, and the current focus on making the existing activities fit together. This guide covers the playable v1.8.2 build.
 
 ## Start playing
 
 In Godot Project Manager, choose **Import** and open `project.godot` from the repository root. Press F5 to play. The world and characters are generated at runtime, so the editor scene looks empty before you press Play.
+
+## Your first morning
+
+![Four companions at Briarwood Pass with the camp guide and supply counts](docs/v1.8.2/camp.png)
+
+Your four companions start together at Briarwood Pass. They can already work, eat and make deliveries. Try a storehouse to shorten hauling trips, or collapse **Camp guide** and take your own route.
+
+1. Click **Gather timber**. Your selected people walk to a pine and bring their loads back. **View workers** shows where they are. When six timber reach storage, click **Mine stone**.
+2. With six timber and four stone delivered, click **Choose a site**. Move the preview to open ground near the centre of the clearing. Click when it turns green. The builders start work. Press **X** to stop them and use **Resume building** to continue.
+3. Look for the suggestion about beds. Open **Camp → Duties & rest** to see who needs food or sleep. Click a duty beside a name to change it. The starting tent sleeps one.
+4. Try **Trade → Merchant orders** and accept *Bridge repairs* on day one. Close the market. The guide shows what is missing and links back to the order when the timber is ready. Deliver it before the merchant closes to collect 21 silver.
+
+The guide is optional. Gathering and construction buttons give real orders to the selected people and can replace their previous orders. For separate crews, try the [manual building route](#build-your-first-storehouse).
+
+| Open | What you can do |
+| --- | --- |
+| Camp | Build, improve a site, assign duties, manage production or check the season |
+| Company | Spend skill points, read stories, check packs, equip gear or customise Edwin |
+| Trade | Buy and sell, take orders or recruit companions |
+| Travel | Explore the North Road, escort a cart or visit Northgate |
+| Warfare | Start a duel, manage soldiers, take service or join a battle |
+| Menu at top right | Save or load with **K** and find help with **H** |
+
+Opening a menu pauses time while you choose. Esc dismisses the current layer. The clock runs in Build, Duties, Production and Packs unless you pause it yourself. Click the crest at top left to look at camp, or click **Focus** to find the selected people. The minimap is at bottom right. Click the formation beside the portraits to change pace or formation.
+
+See the [interface comparisons and playtest notes](HANDOFF-v1.8.2.md).
 
 ## Siege of Thornwatch Gate
 
@@ -227,10 +253,10 @@ The crew shares ingredients across camp. Hunting uses a trip to a nearby pine. F
 
 ## Settlement foundations
 
-Open **Build [B]** to see processing targets, the next resource renewal, building improvements and salvage. Try upgrading a storehouse first.
+Open **Build [B] → Camp works** to see processing targets, the next resource renewal, building improvements and salvage. Try upgrading a storehouse first.
 
 1. Gather at least **9 timber and 6 stone**. A pine yields eight timber, so send someone to a second tree. Wait for the deliveries. Spend six timber and four stone on a storehouse. See [Build your first storehouse](#build-your-first-storehouse) for placement.
-2. Set the **Planks** target to 3 and **Cut stone** to 2 with the − and + buttons in Build. Both default to four. Open **Jobs [J]** and assign a Sawyer and a Mason. Shift-click any duty to apply it to the entire selection. Direct orders still take priority.
+2. Set the **Planks** target to 3 and **Cut stone** to 2 with the − and + buttons in Build. Both default to four. Open **Duties & rest [J]** and assign a Sawyer and a Mason. Shift-click any duty to apply it to the entire selection. Direct orders still take priority.
 3. The Sawyer turns one timber into one plank. The Mason turns one stone into one cut stone. They work at the original stockpile and stop taking new orders at the target. Lowering a target lets batches already assigned finish. A target of zero stops automatic refills. **Make 1** sends the selected worker with the lowest roster number for a single batch regardless of the target. Each completed batch gives Building experience.
 4. Select builders, open **B**, browse to the storehouse with the arrows and click **Upgrade II**. Materials are charged once. The depot keeps working during the upgrade. After an interruption, click **Assign crew** or right-click the hammer marker. **View** centres the camera on that site.
 
@@ -257,7 +283,7 @@ The best storehouse determines plank and cut stone processing speed across camp.
 
 ## Meet the company
 
-Select Edwin alone, right-click a pine with eight timber left and let him finish both loads. Leave his tool and hauling on Auto. At the starting values he earns 48 Forestry XP, reaching rank 2 and level 2. You can speed up time during the walk. Press **P** or click **Records** outside combat. A plus sign beside Records shows how many points the company has to spend.
+Select Edwin alone, right-click a pine with eight timber left and let him finish both loads. Leave his tool and hauling on Auto. At the starting values he earns 48 Forestry XP, reaching rank 2 and level 2. You can speed up time during the walk. Press **P** or open **Company → Records & stories** outside combat. The Company menu shows available skill points.
 
 1. **Skills** shows what this person has practised. Hover a skill to see how to train it. Click Forestry to specialise for +20% chopping speed. Each character can have one combat and one trade specialisation. Reaching rank 2 unlocks the choice. Switching among unlocked skills is free. Use **J** to assign work separately.
 2. **Attributes** offers a permanent point at each new level. Click Train and then Confirm on Strength to add 1 melee damage and speed up physical work. Finesse improves arrow damage, foraging and cooking. Resolve helps preserve morale and shortens revivals. You can invest four points per attribute. There is no respec.
@@ -271,7 +297,7 @@ High morale (80+) speeds up work. Low morale (below 35) slows it. Keep everyone 
 
 ## Companion stories
 
-Have Edwin chop four timber from a pine. That gives him enough Forestry XP for **The millwright’s mark**. Let the clock reach the next full hour outside battle, then click **Stories** beside Records. You can also press **P**, select Edwin and open **Story**. The shortcut counts waiting stories and opens the first one in roster order.
+Have Edwin chop four timber from a pine. That gives him enough Forestry XP for **The millwright’s mark**. Let the clock reach the next full hour outside battle, then click **Edwin has a story**. You can also press **P**, select Edwin and open **Story**. The shortcut opens the first waiting story in roster order.
 
 Each companion has one story. Click **Choose** to preview a reply, then **Confirm** to keep its benefit permanently. Changing companions, switching pages or leaving Records cancels an unconfirmed reply. Waiting stories never expire. Nothing interrupts your orders, and you can read the ending again even after the entry drops out of History.
 
@@ -329,7 +355,7 @@ The northern woods share a continuous map with Briarwood. Scouting uncovers terr
 
 ## Travelling merchants
 
-M opens the market from anywhere outside a raid. You can also click the silver coin over the trading spot. A green dot on the Market button means trade is open. Trading starts at 08:00 and normally ends at 18:00. Marta the provisioner and Oswin the ironmonger alternate days. Their wares, prices and supply orders differ. You can inspect a closed market, then leave the panel to let time advance.
+M opens the market from anywhere outside a raid. You can also click the silver coin over the trading spot. Open Trade to see the closing hour. A gold diamond marks active orders. Trading starts at 08:00 and normally ends at 18:00. Marta the provisioner and Oswin the ironmonger alternate days. Their wares, prices and supply orders differ. You can inspect a closed market, then leave the panel to let time advance.
 
 **Trade** and **Workshops** buy or sell one unit per click, or five with Shift. Purchases cost silver and depend on the trader's stock. Sales use the trader's finite purse. Timber and stone go into the shared stockpile, meals into the pantry and equipment onto the shared rack. To sell a companion's spare gear, return it to the rack in L. You can also sell loot after a victory. A new visit brings fresh goods and 100 silver in merchant funds.
 
@@ -383,7 +409,7 @@ Injuries, food and rest persist between camp and combat. Camp tools, building an
 
 ## First evening in camp
 
-1. Press Space to pause, then J to open Company duties. Give Edwin the Woodcutter duty, Elsbeth Miner, Aldric Forager and Hugo Cook. Press J to close and Space to resume. Click Briarwood Pass to look at the camp.
+1. Press Space to pause, then J to open Duties & rest. Give Edwin the Woodcutter duty, Elsbeth Miner, Aldric Forager and Hugo Cook. Press J to close and Space to resume. Click the crest to look at camp.
 2. Press B to build. A Hearth cottage costs 8 timber and 4 stone and sleeps two. A Camp cot costs 2 timber. Those plus the starting tent give the original four a bed each. The storehouse objective is optional. The original rack already accepts deliveries.
 3. Select a builder or a group and place each building on clear ground. The party works together. Companions resume their duties after direct orders. For a dedicated builder, choose Builder in J. Builders seek unfinished sites.
 4. Try 8× to watch night fall. Use J to give someone a meal or send them to a free bed. The gold and blue-green bars under each portrait show food and rest. Both turn red below 20%.
@@ -391,7 +417,7 @@ Injuries, food and rest persist between camp and combat. Camp tools, building an
 
 ## Food, sleep and duties
 
-A day takes 6 minutes 24 seconds at 1×. At 8× it takes 48 seconds. The simulation stops for Space, the controls guide, the creator, the almanac, the market, armoury, muster roll, service briefing, records, road journal, village services and save ledger. The Jobs, Build, Production and Packs panels allow time to pass unless paused.
+A day takes 6 minutes 24 seconds at 1×. At 8× it takes 48 seconds. The simulation stops for Space, the controls guide, the creator, the almanac, the market, armoury, muster roll, service briefing, records, road journal, village services and save ledger. The Duties, Build, Production and Packs panels allow time to pass unless paused.
 
 Right-click a berry marker to gather one portion per worker. Each patch holds six portions and regrows eight game hours after it empties. Foragers repeat the job. Berries go straight to the shared pantry. Right-click the watchfire or use Cook with selected in J. Each batch costs two portions and makes three meals, or four with a Cooking specialisation. Cooks pause production at 12 or more meals. A hungry companion automatically eats at 35% food when a meal is available. Each meal restores up to 65 points.
 
@@ -401,17 +427,17 @@ Changing a duty replaces current orders. Woodcutters and miners start with autom
 
 ## Saving a settlement
 
-K opens three local slots under the Godot user data folder in files named briarwood_1.dat through briarwood_3.dat. Confirm before overwriting or loading. Saves include the leader look, camera, groups, time, pause, jobs and queues, needs, deliveries, depleted resources, buildings and work in progress. Menus and unplaced previews are transient. A fresh launch starts a new camp until you load a slot. There is no autosave. You can load v0.5 through v1.7.1 slots. Format 23 adds the siege role, spent provisions, ram travel and swing, gate health, timed relief, capture progress and report. Format 22 saves the oath, service record, pending muster, active call and levy report. Older companies start free of any oath. Format 21 added the temporary field, formation states, command, reserves, return positions and camera. Format 20 introduced service trust, earnings, the current contract, progress, return positions and the lord’s troops. Older companies begin with a clean service record. Format 19 introduced the military roster, wages, equipment, assignments, officers and active deployment. Older saves start with no soldiers. Format 18 introduced the selected group, surrender offers, pursuits and battle reports. Older camp raids use the original three enemies. Format 17 introduced combat roles, active orders and defensive posts. The wheel and unconfirmed targets close on load. Older slots receive default roles. Older battles switch Edwin to direct control while keeping committed attacks. Format 16 introduced stamina, dodge movement, aim, attacks and duels. Opening the ledger releases held controls. The restored date determines the season. Existing v1.3.2 fields retain their deadlines and original yields. Older merchants gain workshop stock and a third order. Saves from before v1.3.2 start with empty production stores and queues. New saves keep crops, snare timers, ingredients, batches and producer assignments. Camps from before v1.3.1 start with basic buildings, empty processed stores and fresh renewal timers on depleted nodes. New saves preserve tier progress, processing orders, targets, stocks and renewal deadlines. Versions before v1.1 keep their world and start with fresh level 1 records. Existing v1.1 records carry over and count toward stories at the next full hour outside combat. The new save format preserves waiting stories and permanent replies. Use a different slot for the first v1.8.0 save to keep the original intact. Pre-armoury saves retain the original melee kits. Pre-market camps start with 32 silver. Saves record personal experience, attributes, focus choices, morale, loyalty, history, daily bonuses and arrow ownership as well as village jobs, reputation, rumours, local goods, upgrades, explored ground, caches, patrol victories, escort progress and field battles. New saves also preserve recruits in order, silver, trader stock and purse, contract progress and the marketplace. They include combatants, HP, targeting, movement, attack timing, first aid, plunder, gear, loot, ammunition and arrows in flight.
+K opens three local slots under the Godot user data folder in files named briarwood_1.dat through briarwood_3.dat. Confirm before overwriting or loading. Saves include the leader look, camera, groups, time, pause, jobs and queues, needs, deliveries, depleted resources, buildings and work in progress. Menus and unplaced previews are transient. A fresh launch starts a new camp until you load a slot. There is no autosave. You can load v0.5 through v1.8.1 slots. Format 23 adds the siege role, spent provisions, ram travel and swing, gate health, timed relief, capture progress and report. Format 22 saves the oath, service record, pending muster, active call and levy report. Older companies start free of any oath. Format 21 added the temporary field, formation states, command, reserves, return positions and camera. Format 20 introduced service trust, earnings, the current contract, progress, return positions and the lord’s troops. Older companies begin with a clean service record. Format 19 introduced the military roster, wages, equipment, assignments, officers and active deployment. Older saves start with no soldiers. Format 18 introduced the selected group, surrender offers, pursuits and battle reports. Older camp raids use the original three enemies. Format 17 introduced combat roles, active orders and defensive posts. The wheel and unconfirmed targets close on load. Older slots receive default roles. Older battles switch Edwin to direct control while keeping committed attacks. Format 16 introduced stamina, dodge movement, aim, attacks and duels. Opening the ledger releases held controls. The restored date determines the season. Existing v1.3.2 fields retain their deadlines and original yields. Older merchants gain workshop stock and a third order. Saves from before v1.3.2 start with empty production stores and queues. New saves keep crops, snare timers, ingredients, batches and producer assignments. Camps from before v1.3.1 start with basic buildings, empty processed stores and fresh renewal timers on depleted nodes. New saves preserve tier progress, processing orders, targets, stocks and renewal deadlines. Versions before v1.1 keep their world and start with fresh level 1 records. Existing v1.1 records carry over and count toward stories at the next full hour outside combat. The new save format preserves waiting stories and permanent replies. Use a different slot for the first v1.8.2 save to keep the original intact. Pre-armoury saves retain the original melee kits. Pre-market camps start with 32 silver. Saves record personal experience, attributes, focus choices, morale, loyalty, history, daily bonuses and arrow ownership as well as village jobs, reputation, rumours, local goods, upgrades, explored ground, caches, patrol victories, escort progress and field battles. New saves also preserve recruits in order, silver, trader stock and purse, contract progress and the marketplace. They include combatants, HP, targeting, movement, attack timing, first aid, plunder, gear, loot, ammunition and arrows in flight.
 
 ## Build your first storehouse
 
 1. Click Edwin's portrait, then Shift-click Elsbeth. Right-click the log marker on a pine. They automatically equip axes.
 2. Select Aldric and Hugo the same way. Right-click the stone marker on a boulder. Press R to run or select 2× for faster travel.
-3. Let both teams work. They carry materials back to camp when their packs fill or the resource runs out. Click Stockpile to centre the camera on the rack. The top bar counts only delivered supplies.
+3. Let both teams work. They carry materials back to camp when their packs fill or the resource runs out. Click the timber or stone count to centre the camera on the rack. The top bar counts only delivered supplies.
 4. When you have 6 timber and 4 stone in storage, press Tab, then B. Click **View camp clearing** and **Place** next to Storehouse. Move the preview over clear ground near the centre of the view. Press R to rotate. A green preview means you can left-click to place it. Red means the site is too close to an obstacle, road, map edge, companion or destination.
 5. The selected companions walk to the site and build together. You can stop and later right-click the hammer icon to finish. Costs are deducted just once at placement. A finished storehouse accepts deliveries and shortens local hauling trips.
 
-The lantern post costs 2 timber and 1 stone. It lights a small area around the post. Right-click or press Escape to cancel a preview before committing supplies. Use Demolish in Build to preview salvage after placement.
+The lantern post costs 2 timber and 1 stone. It lights a small area around the post. Right-click or press Escape to cancel a preview before committing supplies. Use Demolish in Build → Camp works to preview salvage after placement.
 
 ## Packs and supplies
 
@@ -436,7 +462,7 @@ These are the company controls. During combat use the [personal combat bindings]
 | Company records, skills, attributes, stories and history | P outside combat. In the creator, P opens outfits |
 | Northgate services, quests and travel | U outside combat |
 | North Road journal and escort | N outside combat |
-| Farmer’s almanac | O or click the season under the stockpile |
+| Farmer’s almanac | O or click the season at top left |
 | Trade, contracts and recruitment | M outside combat. Shift-click Buy or Sell for five |
 | Battles, feudal service and sieges | F4 at the pass. Ctrl + 1–4 selects a formation |
 | Mercenary service | F3 at the pass. Command the Reed Guard below the minimap when entrusted |
@@ -455,16 +481,16 @@ These are the company controls. During combat use the [personal combat bindings]
 | Process materials, upgrade or demolish | B, then use Camp works |
 | Assign a duty to all selected | Shift-click a duty in J |
 | Build / rotate preview / cancel | B / R / Esc |
-| Switch between walking and running | R or the Walk/Run button |
+| Switch between walking and running | R or the formation menu beside the portraits |
 | Cancel orders for selected characters | X or Stop |
 | Change formation for the next order | G or Box, Line, Column |
 | Pan | WASD or left-click the minimap |
 | Orbit and tilt | Middle mouse drag, or Q and E to orbit |
 | Zoom | Mouse wheel |
-| Focus | F, double-click a portrait, or click the objective to view camp |
+| Focus | F, double-click a portrait, or click the crest to view camp |
 | Toggle tactical pause | Space at camp, P in battle |
 | Game speed | ½×, 1×, 2× and 8× buttons or minus and plus |
-| Edit Edwin's appearance and return | C or the Creator / Company buttons |
+| Edit Edwin's appearance and return | C or Company → Character, then Company to return |
 
 The dotted lines show the current route and links between queued destinations. A formation assigns destination slots. Characters can break ranks to navigate. Map bounds are marked by dashed lines. Foreground trees hide their crowns when they obstruct companions.
 
@@ -494,7 +520,7 @@ Returning to Company applies the appearance to Edwin and keeps existing orders. 
 
 ## Verification
 
-After importing, run these commands from the project folder with the Godot executable on your PATH. The twenty-one controls tests need a graphical display.
+After importing, run these commands from the project folder with the Godot executable on your PATH. The twenty-two controls tests need a graphical display.
 
 ```
 godot --headless --script res://tests/routes.gd
@@ -538,6 +564,7 @@ godot --resolution 1440x900 --script res://tests/raid_controls.gd
 godot --resolution 1440x900 --script res://tests/companions_controls.gd
 godot --resolution 1440x900 --script res://tests/personal_controls.gd
 godot --resolution 1440x900 --script res://tests/camp_controls.gd
+godot --resolution 1440x900 --script res://tests/camp_ui.gd
 godot --resolution 1440x900 --script res://tests/work_controls.gd
 godot --resolution 1440x900 --script res://tests/controls.gd
 ```

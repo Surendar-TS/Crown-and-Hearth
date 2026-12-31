@@ -8,7 +8,7 @@ func test():
 	var a=game.military
 	var r=game.raid
 	await settle()
-	await click("military")
+	await menu_item(4,"military")
 	game._physics_process(1.0)
 	assert(game.clock==0 and game.work.panel=="military")
 	await click("troop/hire")

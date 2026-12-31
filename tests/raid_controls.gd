@@ -9,7 +9,7 @@ func test():
 	game=scene.company
 	game.set_physics_process(false)
 	await settle()
-	mouse(Vector2(132,238))
+	await menu_item(4,"raid")
 	await settle()
 	assert(game.work.panel=="raid")
 	game._physics_process(1.0)

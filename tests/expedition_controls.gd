@@ -11,7 +11,7 @@ func test():
 	game.set_physics_process(false)
 	var t=game.trail
 	await settle()
-	mouse(Vector2(1311,244))
+	await menu_item(3,"trail")
 	await settle()
 	assert(game.work.panel=="trail")
 	game._physics_process(1)
@@ -36,7 +36,7 @@ func test():
 	mouse(Vector2(1060,331))
 	await settle()
 	assert(game.focus==t.cart_point())
-	mouse(Vector2(1315,407))
+	await press_ui("track")
 	assert(t.follow)
 	for j in 900:
 		game.step(1.0/60)

@@ -15,7 +15,10 @@ func test():
 	key(KEY_H)
 	await settle()
 	assert(game.help)
-	key(KEY_H)
+	await press_ui("guide/1")
+	assert(game.hud.camp_ui.help_page==1 and game.paused)
+	await press_ui("help")
+	assert(not game.help)
 	await settle()
 	key(KEY_P)
 	var origin=r.unit(0).point

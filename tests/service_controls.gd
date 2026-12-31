@@ -8,7 +8,7 @@ func test():
 	var s=game.service
 	var r=game.raid
 	await settle()
-	await click("service")
+	await menu_item(4,"service")
 	game._physics_process(1)
 	assert(game.clock==0 and game.work.panel=="service")
 	assert(not game.hud.areas.has("sign_service/2"))

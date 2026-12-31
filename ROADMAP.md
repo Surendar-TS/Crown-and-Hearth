@@ -2,7 +2,13 @@
 
 **You play one person. You can live a full life without fighting a single battle.** If you do take up arms, you can serve in someone else's ranks, command an army or hand your banner to a trusted general and fight beside old friends.
 
-The current [v1.8.1 player guide](README.md) covers combat through the [Siege of Thornwatch Gate](README.md#siege-of-thornwatch-gate). Controls, balance and battle sizes need playtesting.
+The current [v1.8.2 player guide](README.md) covers combat through the [Siege of Thornwatch Gate](README.md#siege-of-thornwatch-gate). Controls, balance and battle sizes need playtesting.
+
+## Current priority • Make the existing game easier to play
+
+**Keep new content on hold, including cavalry.** Follow one party from its [first morning](README.md#your-first-morning) through work, trade, travel and a return to camp. Look for unclear choices, screens that lose the player’s place and actions whose consequences are hard to see. Fix those before expanding the world or combat.
+
+The [v1.8.2 interface pass](HANDOFF-v1.8.2.md) starts with navigation, work assignments and construction. In the next playtest, check whether a first-time player can meet a need, find paid work, deliver an order and recover from an encounter without consulting the keyboard chart. Record where the player hesitates. Review the dense production, equipment and battle screens next.
 
 ## The world beyond v1.x
 
@@ -36,7 +42,7 @@ The current game runs in real time with tactical pause. Encounters start paused.
 | v1.8.0 | Sieges (implemented) | Escort a ram to the gate of Thornwatch or defend the standard. Allocate provisions and time the battle around the defending relief force. |
 | v1.8.1 | Siege movement and visibility (implemented) | Escort the ram in separate files and follow Edwin through the opening from a low camera angle. |
 
-Introduce cavalry once infantry movement and formations work reliably. Keep contracts, wages, vassalage, alliances and supplies in v1.x limited to what battles and military service require.
+Revisit cavalry only after the interface and gameplay review and reliable infantry movement. Keep contracts, wages, vassalage, alliances and supplies in v1.x limited to what battles and military service require.
 
 ## Fighting as one person
 

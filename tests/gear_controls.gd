@@ -11,7 +11,7 @@ func test():
 	game.set_physics_process(false)
 	game.work.stock=[3,4]
 	await settle()
-	mouse(Vector2(239,235))
+	await menu_item(1,"gear")
 	await settle()
 	assert(game.work.panel=="gear" and game.gear.who==3)
 	game._physics_process(1)

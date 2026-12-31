@@ -3,13 +3,16 @@ const DISPLAY=preload("res://fonts/cinzel.ttf")
 const TEXT=preload("res://fonts/eb-garamond.ttf")
 const GOLD=Color("e0bb78")
 const LIGHT=Color("ffdda0")
-const INK=Color("101815f7")
-const EDGE=Color("8d754e")
+const INK=Color("142328fa")
+const EDGE=Color("737457")
 const IVORY=Color("ffefd3")
 const FADED=Color("cac4ae")
-const MAP=Rect2(1234,31,174,174)
-const MAP_CENTER=Vector2(1321,118)
 var game
+var camp_ui=preload("res://camp_ui.gd").new()
+var MAP:Rect2:
+	get: return Rect2(1234,31,174,174) if game.raid.active else Rect2(1234,695,174,174)
+var MAP_CENTER:Vector2:
+	get: return MAP.get_center()
 var field_panel=preload("res://field_panel.gd").new()
 var commissions=preload("res://service_panel.gd").new()
 var muster=preload("res://military_panel.gd").new()
@@ -23,6 +26,7 @@ var portraits=[]
 var rings=[]
 
 func _ready():
+	camp_ui.bind(self)
 	size=Vector2(1440,900)
 	mouse_filter=Control.MOUSE_FILTER_PASS
 	for i in game.members.size(): add_portrait(i)
@@ -102,8 +106,13 @@ func jewel(p,r,c):
 func button(id,r,label,active=false,pt=17):
 	areas[id]=r
 	var hot=r.has_point(game.cursor)
-	panel(r,Color("423928") if active else (Color("29322c") if hot else INK),GOLD if active or hot else EDGE)
-	text_at(label,r.position.x,r.get_center().y+pt*0.36,r.size.x,pt,LIGHT if active or hot else IVORY,DISPLAY)
+	var fill=Color("e9ca8e") if active else (Color("30625b") if hot else Color("253a3c"))
+	draw_rect(r,fill)
+	draw_rect(r,LIGHT if hot else (GOLD if active else Color("54615a")),false,1)
+	var size=mini(pt+3,floori(r.size.y*0.7))
+	while size>12 and TEXT.get_string_size(label,HORIZONTAL_ALIGNMENT_CENTER,-1,size).x>r.size.x-6:
+		size-=1
+	text_at(label,r.position.x,r.get_center().y+size*0.31,r.size.x,size,INK if active else IVORY,TEXT)
 
 func map_origin():
 	return Vector2(0,clampf(game.focus.y+500,game.nav.NORTH+game.nav.LIMIT,0))
@@ -134,7 +143,8 @@ func map_panel():
 			else: jewel(spot,3,Color("b8b8a1"))
 	for r in game.nav.solids:
 		if maxf(r.size.x,r.size.y)>64:
-			draw_rect(Rect2(to_map(r.position),r.size*(84.0/game.nav.LIMIT)),Color("281d14"))
+			var mark=Rect2(to_map(r.position),r.size*(84.0/game.nav.LIMIT)).intersection(MAP)
+			if mark.has_area(): draw_rect(mark,Color("281d14"))
 	if game.trail.escorting:
 		jewel(to_map(game.trail.cart_point()).clamp(MAP.position+Vector2.ONE*6,MAP.end-Vector2.ONE*6),6,REST_COLOR)
 	var camp=to_map(game.Road.CAMP)
@@ -151,7 +161,7 @@ func map_panel():
 		draw_circle(p,3.6,INK)
 		draw_circle(p,2.6,LIGHT if i in game.selected else IVORY)
 	draw_rect(MAP,EDGE,false,1)
-	text_at("N",1309,44,24,14,LIGHT,DISPLAY)
+	text_at("N",1309,MAP.position.y+13,24,14,LIGHT,DISPLAY)
 
 func circle_world(p,r,col,width=2.0):
 	var pts=PackedVector2Array()
@@ -275,9 +285,6 @@ func company_orders():
 		button("form/"+str(i),Rect2(1113+i*99,831,95,38),game.FORMS[i],game.form==i,15)
 
 func guide():
-	draw_rect(Rect2(0,0,1440,900),Color("050a09ab"))
-	panel(Rect2(374,115,692,670),INK,GOLD)
-	text_at("Combat controls" if game.raid.active else "Company controls",374,182,692,32,LIGHT,DISPLAY)
 	var rows=[
 		["Select or draw a box","Left click or drag"],
 		["Add to selection","Shift + click or drag"],
@@ -337,54 +344,21 @@ func guide():
 		elif game.fealty.serving:
 			rows[19]=["Reserve","Called by Lord Harland"]
 			rows[20]=["Your formations","Levy and Bows" if game.field.commands(2) else "Levy"]
-	for i in rows.size():
-		var y=205+20*i
-		text_at(rows[i][0],421,y,279,22,FADED,TEXT,HORIZONTAL_ALIGNMENT_LEFT)
-		text_at(rows[i][1],705,y,312,22,IVORY,TEXT,HORIZONTAL_ALIGNMENT_RIGHT)
-	text_at("Orders can be issued while paused.",400,686,640,21,GOLD)
-	button("help",Rect2(608,709,224,48),"Return   [H]",true)
+	camp_ui.instructions(rows)
 
 func _draw():
 	if not game.active: return
 	areas.clear()
-	if game.work.panel=="field":
-		field_panel.briefing(self)
+	if not game.raid.active:
+		camp_ui.draw()
 		return
 	if game.field.active:
 		field_panel.draw(self)
 		return
-	if game.work.panel=="service":
-		commissions.draw(self)
-		return
-	if game.work.panel=="military":
-		muster.draw(self)
-		return
-	if game.work.panel=="almanac":
-		almanac.draw(self)
-		return
-	if game.work.panel=="records":
-		book.draw(self)
-		return
-	if game.work.panel=="village":
-		village_panel()
-		return
-	if game.work.panel=="trail":
-		journal()
-		return
-	if game.work.panel=="market":
-		market_panel()
-		return
-	if game.work.panel=="gear":
-		armoury_panel()
-		return
 	shroud()
 	draw_orders()
 	trail_marks()
-	if game.raid.active: battlefield()
-	else:
-		resource_marks()
-		camp_header()
-		market_shortcut()
+	battlefield()
 	button("help",Rect2(175,123,149,38),"Controls   [H]",false,15)
 	for i in 3:
 		button("speed/"+str(i),Rect2(680+59*i,26,54,42),["½","1x","2x"][i],game.rate==i and not game.paused,18)
@@ -399,40 +373,17 @@ func _draw():
 		if m.health>0:
 			var unit=game.military.soldiers[game.military.deployed[n]].unit
 			jewel(to_map(m.point).clamp(MAP.position+Vector2.ONE*5,MAP.end-Vector2.ONE*5),4,muster.COLORS[unit])
-	if not game.raid.active:
-		stock_panel()
-		if not game.work.panel and game.work.recipe<0 and not game.raid.debrief: trail_shortcuts()
-	if not game.raid.duel:
-		company_orders()
-	var note=""
-	if game.hint_time>0: note=game.hint
-	elif game.work.recipe>=0: note="Click to place    •    R rotate    •    Esc cancel"
-	elif not game.raid.active and not game.raid.result and game.clock<11 and not game.paused and not game.members.any(func(m):return m.current!=null or m.jobs): note="Right-click a pine or rock to gather supplies"
-	if game.raid.active:
-		if game.raid.duel: draw_set_transform(Vector2(0,88))
-		player_bar(note)
-		if game.raid.duel: draw_set_transform(Vector2.ZERO)
-	elif note and not game.raid.debrief and not game.work.panel:
-		panel(Rect2(494,724,452,42))
-		text_at(note,494,752,452,21,IVORY)
-	if game.raid.debrief and not game.help and not game.work.panel and game.work.recipe<0:
-		aftermath()
-	if game.work.panel=="raid":
-		briefing()
-		return
-	if game.work.panel=="packs": pack_panel()
-	if game.work.panel=="build": build_panel()
-	if game.work.panel=="jobs": job_panel()
-	if game.work.panel=="production": production_panel.draw(self)
+	if not game.raid.duel: company_orders()
+	if game.raid.duel: draw_set_transform(Vector2(0,88))
+	player_bar(game.hint if game.hint_time>0 else "")
+	if game.raid.duel: draw_set_transform(Vector2.ZERO)
 	if game.work.panel=="saves":
 		save_panel()
 		return
-	if not game.raid.debrief and not game.raid.active and not game.help and game.work.recipe<0 and hit(game.cursor)=="":
-		resource_hint()
 	if game.help:
 		areas.clear()
 		guide()
-	elif game.raid.active and not game.raid.duel:
+	elif not game.raid.duel:
 		if game.raid.skirmish.pending(): battle_choice()
 		else: game.orders.draw(self)
 
@@ -468,26 +419,6 @@ func icon(kind,p,scale=1.0):
 		draw_rect(Rect2(-2,-2,4,6),LIGHT)
 	draw_set_transform(Vector2.ZERO)
 
-func stock_panel():
-	var w=game.work
-	panel(Rect2(344,26,224,64))
-	areas["stock"]=Rect2(344,26,224,64)
-	text_at("Stockpile",349,47,214,15,GOLD,DISPLAY)
-	for i in 2:
-		icon(i,Vector2(373+108*i,68))
-		text_at(str(w.stock[i]),392+i*108,76,40,23,IVORY,TEXT,HORIZONTAL_ALIGNMENT_LEFT)
-		if not w.completed:
-			text_at("/ "+str([6,4][i]),423+i*108,75,29,18,FADED)
-	line(Vector2(456,55),Vector2(456,79),EDGE)
-	if game.clock-w.last_change<2.2:
-		panel(Rect2(345,96,222,35))
-		text_at(w.last_gain,345,120,222,19,LIGHT)
-	else:
-		button("almanac",Rect2(344,96,224,36),game.seasons.today()+"   [O]",false,15)
-		jewel(Vector2(361,114),5,game.seasons.TINT[game.seasons.season])
-	button("packs",Rect2(876,26,152,42),"Packs   [I]",w.panel=="packs",16)
-	button("build",Rect2(1039,26,156,42),"Build   [B]",w.panel=="build" or w.recipe>=0,16)
-
 func pin_point(t):
 	var h=87
 	if t.kind==0: h=145 if t.mesh.visible else 170
@@ -498,16 +429,15 @@ func pin_point(t):
 	if t.kind==6: h={"Cot":92,"Cottage":354,"Tent":210}[t.label]
 	return game.project(t.pos,h)+Vector2(0,-13)
 
-func resource_marks():
-	pins.clear()
-	if game.work.recipe>=0 or game.help: return
+func resource_marks(reserved):
+	var blocked=reserved.grow(23)
 	var near=[]
 	for t in game.work.targets:
 		if t.kind>=game.work.SAW: continue
 		if (t.kind in [0,1,4] and t.left==0) or (t.kind==2 and t.done): continue
 		var p=pin_point(t)
 		if not Rect2(23,101,1388,652).has_point(p): continue
-		if p.x>1200 and p.y<(488 if game.trail.escorting else 361) or p.x<345 and p.y<511 or p.y<137: continue
+		if p.x>1200 and p.y>600 or blocked.has_point(p) or p.y<144: continue
 		near.append([t,p,p.distance_squared_to(Vector2(720,430))])
 	near.sort_custom(func(a,b): return a[2]<b[2])
 	var counts=[0,0,0,0,0,0,0]
@@ -533,7 +463,7 @@ func resource_marks():
 		if site.crop<0: continue
 		var pos=game.project(site.pos,99)
 		if not Rect2(80,140,1280,575).has_point(pos) or (pos.x<380 and pos.y<510): continue
-		if pos.x>1175 and pos.y<(488 if game.trail.escorting else 361): continue
+		if pos.x>1175 and pos.y>595: continue
 		var hours=ceili((site.due-game.clock)/game.life.HOUR)
 		panel(Rect2(pos-Vector2(48,14),Vector2(96,28)),INK,REST_COLOR if hours<=0 else EDGE)
 		var crop_label="Ripe" if hours<=0 else "%d h"%hours
@@ -607,7 +537,7 @@ func pack_panel():
 		var face=Rect2(431,y+3,65,65)
 		draw_texture_rect(portraits[i].get_texture(),face,false)
 		draw_rect(face,GOLD if i in game.selected else EDGE,false,1)
-		areas["unit/"+str(i)]=face
+		areas["profile/"+str(i)]=face
 		text_at(game.TITLES[i],510,y+24,127,18,IVORY,DISPLAY,HORIZONTAL_ALIGNMENT_LEFT)
 		for j in 4:
 			panel(Rect2(510+30*j,y+35,26,27),Color("282d26"))
@@ -624,27 +554,32 @@ func pack_panel():
 	areas["pack-bg"]=r
 
 func build_panel():
-	works.draw(self)
 	var w=game.work
-	var r=Rect2(799,158,395,615)
-	panel(r,Color("101d1bfc"),GOLD)
-	button("catalogue/0",Rect2(818,168,112,35),"Camp",not w.industry,15)
-	button("catalogue/1",Rect2(938,168,183,35),"Workshops",w.industry,15)
-	button("close",Rect2(1138,169,39,34),"X",false,16)
+	var page=2 if w.improving else int(w.industry)
+	var tabs=["Camp","Workshops","Camp works"]
+	for i in 3:
+		button("catalogue/"+str(i),Rect2(28+130*i,100,125,46),tabs[i],i==page,16)
+	button("close",Rect2(418,100,48,46),"×",false,19)
+	if w.improving:
+		works.draw(self)
+		return
+	var r=Rect2(28,158,438,615)
+	panel(r,INK,GOLD)
+	text_at("Build a workshop" if w.industry else "Build at camp",51,200,387,22,LIGHT,DISPLAY,HORIZONTAL_ALIGNMENT_LEFT)
 	for row in 5:
 		var k=row+5 if w.industry else row
-		var y=219+row*100 if row<2 else 472+(row-2)*99
+		var y=227+row*94
 		var spec=w.RECIPES[k]
-		line(Vector2(818,y-9),Vector2(1173,y-9),works.RULE)
-		text_at(spec.name,822,y+22,235,18,IVORY,DISPLAY,HORIZONTAL_ALIGNMENT_LEFT)
-		var detail=["Drop-off point","Lights the trail","2 beds","1 bed","Better prices","Wheat or vegetables","Grinds flour","Bakes bread","Meat and hides","Leather and gear"][k]
-		text_at(detail,996,y+80,172,18,FADED)
+		line(Vector2(48,y-9),Vector2(446,y-9),works.RULE)
+		text_at(spec.name,51,y+20,240,18,IVORY,DISPLAY,HORIZONTAL_ALIGNMENT_LEFT)
+		var detail=["Accepts deliveries","Lights the trail","Sleeps two people","Sleeps one person","Improves trade prices","Wheat or vegetables","Grinds flour","Bakes bread","Meat and hides","Leather and gear"][k]
+		text_at(detail,51,y+50,220,19,FADED,TEXT,HORIZONTAL_ALIGNMENT_LEFT)
 		for j in 2:
-			icon(j,Vector2(836+71*j,y+57))
-			text_at(str(spec.cost[j]),853+71*j,y+65,28,23,IVORY if w.stock[j]>=spec.cost[j] else Color("f09068"))
+			icon(j,Vector2(308+80*j,y+10),0.9)
+			text_at(str(spec.cost[j]),324+80*j,y+17,30,21,IVORY if w.stock[j]>=spec.cost[j] else RED)
 		var ready=w.available(k)
-		button("blueprint/"+str(k),Rect2(996,y+14,172,43),"Place" if ready else "Needs supplies",ready,15)
-	button("clearing",Rect2(822,421,346,37),"View camp clearing",false,16)
+		button("blueprint/"+str(k),Rect2(275,y+31,169,39),"Place" if ready else "Needs supplies",ready,15)
+	button("clearing",Rect2(50,709,393,43),"View camp clearing")
 	areas["build-bg"]=r
 
 const REST_COLOR=Color("8bc5bc")
@@ -654,9 +589,7 @@ func meter(x,y,w,value,col):
 
 func camp_bar():
 	var l=game.life
-	var pane=game.work.panel
-	if not game.raid.active: button("jobs",Rect2(26,170,141,38),"Jobs   [J]",pane=="jobs",15)
-	button("saves",Rect2(26,217,141,38) if pane in ["jobs","production"] else Rect2(175,170,149,38),"Saves   [K]",false,15)
+	button("saves",Rect2(175,170,149,38),"Saves   [K]",false,15)
 	panel(Rect2(589,76,204,38))
 	var p=Vector2(612,95)
 	if l.hour()<6 or l.hour()>=19:
@@ -672,14 +605,6 @@ func camp_bar():
 	if game.paused and not game.raid.skirmish.pending():
 		panel(Rect2(589,121,263,34))
 		text_at("Paused   •   Orders open" if not game.raid.active else "P to resume",589,144,263,19,LIGHT)
-	if game.raid.active: return
-	panel(Rect2(876,76,319,38))
-	var counts=pantry_labels()
-	for i in 3:
-		var x=895+i*105
-		icon(4+i,Vector2(x,95),0.85)
-		text_at(counts[i],x+15,102,80,18,IVORY,TEXT,HORIZONTAL_ALIGNMENT_LEFT)
-	areas["jobs/bar"]=Rect2(876,76,319,38)
 
 func pantry_labels():
 	var l=game.life
@@ -692,9 +617,10 @@ func job_panel():
 	var extra=[0,36,87][game.members.size()-4]
 	var r=Rect2(221,169,998,531+extra-(9 if extra>70 else 0))
 	panel(r,INK,GOLD)
-	text_at("Company duties",246,199,945,25,LIGHT,DISPLAY)
+	text_at("Duties & rest",246,202,945,25,LIGHT,DISPLAY)
+	button("production",Rect2(249,180,172,38),"Production   [Y]",false,15)
 	button("close",Rect2(1156,181,39,35),"X",false,16)
-	text_at("Shift-click a duty for all selected. Set workshop targets in Build [B]. Stop [X] clears duties.",255,223,930,20,FADED)
+	text_at("Choose a duty beside each name. Stop [X] clears duties.",255,223,930,20,FADED)
 	for i in game.members.size():
 		var m=game.members[i]
 		var y=240+[89,78,74][game.members.size()-4]*i
@@ -702,7 +628,7 @@ func job_panel():
 		var face=Rect2(246,y+4,65,65)
 		draw_texture_rect(portraits[i].get_texture(),face,false)
 		draw_rect(face,GOLD if i in game.selected else EDGE,false,1)
-		areas["unit/"+str(i)]=face
+		areas["profile/"+str(i)]=face
 		text_at(game.TITLES[i],323,y+24,109,17,IVORY,DISPLAY,HORIZONTAL_ALIGNMENT_LEFT)
 		var state=game.work.title(m)
 		if not state and m.health<100: state="%d HP"%ceili(m.health)
@@ -718,12 +644,7 @@ func job_panel():
 			var col=[GOLD,REST_COLOR][j]
 			text_at(["Food","Rest"][j]+"  %d%%"%roundi(value),441,y+19+j*34,104,17,col)
 			meter(446,y+25+j*34,93,value,col)
-		var columns=[562,656,785,899,993]
-		for j in 8:
-			var duty=[0,1,2,6,3,4,5,7][j]
-			var x=columns[j%4]
-			var rect=Rect2(x,y+floori(j/4.0)*36,columns[j%4+1]-x-5,32)
-			button("role/%d/%d"%[i,duty],rect,l.ROLES[duty],m.role==duty,14)
+		button("choose/"+str(i),Rect2(583,y+14,282,44),l.ROLES[m.role]+"      ▾",m.role!=0,16)
 		button("eat/"+str(i),Rect2(998,y+13,82,46),"Eat",false,15)
 		button("rest/"+str(i),Rect2(1087,y+13,104,46),"Sleep",false,15)
 	line(Vector2(246,590+extra),Vector2(1194,590+extra))
@@ -762,25 +683,6 @@ func save_panel():
 
 const RED=Color("ee8364")
 const CRIMSON=Color("8c3029")
-func camp_header():
-	panel(Rect2(26,26,298,88))
-	jewel(Vector2(54,56),13,GOLD)
-	jewel(Vector2(54,56),9,INK)
-	jewel(Vector2(54,56),4,LIGHT)
-	var north=game.village.local and game.focus.y< -5600
-	text_at("Northgate" if north else "Briarwood Pass",79,64,233,23,IVORY,DISPLAY,HORIZONTAL_ALIGNMENT_LEFT)
-	var status="Raise a storehouse" if game.work.completed==0 else ("Build beds for everyone" if game.life.capacity()<game.members.size() else "Camp established")
-	if game.life.meals==0: status="Cook at the watchfire"
-	if game.work.sites.any(func(t): return not t.done):
-		status="Finish construction"
-	if north: status="Reputation    •    "+game.village.rank_title()
-	text_at(status,43,96,263,21,GOLD,TEXT,HORIZONTAL_ALIGNMENT_LEFT)
-	areas["camp"]=Rect2(26,26,298,88)
-	button("editor",Rect2(26,123,141,38),"Creator   [C]",false,15)
-	if game.work.panel not in ["jobs","production"]:
-		button("raid",Rect2(26,217,141,39),"Raid   [V]",false,15)
-		button("gear",Rect2(175,217,149,39),"Gear   [L]",false,15)
-
 func crossed(p,c):
 	for side in [-1,1]:
 		var dir=Vector2(side,-1).normalized()
@@ -1277,34 +1179,8 @@ func coin(p,r=10.0):
 	jewel(p,r*0.50,Color("52656c"))
 	jewel(p,r*0.26,IVORY)
 
-func market_shortcut():
+func market_pin():
 	var m=game.market
-	if game.work.panel in ["jobs","production"]:
-		button("production",Rect2(26,264,174,38),"Production [Y]",game.work.panel=="production",15)
-		return
-	if game.work.panel in ["","build"] and game.work.recipe<0:
-		button("production",Rect2(26,359,298,38),"Production   [Y]",false,16)
-	button("market",Rect2(26,265,298,38),"",false)
-	text_at("Market  [M]",31,290,145,15,IVORY,DISPLAY)
-	coin(Vector2(200,283),9)
-	text_at(str(m.silver),212,290,50,19,SILVER)
-	draw_circle(Vector2(301,284),5,REST_COLOR if m.is_open() else EDGE)
-	if game.work.panel or game.work.recipe>=0: return
-	button("military",Rect2(26,405,298,38),"Military company   [F2]",false,15)
-	button("service",Rect2(26,451,298,38),"Mercenary service   [F3]",false,15)
-	button("field",Rect2(26,497,298,38),"Battles & sieges  [F4]",false,14)
-	var c=game.career
-	var available=0
-	var ready=[]
-	for i in c.records.size():
-		available+=c.points(c.records[i])
-		if c.records[i].story==c.Stories.READY: ready.append(i)
-	button("records",Rect2(26,312,180 if ready else 298,39),"Records   [P]"+("   +%d"%available if available else ""),available>0,16)
-	if ready:
-		button("stories/"+str(ready[0]),Rect2(211,312,113,39),"Stories  %d"%ready.size(),true,15)
-	if c.notice and c.notice_until>game.clock and not game.raid.debrief:
-		panel(Rect2(353,672,734,39),INK,GOLD)
-		text_at(c.notice,353,698,734,20,LIGHT)
 	var p=game.project(m.location(),342 if m.stall else 198)
 	if not Rect2(32,166,1375,516).has_point(p) or (p.x<352 and p.y<501) or (p.x>1180 and p.y<245): return
 	if not m.is_open() and not m.stall: return
@@ -1539,7 +1415,7 @@ func north_map():
 		corners.append(to_map(game.ground_point(corner)).clamp(lo,hi))
 	draw_polyline(corners,Color("ffe7c9aa"),1.1,true)
 	draw_rect(MAP,EDGE,false,1)
-	text_at("N",1309,44,24,14,LIGHT,DISPLAY)
+	text_at("N",1309,MAP.position.y+13,24,14,LIGHT,DISPLAY)
 
 func trail_marks():
 	var t=game.trail
@@ -1564,23 +1440,6 @@ func trail_marks():
 		var r=Rect2(p-Vector2(77,16),Vector2(154,33))
 		button("march/"+str(i),r,"Guarded" if guarded else "Claim cache",true,14)
 		jewel(p+Vector2.DOWN*21,5,RED if guarded else GOLD)
-
-func trail_shortcuts():
-	var t=game.trail
-	button("trail",Rect2(1229,223,184,41),"North Road   [N]",true,15)
-	button("village",Rect2(1229,272,184,36),"Northgate   [U]",game.village.local,14)
-	if game.village.local: resident_pins()
-	if game.focus.y< -900 or t.escorting or t.follow:
-		button("track",Rect2(1229,438 if t.escorting else 316,184,36),"Follow party",t.follow,14)
-	if not t.escorting: return
-	panel(Rect2(1229,316,184,113))
-	text_at("Northgate" if t.legs==0 else "Briarwood",1230,342,182,16,LIGHT,DISPLAY)
-	var waiting=not t.close_to(t.cart_point(),385)
-	text_at("Waiting for guards" if waiting else "Cart guarded",1230,368,182,19,GOLD if waiting else REST_COLOR)
-	var done=absf(t.cart_z-(t.START.y if t.legs==0 else t.GATE.y))/absf(t.START.y-t.GATE.y)
-	draw_rect(Rect2(1243,376,156,4),EDGE)
-	draw_rect(Rect2(1243,376,156*done,4),REST_COLOR)
-	button("escort",Rect2(1238,388,166,33),"Regroup" if waiting else "Guard cart",false,14)
 
 func chart_point(p):
 	return Vector2(413,608)+p*0.066
