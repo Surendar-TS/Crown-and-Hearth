@@ -175,6 +175,9 @@ func enter(saved=null):
 		var m=actors[i]
 		if not saved:
 			m.point=Vector2(((i+1)>>1)*101*(1 if i%2 else -1),720 if i==0 else 590)
+			if siege:
+				m.point.y=810 if i==0 else 690
+				if not siege.defending and m.point.x<0: m.point.x-=155
 			m.rotation.y=PI
 		m.arm(game.gear.kit(i).weapon,false)
 		if not saved:
@@ -219,7 +222,9 @@ func deploy(id,count,saved):
 	var step_x=93
 	var x=0.0
 	if wing<2: x=(cols*step_x*0.5+60)*(-1 if wing==0 else 1)
+	if siege and wing==0 and sign_y==siege.direction(): x-=155
 	var anchor=Vector2(x,sign_y*[790,790,1590,2410][wing])
+	if siege and wing<2: anchor.y=sign_y*490
 	if not saved:
 		lines.append({"start":actors.size(),"count":count,"anchor":anchor,"center":anchor,
 			"phase":WAITING if wing==3 else FIGHTING,"order":ADVANCE,"intent":ADVANCE,
@@ -254,14 +259,16 @@ func bound(p:Vector2):
 	return p.clamp(-Vector2.ONE*EDGE,Vector2.ONE*EDGE)
 
 func clear_at(p):
-	return p==bound(p) and (not siege or Siege.clear(p,siege.gate))
+	return p==bound(p) and (not siege or (Siege.clear(p,siege.gate) and not siege.inside_ram(p)))
 
 func visible_line(a,b):
 	return not siege or siege.visible_line(a,b)
 
 func free_slot(p,slots):
 	p=bound(p)
-	if not clear_at(p): p.y=Siege.WALL*(1 if p.y>=0 else -1)
+	if siege and not Siege.clear(p,siege.gate): p.y=Siege.WALL*(1 if p.y>=0 else -1)
+	if siege and siege.inside_ram(p):
+		p.x=Siege.RAM_X+(-Siege.HALF_WIDTH if p.x<Siege.RAM_X else Siege.HALF_WIDTH)
 	for j in 16:
 		var q=bound(p+Vector2.from_angle(j*2.4)*sqrt(j)*106)
 		if clear_at(q) and not slots.any(func(s):return s.distance_to(q)<85): return q
@@ -504,18 +511,29 @@ func move(i,dest,dt,speed):
 	if siege: dest=siege.route(p,dest)
 	var delta=(dest-p).limit_length(speed*dt)
 	var push=Vector2.ZERO
-	for j in nearby(p,95):
+	var neighbours=nearby(p,95)
+	for j in neighbours:
 		if i==j or actors[j].health<=0: continue
 		var diff=p-actors[j].point
 		var d=diff.length()
 		if d<78: push+=diff.normalized()*(78-d)
 	delta=(delta+push*minf(1,dt*14)).limit_length(speed*dt)
+	if siege:
+		# Keep a file from squeezing through a stationary rank. Retain the
+		# tangential step so a blocked fighter can slide along the line.
+		for j in neighbours:
+			if i==j or actors[j].health<=0: continue
+			var away=p-actors[j].point
+			var gap=away.length()
+			if gap>0 and gap<90:
+				var normal=away/gap
+				delta+=normal*maxf(0,minf(0,72-gap)-delta.dot(normal))
 	if delta.length_squared()<0.01: return
-	if siege and not visible_line(p,p+delta):
+	if siege and (not visible_line(p,p+delta) or siege.inside_ram(p+delta)):
 		# Slide along the face of the wall or the side of the opening.
-		if visible_line(p,p+Vector2(delta.x,0)): delta.y=0
+		if clear_at(p+Vector2(delta.x,0)) and visible_line(p,p+Vector2(delta.x,0)): delta.y=0
 		else: delta.x=0
-		if not visible_line(p,p+delta): return
+		if not clear_at(p+delta) or not visible_line(p,p+delta): return
 	m.point=bound(p+delta)
 	m.speed=delta.length()/dt
 	if i<raid.first_guest: raid.face(m,dest,dt)

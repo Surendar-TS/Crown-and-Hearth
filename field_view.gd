@@ -65,7 +65,9 @@ func refresh(field):
 	var half=Vector2(lens*0.8+260,lens*0.5+260)
 	var local=camera_transform.affine_inverse()
 	last_tick=field.ticks
-	if fort: fort.refresh(field.siege)
+	if fort:
+		fort.refresh(field.siege)
+		fort.reveal(field,local)
 	var used=PackedInt32Array()
 	used.resize(batches.size())
 	for i in range(field.raid.first_guest,field.actors.size()):

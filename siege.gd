@@ -13,6 +13,9 @@ const RADIUS=285.0
 const HOLD=4.0
 const ESCORT=430.0
 const RAM_X=-120
+# Clearance for the wheels, moving striker and a fighter's shoulders.
+const HALF_WIDTH=120.0
+const HALF_LENGTH=205.0
 const GATE_HP=[100,150]
 const RAM_DAMAGE=[20,30]
 const SAVE=["defending","meals","gate","ram","swing","held"]
@@ -65,7 +68,50 @@ func visible_line(a:Vector2,b:Vector2):
 		if absf(lerpf(a.x,b.x,t))>GAP: return false
 	return true
 
+func ram_center():
+	return Vector2(RAM_X,direction()*ram)
+
+func inside_ram(p):
+	var d=p-ram_center()
+	return gate and absf(d.x)<HALF_WIDTH and absf(d.y)<HALF_LENGTH
+
+# The moving ram parts the escort gradually over the last metre of approach.
+# Also recover fighters inside the frame in pre-1.8.1 saves on the next tick.
+func clear_path(a):
+	for m in a.actors:
+		if m.health<=0: continue
+		var ahead=ram-direction()*m.point.y
+		if ahead<=-HALF_LENGTH or ahead>=HALF_LENGTH+100: continue
+		var width=HALF_WIDTH*clampf((HALF_LENGTH+100-ahead)/100,0,1)
+		if absf(m.point.x-RAM_X)<width:
+			m.point.x=RAM_X+(-width if m.point.x<RAM_X else width)
+
+# Route via the corners of the moving frame. Points sharing an outside
+# edge can travel directly. Use the rear for a crossing at the closed gate.
+func around_ram(p,dest):
+	var center=ram_center()
+	var a=p-center
+	var b=dest-center
+	if inside_ram(dest):
+		b.x=-HALF_WIDTH if a.x<0 else HALF_WIDTH
+		dest=center+b
+	var ax=signf(a.x) if absf(a.x)>=HALF_WIDTH else 0.0
+	var az=signf(a.y) if absf(a.y)>=HALF_LENGTH else 0.0
+	var bx=signf(b.x) if absf(b.x)>=HALF_WIDTH else 0.0
+	var bz=signf(b.y) if absf(b.y)>=HALF_LENGTH else 0.0
+	if ax*bx>0 or az*bz>0: return dest
+	if ax and bz: return center+Vector2(ax*(HALF_WIDTH+12),bz*(HALF_LENGTH+12))
+	if az and bx: return center+Vector2(bx*(HALF_WIDTH+12),az*(HALF_LENGTH+12))
+	if ax:
+		var end=direction()
+		if ram>WALL+HALF_LENGTH+12 and (a.y+b.y)*end<0: end=-end
+		return center+Vector2(ax*(HALF_WIDTH+12),end*(HALF_LENGTH+12))
+	var edge=-1 if a.x+b.x<0 else 1
+	return center+Vector2(edge*(HALF_WIDTH+12),az*(HALF_LENGTH+12))
+
 func route(p,dest):
+	if gate and p.y*direction()>0 and dest.y*direction()>0:
+		return around_ram(p,dest)
 	if visible_line(p,dest): return dest
 	# Keep a lane for each file while threading both corners of the breach.
 	var lane=clampf(dest.x,-GAP+45,GAP-45)
@@ -79,12 +125,16 @@ func goal(id):
 	var guard=int(id>=4)==defender()
 	var side=1 if id<4 else -1
 	var lane=[-118,118,0,0][wing]
-	if wing==2 and gate: return Vector2(0,side*(810 if guard else 420))
-	if gate: return Vector2(lane,side*(300 if guard else 215))
+	if gate:
+		if wing==2: return Vector2(0,side*940)
+		if wing==3: return Vector2(450,side*490)
+		# Leave the centre for the ram. The front rank has up to four files.
+		if guard: return Vector2([-185,185][wing],side*300)
+		return Vector2([-395,155][wing],side*230)
 	return standard()+Vector2(lane,0)
 
 func escorted(a):
-	var center=Vector2(RAM_X,direction()*ram)
+	var center=ram_center()
 	for i in a.nearby(center,ESCORT):
 		var m=a.actors[i]
 		if int(i>=a.size_side)==defender() or m.health<=0: continue
@@ -93,10 +143,11 @@ func escorted(a):
 
 func tick(a):
 	if gate:
-		if not escorted(a): return
-		if ram>STOP:
-			ram=move_toward(ram,STOP,SPEED*a.STEP)
-			return
+		var escort=escorted(a)
+		var moving=ram>STOP
+		if moving and escort: ram=move_toward(ram,STOP,SPEED*a.STEP)
+		clear_path(a)
+		if moving or not escort: return
 		swing+=a.STEP
 		if swing>=PERIOD:
 			swing-=PERIOD
