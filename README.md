@@ -2,7 +2,7 @@
 
 Lead a party of four to six people, build a settlement, recruit up to six soldiers and fight alongside hundreds in this Godot 4 prototype. Tested with Godot 4.7.2, standard edition, Compatibility renderer. No external assets or add-ons are needed.
 
-The [project roadmap](ROADMAP.md) covers the long-term vision for a medieval life simulation where combat is optional, and the current focus on making the existing activities fit together. This guide covers the playable v1.8.3 build.
+This guide covers the playable **v1.8.3** build. The [next proposed milestones](ROADMAP.md#proposed-final-v1x-milestones) focus on making the first day easier to follow and testing longer campaigns. The [long-term roadmap](ROADMAP.md#proposed-milestones-beyond-v1x) starts with a peaceful route to Northgate and a miller’s apprenticeship.
 
 ## Start playing
 

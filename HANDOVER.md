@@ -4,7 +4,9 @@
 **Entry point** — `project.godot` → `demo.tscn` → `workshop.tscn` → `workshop.gd`<br>
 **Tested runtime** — Godot 4.7.2 standard edition, GDScript, Compatibility renderer  
 **State** — Playable single-player prototype. Save format 23 reads versions 5–23.<br>
-**Next milestone** — Keep [new content on hold](ROADMAP.md). Test the existing game from a fresh start and fix confusing transitions between activities.
+**Proposed next milestone** — [v1.8.4 • Playtesting and usability](ROADMAP.md#proposed-final-v1x-milestones). Keep new content on hold. Observe Guided first day and Free play without coaching, record where players get stuck and retest each fix.
+
+**After playtesting** — The proposed v1.9.0 checks cover several seasons, balancing, performance and save compatibility. Once players can complete both routes independently and the campaign checks pass, the [civilian roadmap](ROADMAP.md#proposed-milestones-beyond-v1x) begins with the Surveyor in v2.0 and the Miller in v2.1.
 
 ## Start here in a new session
 

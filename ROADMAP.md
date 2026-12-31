@@ -2,13 +2,28 @@
 
 **You play one person. You can live a full life without fighting a single battle.** If you do take up arms, you can serve in someone else's ranks, command an army or hand your banner to a trusted general and fight beside old friends.
 
-The current [v1.8.3 player guide](README.md) covers combat through the [Siege of Thornwatch Gate](README.md#siege-of-thornwatch-gate). Controls, balance and battle sizes need playtesting.
+**Playable now** — [v1.8.3 • Briarwood Pass](README.md). The [combat milestones](#the-combat-roadmap) cover personal combat through the [Siege of Thornwatch Gate](README.md#siege-of-thornwatch-gate). The versions below from v1.8.4 onward describe a proposed sequence. Playtest feedback may change the order.
 
 ## Current priority • Make the existing game easier to play
 
 **Keep new content on hold, including cavalry.** Follow one party from its [first morning](README.md#your-first-morning) through work, trade, travel and a return to camp. Look for unclear choices, screens that lose the player’s place and actions whose consequences are hard to see. Fix those before expanding the world or combat.
 
-The [Briarwood Pass demo](HANDOFF-v1.8.3.md) connects the [camp interface](HANDOFF-v1.8.2.md) to trade, the armoury, battle, recovery and production. For the next playtest, watch someone try **Guided first day** without coaching. Can they place storage, fill Bridge repairs, equip Edwin and return from a fight? Then try free play. Check whether they can clear a blocked recipe, find the North Road and return to the same camp. Record hesitation, lost context, hard-to-read text and confusing outcomes. Check combat visibility, sound and pacing on real hardware.
+The [v1.8.3 demo](HANDOFF-v1.8.3.md) connects the [v1.8.2 camp interface](HANDOFF-v1.8.2.md) to trade, the armoury, battle, recovery and production. It builds on the [v1.8.1 siege movement and visibility fixes](HANDOFF-v1.8.1.md).
+
+### Proposed final v1.x milestones
+
+**v1.8.4 — Playtesting and usability**
+
+- Watch a new player try **Guided first day** without coaching. Can they place a storehouse, fulfil Bridge repairs, equip Edwin and return from a fight? Check whether they understand their losses and how to recover after defeat.
+- In **Free play**, ask them to clear a blocked recipe, find the North Road and return to the same camp. Record where they hesitate, lose their place or miss a shortage. Improve navigation, notifications and feedback at those points, then repeat the tasks.
+- Test the Linux and Windows builds on real hardware. Check text size, fullscreen, sound balance, combat visibility and pacing.
+
+**v1.9.0 — Campaign readiness**
+
+- Follow the same party across several seasons. Track income, food consumption, workshop output and skill gains. Check whether shortages leave players a practical way to recover.
+- Revisit movement through crowded spaces, equipment clipping and battle performance. Run the [regression checks](README.md#verification) and verify that existing saves retain the party, camp, inventory and active orders after a save and reload.
+
+**When to expand** — Resume new content once players can complete both playtest routes without coaching or repeatedly consulting the guide, the observed blockers have been fixed and retested, and the campaign and save checks pass.
 
 ## The world beyond v1.x
 
@@ -24,6 +39,42 @@ Use these questions to judge future features.
 - Can a soldier leave service and return to ordinary life with the same skills, possessions and relationships?
 
 Keep existing farming, crafting, trading, travel and settlement play working throughout v1.x. Expand civilian careers, quests, exploration and broader politics after v1.x. Avoid making military service a prerequisite for civilian progression. Today's North Road patrol encounters are one example to revisit when designing peaceful travel.
+
+## Proposed milestones beyond v1.x
+
+| Version | Focus | What the player can do |
+| --- | --- | --- |
+| v2.0 | Peaceful exploration | Survey a safe route, discover landmarks and earn village standing without fighting. |
+| v2.1 | Professions | Take an apprenticeship, earn wages, qualify for skilled work and master a trade. |
+| v2.2 | Living economy | Compare regional prices, choose suppliers and run a business as demand changes. |
+| v2.3 | Quests and consequences | Investigate disputes, take recurring jobs and see earlier choices change later offers. |
+| v2.4 | Social relationships | Build friendships, make rivals and earn personal trust alongside community standing. |
+| v2.5 | World expansion | Travel between villages and towns, explore wilderness and enter buildings. |
+| v2.6 | Property and ownership | Rent or own a home, farm or workshop and hire workers. |
+| v2.7 | Politics and governance | Join guilds, influence local laws and taxes, and negotiate between communities. |
+| v2.8 | A changing world | Respond to shortages, migration and regional conflicts as other people pursue their own work. |
+| v2.9 | Campaign integration | Move between a trade, public life and military service while keeping skills, possessions and relationships. |
+| v3.0 | Medieval life sandbox | Sustain a campaign for years of game time through peaceful work, exploration, military service or a mix of all three. |
+
+### The Surveyor • v2.0
+
+Make a longer woodland path available from the first trip to [Northgate](README.md#visit-northgate). A newcomer must be able to reach Reeve Alda before accepting her commission. Keep the faster North Road, its patrols and the cart escort available. Time, hunger and fatigue still matter on both routes.
+
+Accept **A safe road**, locate the missing boundary stone, map a woodland crossing and bring the findings to Alda to settle the dispute over the route. Record the surveyed trail permanently in the expedition journal. Surveying and defeating both patrols are alternative ways to finish the same job. Award its 28 silver and one increase in standing only once, even if the player later completes both routes.
+
+**Playtest** — Start a fresh camp, reach Northgate, complete the survey, deliver four meals and recover the missing seal. Reach Honoured and return home without the protagonist or companions entering combat. Reload midway and after the reward to check the map, standing and payment.
+
+### The Miller • v2.1
+
+Start as a paid apprentice. Learn to mill wheat, arrange deliveries and find a replacement grain supplier when flooding disrupts the usual route. Resolve a water-rights dispute, take responsibility for the mill and earn the opportunity to operate independently.
+
+Build on [existing farms, windmills and bakeries](README.md#farming-and-production). Use completed work and commissions to qualify for greater responsibility. Reuse the survey’s journal objectives and one-time rewards for future professions.
+
+**Playtest** — Progress from apprentice to independent miller through civilian work alone. Check that a shortage can be resolved through trade and that a change of occupation preserves skills, stock and relationships.
+
+### Ideas awaiting a decision
+
+Cavalry, permanent armies, further siege systems and territorial conquest remain open military ideas. Family life, marriage, ageing and inheritance also need design decisions. None has a target release.
 
 ## The combat roadmap
 
