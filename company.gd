@@ -25,7 +25,8 @@ var work=preload("res://labour.gd").new()
 var road=Road.new()
 var nav=road.nav
 var members=[]
-var selected=[0,1,2,3]
+var founders=4
+var selected=[]
 var groups={}
 var styles=[]
 var paused=false
@@ -52,13 +53,17 @@ var hud=preload("res://company_hud.gd").new()
 var canopies=[]
 var active=false
 
-func begin(camera,style):
+func begin(camera,style,starting_count=4):
 	cam=camera
 	if members.is_empty():
 		add_child(road)
 		for i in road.trees.size():
 			canopies.append(road.get_node("Pine"+str(i)))
-		for i in 4:
+		founders=starting_count
+		TITLES.resize(founders)
+		selected=range(founders)
+		trail.passage=founders==1
+		for i in founders:
 			var unit=Marcher.new()
 			members.append(unit)
 			styles.append(style.duplicate() if i==0 else Studies.look(i))
@@ -396,7 +401,7 @@ func match_slots(starts,slots,idx=0):
 
 func order(at,append=false):
 	if not selected:
-		tell("Select a companion first")
+		tell("Select someone first")
 		return
 	var ready=selected.filter(func(i):return members[i].health>0)
 	if not ready:
@@ -458,7 +463,8 @@ func action(id,shift=false,double=false):
 			field.summons_open=false
 			field.siege_open=false
 			field.provisions=1
-			field.general=2
+			var eligible=field.candidates()
+			field.general=2 if 2 in eligible else (eligible.front() if eligible else 0)
 			field.size_side=20
 			work.toggle("field")
 		"line": field.action(parts[1],int(parts[2]) if parts.size()>2 else 0)
@@ -500,7 +506,7 @@ func action(id,shift=false,double=false):
 			dragging=false
 			rotating=false
 			work.toggle("trail")
-		"escort","march","track","scout": trail.action(parts[0],index)
+		"escort","march","track","scout","passage": trail.action(parts[0],index)
 		"almanac":
 			dragging=false
 			rotating=false
@@ -521,7 +527,7 @@ func action(id,shift=false,double=false):
 		"gear":
 			rotating=false
 			dragging=false
-			gear.who=selected[0] if selected.size()==1 else 3
+			gear.who=selected[0] if selected.size()==1 else mini(3,members.size()-1)
 			gear.note=""
 			hud.gear_item=gear.kits[gear.who].weapon
 			work.toggle("gear")
@@ -707,7 +713,7 @@ func input_event(e):
 		if e is InputEventMouseMotion: cursor=e.position
 		if e is InputEventMouseButton and e.pressed and e.button_index==MOUSE_BUTTON_LEFT:
 			var op=hud.hit(e.position)
-			if op.get_slice("/",0) in ["close","escort","march","scout"]: action(op)
+			if op.get_slice("/",0) in ["close","escort","march","scout","passage"]: action(op)
 		return
 	if work.panel=="market":
 		if e is InputEventKey and e.pressed and e.keycode in [KEY_M,KEY_ESCAPE]: work.panel=""
@@ -743,7 +749,7 @@ func input_event(e):
 			var choice=hud.hit(e.position)
 			if choice in ["accept","spare","pursue","withdraw","stay","saves"]: action(choice)
 		return
-	if raid.active and not raid.duel and not help and orders.input(self,e): return
+	if raid.active and members.size()>1 and not raid.duel and not help and orders.input(self,e): return
 	if raid.active and not help and e is InputEventKey:
 		if field.active and e.pressed and e.ctrl_pressed and e.keycode>=KEY_1 and e.keycode<=KEY_4:
 			field.action("select",e.keycode-KEY_1)

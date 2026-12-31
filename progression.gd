@@ -44,7 +44,7 @@ var notice_until=0.0
 
 func setup(g):
 	game=g
-	for i in 4: join_member(i)
+	for i in g.founders: join_member(i)
 
 func join_member(id):
 	records.append({"id":id,"story":Stories.LOCKED,"skills":[0,0,0,0,0,0,0,0,0],"spent":[0,0,0],"focus":[-1,-1],
@@ -250,14 +250,14 @@ func action(op,id):
 			note="Bonus paid    •    Up to 12 morale and 6 loyalty gained."
 			log_event(who,"Received a company bonus of 5 silver")
 
-static func valid(data,hires,version=12):
-	if not data is Array or data.size()!=4+hires.size(): return false
+static func valid(data,hires,version=12,founders=4):
+	if not data is Array or data.size()!=founders+hires.size(): return false
 	for i in data.size():
 		var p=data[i]
 		if not p is Dictionary or not p.has_all(["id","skills","spent","focus","morale","loyalty","paid","work","wins","downs","log"]): return false
 		if version>=12:
 			if not p.get("story") is int or p.story<Stories.LOCKED or p.story>1: return false
-		if p.id!=(i if i<4 else 4+hires[i-4]): return false
+		if p.id!=(i if i<founders else 4+hires[i-founders]): return false
 		if not p.skills is Array or p.skills.size()!=SKILLS.size(): return false
 		if not p.spent is Array or p.spent.size()!=3 or not p.focus is Array or p.focus.size()!=2: return false
 		for n in p.skills:

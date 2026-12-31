@@ -109,4 +109,6 @@ func test():
 	assert(scene.company.market.silver==53 and scene.company.work.completed==1)
 	DirAccess.remove_absolute(scene.company.saves.path(0))
 	print("PASS title, creator, construction, trade, gear, combat, return, workshop, title reload")
+	scene.queue_free()
+	await settle()
 	quit()

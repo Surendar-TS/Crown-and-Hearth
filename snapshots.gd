@@ -1,7 +1,7 @@
 extends RefCounted
 ## A slot contains values only. Rebind jobs by kind and map position after
 ## regenerating terrain, completed facilities and navigation footprints.
-const VERSION=23
+const VERSION=24
 const Fealty=preload("res://fealty.gd")
 const Service=preload("res://service.gd")
 const Skirmish=preload("res://skirmish.gd")
@@ -36,6 +36,7 @@ func capture(g):
 	var w=g.work
 	var data=values(g,WORLD)
 	data.version=VERSION
+	data.founders=g.founders
 	data.battle=g.raid.capture()
 	data.military=g.military.capture()
 	data.service=g.service.capture()
@@ -50,6 +51,7 @@ func capture(g):
 	if g.fealty.serving: data.label+="Levy   •   "+g.fealty.summons()
 	elif g.field.siege: data.label+=g.field.siege.title()
 	elif g.raid.active: data.label+="Briar Meadow" if g.field.active else "Raid in progress"
+	elif g.members.size()==1: data.label+="Solo    •    %d silver"%g.market.silver
 	else: data.label+="%d people    •    %d silver"%[g.members.size(),g.market.silver]
 	data.style=g.styles[0]
 	data.materials=values(w,MATERIALS)
@@ -152,10 +154,10 @@ func read_slot(i):
 	hash.update(payload)
 	if hash.finish()!=digest: return null
 	var data=bytes_to_var(payload)
-	if not data is Dictionary or data.get("version") not in [5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,VERSION]: return null
+	if not data is Dictionary or data.get("version") not in [5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,VERSION]: return null
 	if data.version>=17 and not preload("res://companions.gd").valid(data.get("battle")): return null
 	if data.version>=10:
-		if not data.has("village") or not preload("res://village.gd").valid(data.village): return null
+		if not data.has("village") or not preload("res://village.gd").valid(data.village,data.version): return null
 	if data.version>=9:
 		if not data.has("trail") or not data.trail is Dictionary or not data.trail.has_all(preload("res://expedition.gd").SAVE): return null
 		var dims=Vector2i(144,132) if data.version==9 else preload("res://expedition.gd").SIZE
@@ -174,14 +176,21 @@ func read_slot(i):
 	if not data.has_all(WORLD+["style","materials","pantry","nodes","berries","sites","units","label"]): return null
 	if data.version>=14 and not Production.valid(data.get("production")): return null
 	if data.version>=13 and not valid_camp(data): return null
-	var count=4
+	var founders=4
+	if data.version>=24:
+		if not data.get("founders") is int or data.founders not in [1,4]: return null
+		if not data.trail.get("passage") is bool: return null
+		if data.trail.passage and (data.trail.escorting or data.trail.battle!=-1): return null
+		founders=data.founders
+	elif data.has("founders"): return null
+	var count=founders
 	if data.version>=8:
-		if data.market.hires.size()>2: return null
+		if not data.market.hires is Array or data.market.hires.size()>6-founders: return null
 		for id in data.market.hires:
 			if (id not in [0,1] and not (id==2 and data.version>=10)) or data.market.hires.count(id)!=1: return null
 			count+=1
 	if data.version>=11:
-		if not data.has("careers") or not preload("res://progression.gd").valid(data.careers,data.market.hires,data.version): return null
+		if not data.has("careers") or not preload("res://progression.gd").valid(data.careers,data.market.hires,data.version,founders): return null
 	if data.units.size()!=count or data.berries.size()!=4: return null
 	if data.version>=7 and data.gear.kits.size()!=count: return null
 	var service_role=Service.NONE

@@ -135,17 +135,18 @@ func lighting(hour):
 	suns[0].position=Vector3(-55,78-48*dusk,58).rotated(Vector3.UP,sin((hour-12)*TAU/24)*1.25)
 	suns[0].look_at(Vector3.ZERO)
 
+func new_company(style,founders,prefix):
+	company.leave()
+	company.queue_free()
+	company=preload("res://company.gd").new()
+	add_child(company)
+	company.begin(cam,style,founders)
+	company.saves.prefix=prefix
+
 func load_settlement(data,prefix):
-	var old=company
-	var fresh=preload("res://company.gd").new()
-	add_child(fresh)
-	fresh.begin(cam,data.style)
-	fresh.saves.prefix=prefix
-	fresh.saves.restore(fresh,data)
+	new_company(data.style,data.get("founders",4),prefix)
+	company.saves.restore(company,data)
 	ui.style=data.style.duplicate()
 	actor.build(ui.style)
-	company=fresh
-	old.leave()
-	old.queue_free()
 	lighting(company.life.hour())
 	company.tell("Settlement loaded")

@@ -110,8 +110,9 @@ func action(op,id):
 		match op:
 			"general":
 				var choices=candidates()
-				general=choices[(choices.find(general)+1)%choices.size()]
+				if choices: general=choices[(choices.find(general)+1)%choices.size()]
 			"lead","delegate":
+				if op=="delegate" and not general: return
 				delegated=op=="delegate"
 				raid.begin(false,true)
 		return
@@ -119,7 +120,7 @@ func action(op,id):
 		"select":
 			if id>=0 and id<4: selected=id
 		"handover":
-			if game.fealty.serving: return
+			if game.fealty.serving or not general: return
 			if not delegated and actors[general].health<=0:
 				game.tell(officer()+" is wounded")
 				return

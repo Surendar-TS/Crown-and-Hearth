@@ -1,20 +1,38 @@
-# Crown & Hearth v1.8.3 • Briarwood Pass
+# Crown & Hearth v2.0.0 • A life of your own
 
-Lead a party of four to six people, build a settlement, recruit up to six soldiers and fight alongside hundreds in this Godot 4 prototype. Tested with Godot 4.7.2, standard edition, Compatibility renderer. No external assets or add-ons are needed.
+Start alone at Briarwood Pass. Earn silver at a market stall, explore the North Road, build a home or take up arms. You can earn Northgate’s highest standing without fighting or recruiting anyone.
 
-This guide covers the playable **v1.8.3** build. The [next proposed milestones](ROADMAP.md#proposed-final-v1x-milestones) focus on making the first day easier to follow and testing longer campaigns. The [long-term roadmap](ROADMAP.md#proposed-milestones-beyond-v1x) starts with a peaceful route to Northgate and a miller’s apprenticeship.
+This single-player Godot prototype includes one camp, a continuous road and an outdoor village. The [medieval life roadmap](ROADMAP.md) covers future plans for professions, crime, family, property and rule. Tested with Godot 4.7.2 standard edition and the Compatibility renderer. The source includes all assets.
 
 ## Start playing
 
-![Edwin on the title screen](docs/v1.8.3/title.png)
+![Start alone, choose a group or follow the guided introduction](docs/v2.0.0/title.png)
 
-**Desktop demo** — Extract the Windows or Linux ZIP and keep the executable and `CrownAndHearth.pck` together. Open CrownAndHearth.exe on Windows or run `./CrownAndHearth.x86_64` on Linux. **F11** toggles fullscreen. **F8** toggles sound.
+**From source** — Extract the source ZIP. In Godot Project Manager, import `project.godot` from the Crown folder. Press F5. The scene looks empty in the editor because the game builds its world at runtime. **F11** toggles fullscreen. **F8** toggles sound.
 
-**Guided first day** takes one party from building a storehouse to earning 21 silver, equipping Edwin and defending the pass. [Follow the short walkthrough](PLAY.md). Choose **End walkthrough** in the top-right menu whenever you want to go your own way. Save with **K**. The guide ends on reload.
+**Start alone** begins with Edwin, one bed, two meals, six portions of berries and 32 silver. **Free play** adds Elsbeth, Aldric and Hugo. **Guided first day** leads the original group through construction, a trade order, equipment and a battle. [Follow the group walkthrough](PLAY.md) or choose **End walkthrough** in the top-right menu. The guide ends on reload.
 
-**Free play** starts at the same camp. You can spend the whole day building, trading or exploring. **Customise Edwin** opens the character workshop. **Load settlement** restores an existing camp.
+**Customise Edwin** changes the protagonist’s appearance. **K** saves your world. **Load settlement** restores it. Use a separate slot when upgrading an older save.
 
-**From source** — In Godot Project Manager, choose **Import** and open `project.godot` from the repository root. Press F5 to play. The world and characters are generated at runtime, so the editor scene looks empty before you press Play.
+## Your first day alone
+
+![Edwin at Briarwood Pass with the first journey suggestion](docs/v2.0.0/alone.png)
+
+**Visit Northgate.** Press **N → Enter village**. Safe passage is on from the start when you begin alone. With a group or older save, choose **N → Enable safe passage** before travelling. Movement still takes time, food and energy. Travel replaces orders and sets duties to Manual. Press Space if paused. Try 2× while walking.
+
+**Open for business.** When you reach town, press **U → My stall** between 08:00 and 19:00. Review the three requests before paying 4 silver for the day. On day one, sell Merrin one prepared meal for 8. You now have **36 silver and one meal**. Bring timber for Odo and stone for Nell, or buy supplies in Market. Check your costs first.
+
+![Northgate stall after selling a meal to Merrin](docs/v2.0.0/stall.png)
+
+Each buyer takes one sale per day. A single item earns 3 silver above the base buying price. Three items sell for three times the base price. The balance shows sales less rent. It excludes what you spent sourcing the goods. Only delivered, unreserved goods count. Customers pay separately from Lina’s trading purse. The stall closes at 19:00. Rent and purchases reset at midnight, and requests repeat every four days. Check tomorrow’s requests when you reopen the tab.
+
+**Work for the reeve.** Ask Alda about **A safe road** at the Guildhall. Ask Merrin for rumours at the Rowan Inn. Open **N** and use **Survey** on each uncharted smoke marker. Wait until the camp appears, then pick the next destination. Visit the lost strongbox for the seal, 12 silver and two meals. Safe passage keeps patrols neutral and their two guarded caches locked.
+
+![Safe passage with both survey destinations](docs/v2.0.0/journal.png)
+
+**Go home Honoured.** Return to Northgate and report the camps for 28 silver. Bring four meals for 18 silver and return the seal for 22. Buy extra meals from Lina if needed. Each job pays once, including if you later fight the patrols. **N → Walk home** returns you to the watchfire. Reassign duties with **J**.
+
+You can stay alone or hire any of the three recruits. At Briarwood, choose **N → End safe passage** to risk ambushes or take Edric’s armed escort. You cannot enable passage during an escort or fight. Camp battles and military service are separate choices.
 
 ## Your first morning
 
@@ -325,9 +343,9 @@ Rank 1 takes 20 XP. The benefit applies only to that companion and stacks with t
 
 Press **U** and choose **March to village** to send the whole company through the gate to the square. This switches everyone to Manual and replaces existing orders. Press Space if already paused. For a paid journey, take Edric’s escort contract in **N** first. The cart stops at the gate. Continue into town with **U**.
 
-Patrols pause the game on contact. Select the Reaver in the enemy list, press P and fight beside your companions. After each victory choose **North Road** and **Enter village** to resume an independent march. On an escort choose **Guard cart**. If you lose, rest in camp before trying again.
+Without safe passage, patrols pause the game on contact. Select the Reaver in the enemy list, press P and fight beside your companions. After each victory choose **North Road** and **Enter village** to resume an independent march. On an escort choose **Guard cart**. If you lose, rest in camp before trying again.
 
-Once a standing companion reaches town, press **U** or click a service label over a resident. The village panel pauses the clock. Use the tabs to change speakers and the question below each portrait to hear their story. **View square** centres the camera. Close with Esc or U to let time pass. The villagers walk to work in the morning, gather at the inn after work and go home at night.
+Once you or a travelling companion reach town, press **U** or click a service label over a resident. The village panel pauses the clock. Use the tabs to change speakers and the question below each portrait to hear their story. **View square** centres the camera. Close with Esc or U to let time pass. The villagers walk to work in the morning, gather at the inn after work and go home at night.
 
 | Place | Hours | What to do |
 | --- | --- | --- |
@@ -335,14 +353,17 @@ Once a standing companion reaches town, press **U** or click a service label ove
 | Rowan Inn | 06:00–23:00 | Ask Merrin about the missing seal to add a waypoint to N. Spend 6 silver on a meal and rest for everyone currently in town, restoring hunger, energy and up to 35 HP each. |
 | Forge | 07:00–19:00 | Buy a permanent pattern from Torsten. Tempered edges add 4 melee damage. Steel arrowheads add 4 ranged damage. Reinforced seams add 8 percentage points of protection to gambesons and mail. These bonuses cover matching equipment across the company, including future recruits. Inspect totals in L. |
 | Market | 08:00–19:00 | Buy or sell timber, stone, meals, bows, gambesons and mail. Lina has a separate purse and stock that reset at midnight. Trade uses your camp storage. M still opens the travelling market. |
+| My stall | 08:00–19:00 | Rent a counter and sell to Merrin, Odo and Nell. See [your first day alone](#your-first-day-alone). |
 
-**Recruitment.** Choose up to two permanent hires from Rowan, Ansel and Sigrid. The personal party limit is six. Soldiers have a separate roster. Sigrid is a sword guard in mail with a buckler. She costs 32 silver before discounts and only joins at the inn. Confirming a tavern hire places the recruit beside the inn. There are no dismissals in this build. Leave a place open for Sigrid if you want her.
+**Recruitment.** You can hire all three of Rowan, Ansel and Sigrid after a solo start, or any two after a group start. The personal party limit is six. Soldiers have a separate roster. Sigrid is a sword guard in mail with a buckler. She costs 32 silver before discounts and only joins at the inn. Confirming a tavern hire places the recruit beside the inn. There are no dismissals in this build. Leave a place open for Sigrid if you want her.
 
-**Reputation.** Clear both patrols for 28 silver, deliver four prepared meals for 18 and recover the seal for 22. Follow any order. Every completed job raises your standing and takes 2 silver off the price of each inn hire and forge pattern. Known unlocks better buying prices, Trusted adds 1 silver per item sold and Honoured gives the best purchase prices. After visiting, you can check job progress in U from the road, even when the guildhall is closed.
+**Reputation.** Map both camps or clear both patrols for 28 silver, deliver four prepared meals for 18 and recover the seal for 22. Follow any order. Every completed job raises your standing and takes 2 silver off the price of each inn hire and forge pattern. Known unlocks better buying prices, Trusted adds 1 silver per item sold and Honoured gives the best purchase prices. After visiting, you can check job progress in U from the road, even when the guildhall is closed.
 
 **Scope.** Northgate has six residents and four speakers. Services use dialogue panels in the outdoor village. The village runs on the camp clock. Rest at the inn is instant. Buildings are scenery with navigation footprints. You can build and harvest in the pass. Return with N and **March home** or take Edric’s return contract.
 
 ## Your first expedition
+
+This walkthrough covers the armed escort. End safe passage at Briarwood first. For peaceful exploration, see [your first day alone](#your-first-day-alone).
 
 1. Press **N** to open the expedition journal. Time stops while you read it. Choose **Accept and march** to meet Edric and escort his cart north. For an independent expedition, use **Scout north** or move your scouts by hand.
 2. Journal march orders select the whole company, cancel current work and set duties to Manual. Escort orders also select Box formation and walking speed. If the game was already paused, press **Space**. Use **WASD** or click the minimap to pan away. **Follow party** tracks your selected group.
@@ -403,7 +424,7 @@ On victory the rack receives one item per fallen or surrendered enemy. The Capta
 
 ## Defend Briarwood Pass
 
-Press **V** and choose **Sound the horn** to start a repeatable raid. The practice raid is available when everyone is in the pass and there is no active escort. The northern patrols engage on contact. Starting the fight wakes sleepers, cancels current orders and leaves all standing duties, packs, delivered supplies and construction progress intact. The company fights from its current position. The game pauses for your opening orders.
+Press **V** and choose **Sound the horn** to start a repeatable raid. The practice raid is available when everyone is in the pass and there is no active escort. Northern patrols engage on contact unless safe passage is active. Starting the fight wakes sleepers, cancels current orders and leaves all standing duties, packs, delivered supplies and construction progress intact. The company fights from its current position. The game pauses for your opening orders.
 
 1. Click an enemy row to direct companions. Press P to fight and P again to pause. Try ½× for a slower battle.
 2. Watch the little gold bars under the health bars. They fill as a fighter prepares to strike. Moving clear before impact can avoid damage. Keep your company close so the front fighter has support. V centres the camera on Edwin.
@@ -435,7 +456,7 @@ Changing a duty replaces current orders. Woodcutters and miners start with autom
 
 ## Saving a settlement
 
-K opens three local slots under the Godot user data folder in files named briarwood_1.dat through briarwood_3.dat. Confirm before overwriting or loading. Saves include the leader look, camera, groups, time, pause, jobs and queues, needs, deliveries, depleted resources, buildings and work in progress. Menus and unplaced previews are transient. The title screen lets you load a camp or start fresh. There is no autosave. You can load v0.5 through v1.8.2 slots. Format 23 adds the siege role, spent provisions, ram travel and swing, gate health, timed relief, capture progress and report. Format 22 saves the oath, service record, pending muster, active call and levy report. Older companies start free of any oath. Format 21 added the temporary field, formation states, command, reserves, return positions and camera. Format 20 introduced service trust, earnings, the current contract, progress, return positions and the lord’s troops. Older companies begin with a clean service record. Format 19 introduced the military roster, wages, equipment, assignments, officers and active deployment. Older saves start with no soldiers. Format 18 introduced the selected group, surrender offers, pursuits and battle reports. Older camp raids use the original three enemies. Format 17 introduced combat roles, active orders and defensive posts. The wheel and unconfirmed targets close on load. Older slots receive default roles. Older battles switch Edwin to direct control while keeping committed attacks. Format 16 introduced stamina, dodge movement, aim, attacks and duels. Opening the ledger releases held controls. The restored date determines the season. Existing v1.3.2 fields retain their deadlines and original yields. Older merchants gain workshop stock and a third order. Saves from before v1.3.2 start with empty production stores and queues. New saves keep crops, snare timers, ingredients, batches and producer assignments. Camps from before v1.3.1 start with basic buildings, empty processed stores and fresh renewal timers on depleted nodes. New saves preserve tier progress, processing orders, targets, stocks and renewal deadlines. Versions before v1.1 keep their world and start with fresh level 1 records. Existing v1.1 records carry over and count toward stories at the next full hour outside combat. The new save format preserves waiting stories and permanent replies. Use a different slot for the first v1.8.3 save to keep the original intact. Pre-armoury saves retain the original melee kits. Pre-market camps start with 32 silver. Saves record personal experience, attributes, focus choices, morale, loyalty, history, daily bonuses and arrow ownership as well as village jobs, reputation, rumours, local goods, upgrades, explored ground, caches, patrol victories, escort progress and field battles. New saves also preserve recruits in order, silver, trader stock and purse, contract progress and the marketplace. They include combatants, HP, targeting, movement, attack timing, first aid, plunder, gear, loot, ammunition and arrows in flight.
+K opens three local slots under the Godot user data folder in files named briarwood_1.dat through briarwood_3.dat. Confirm before overwriting or loading. Saves include the leader look, camera, groups, time, pause, jobs and queues, needs, deliveries, depleted resources, buildings and work in progress. Menus and unplaced previews are transient. The title screen lets you load a camp or start fresh. There is no autosave. The reader accepts formats 5–24. Format 24 adds the starting roster size, safe passage, stall rent and daily sales. Earlier saves keep their original group and patrol behaviour. Format 23 added the siege role, spent provisions, ram travel and swing, gate health, timed relief, capture progress and report. Format 22 saves the oath, service record, pending muster, active call and levy report. Older companies start free of any oath. Format 21 added the temporary field, formation states, command, reserves, return positions and camera. Format 20 introduced service trust, earnings, the current contract, progress, return positions and the lord’s troops. Older companies begin with a clean service record. Format 19 introduced the military roster, wages, equipment, assignments, officers and active deployment. Older saves start with no soldiers. Format 18 introduced the selected group, surrender offers, pursuits and battle reports. Older camp raids use the original three enemies. Format 17 introduced combat roles, active orders and defensive posts. The wheel and unconfirmed targets close on load. Older slots receive default roles. Older battles switch Edwin to direct control while keeping committed attacks. Format 16 introduced stamina, dodge movement, aim, attacks and duels. Opening the ledger releases held controls. The restored date determines the season. Existing v1.3.2 fields retain their deadlines and original yields. Older merchants gain workshop stock and a third order. Saves from before v1.3.2 start with empty production stores and queues. New saves keep crops, snare timers, ingredients, batches and producer assignments. Camps from before v1.3.1 start with basic buildings, empty processed stores and fresh renewal timers on depleted nodes. New saves preserve tier progress, processing orders, targets, stocks and renewal deadlines. Versions before v1.1 keep their world and start with fresh level 1 records. Existing v1.1 records carry over and count toward stories at the next full hour outside combat. The new save format preserves waiting stories and permanent replies. Use a different slot for the first v2.0.0 save to keep the original intact. Pre-armoury saves retain the original melee kits. Pre-market camps start with 32 silver. Saves record personal experience, attributes, focus choices, morale, loyalty, history, daily bonuses and arrow ownership as well as village jobs, reputation, rumours, local goods, upgrades, explored ground, caches, patrol victories, escort progress and field battles. New saves also preserve recruits in order, silver, trader stock and purse, contract progress and the marketplace. They include combatants, HP, targeting, movement, attack timing, first aid, plunder, gear, loot, ammunition and arrows in flight.
 
 ## Build your first storehouse
 
@@ -528,9 +549,10 @@ Press C and use Body, Hair, Attire or Gear. P opens the four reference outfits. 
 
 ## Verification
 
-After importing, run these commands from the project folder with the Godot executable on your PATH. The twenty-three graphical tests need a graphical display.
+After importing, run these commands from the project folder with the Godot executable on your PATH. The twenty-four graphical tests need a graphical display.
 
 ```
+godot --headless --script res://tests/life.gd
 godot --headless --script res://tests/routes.gd
 godot --headless --script res://tests/resources.gd
 godot --headless --script res://tests/settlement.gd
@@ -553,6 +575,7 @@ godot --headless --script res://tests/stories.gd
 godot --headless --script res://tests/foundations.gd
 godot --headless --script res://tests/production.gd
 godot --headless --script res://tests/seasons.gd
+godot --resolution 1440x900 --script res://tests/life_controls.gd
 godot --resolution 1440x900 --script res://tests/demo.gd
 godot --resolution 1440x900 --script res://tests/seasons_controls.gd
 godot --resolution 1440x900 --script res://tests/production_controls.gd

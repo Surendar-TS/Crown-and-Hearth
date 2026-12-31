@@ -37,6 +37,10 @@ func activate(ui,action):
 	var g=ui.stage.company
 	var s=g.saves
 	match action:
+		"solo":
+			if started: return
+			ui.stage.new_company(ui.style,1,s.prefix)
+			enter(ui)
 		"tour":
 			g.hud.camp_ui.guided=true
 			enter(ui)
@@ -118,16 +122,20 @@ func draw(ui):
 		ui.line(1120+side*65,105,1120+side*191,105,ui.EDGE)
 		ui.diamond(1120+side*65,105,4,ui.GOLD)
 	ui.label("Crown & Hearth",833,238,574,51,ui.IVORY,ui.DISPLAY)
-	ui.label("B R I A R W O O D    P A S S",844,283,552,17,ui.GOLD,ui.DISPLAY)
+	ui.label("A   L I F E   O F   Y O U R   O W N",844,283,552,17,ui.GOLD,ui.DISPLAY)
 	if not page:
-		ui.label("Lead your company. Build a home. Choose your battles.",838,344,564,21,ui.MUTED)
-		if started: option(ui,"play","Resume camp",399,true)
-		else: option(ui,"tour","Guided first day",399,true)
-		option(ui,"edit","Customise Edwin",466)
-		option(ui,"load","Load settlement",533)
-		if started: option(ui,"new","New game",600)
-		else: option(ui,"play","Free play",600)
-		option(ui,"quit","Quit",667)
+		ui.label("Travel alone, trade in Northgate or build a home.",838,334,564,22,ui.MUTED)
+		if started:
+			option(ui,"play","Resume camp",369,true)
+			option(ui,"new","New game",436)
+		else:
+			option(ui,"solo","Start alone   ·   Safe passage",369,true)
+			option(ui,"play","Free play   ·   Four travellers",436)
+			option(ui,"tour","Guided first day   ·   Combat",503)
+		var y=503 if started else 570
+		option(ui,"edit","Customise Edwin",y)
+		option(ui,"load","Load settlement",y+67)
+		option(ui,"quit","Quit",y+134)
 	elif page=="load":
 		ui.label("Choose a settlement",850,352,540,24,ui.IVORY,ui.DISPLAY)
 		var s=ui.stage.company.saves
