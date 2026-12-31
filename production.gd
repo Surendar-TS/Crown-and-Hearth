@@ -216,6 +216,16 @@ func action(op,id,shift):
 			var locked=reserved(id,active())
 			orders[id]=clampi(orders[id]+(step if op=="add" else -step),locked,99)
 			if op=="less" and locked and orders[id]==locked: note="Select the worker and press X to release a batch in progress."
+		"page": game.hud.production_panel.page=id
+		"site":
+			var recipe=JOBS[id].site
+			if game.selected and game.work.available(recipe):
+				game.action("clearing")
+				game.action("blueprint/"+str(recipe))
+			else:
+				game.work.toggle("build")
+				game.work.industry=true
+				game.tell("Select builders and check the cost of the "+game.work.RECIPES[recipe].name.to_lower())
 		"build":
 			game.work.toggle("build")
 			game.work.industry=true

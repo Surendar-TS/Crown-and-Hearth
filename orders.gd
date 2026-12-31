@@ -131,12 +131,21 @@ func draw(h):
 func roster(h):
 	var g=h.game
 	var t=g.raid.team
-	h.button("orders",Rect2(26,219,298,40),"Orders   [Hold Tab]",open,16)
+	var span=752.0/(g.members.size()-1)
 	for i in range(1,g.members.size()):
-		var y=265+(i-1)*37
+		var x=449+(i-1)*span
 		var active=i in g.selected
-		var row=Rect2(26,y,298,34)
-		h.panel(row,Color("27332c") if active else h.INK,h.GOLD if active else h.EDGE)
-		h.areas["recipient/"+str(i)]=Rect2(26,y,151,34)
-		h.text_at("%d    %s"%[i+1,g.TITLES[i]],38,y+23,132,19,h.LIGHT if active else h.FADED,h.TEXT,HORIZONTAL_ALIGNMENT_LEFT)
-		h.button("battle_role/"+str(i),Rect2(177,y,147,34),t.NAMES[t.role(i)]+"  ›",false,14)
+		var r=Rect2(x,766,span-7,99)
+		var hit=Rect2(x,766,span-7,62)
+		var m=g.members[i]
+		h.areas["recipient/"+str(i)]=hit
+		h.draw_rect(r,Color("254a47") if active else Color("1c3033"))
+		if active or hit.has_point(g.cursor): h.draw_rect(Rect2(x,766,span-7,2),h.GOLD)
+		var size=40 if span<180 else 49
+		h.draw_texture_rect(h.portraits[i].get_texture(),Rect2(x+4,772,size,size),false)
+		h.text_at(g.TITLES[i],x+size+10,792,span-size-22,18,h.IVORY,h.TEXT,HORIZONTAL_ALIGNMENT_LEFT)
+		var status=g.raid.status(i)
+		if g.raid.is_archer(i) and m.health>0 and status=="Free": status="%d arrows"%g.raid.states[i].ammo
+		h.text_at(status,x+size+10,813,span-size-22,16,h.FADED,h.TEXT,HORIZONTAL_ALIGNMENT_LEFT)
+		h.meter(x+7,820,span-21,m.health,h.REST_COLOR if m.health>=50 else h.RED)
+		h.button("battle_role/"+str(i),Rect2(x+5,831,span-17,30),t.NAMES[t.role(i)]+"   ›",false,14)

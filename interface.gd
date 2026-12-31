@@ -5,16 +5,17 @@ const TEXT = preload("res://fonts/eb-garamond.ttf")
 const GOLD = Color("dbb677")
 const BRIGHT = Color("ffe5a9")
 const IVORY = Color("f5ebd6")
-const MUTED = Color("b9b5a5")
-const EDGE = Color("726344")
-const PANEL = Color("101717")
-const FIELD = Color("1b2221")
+const MUTED = Color("b4c4b8")
+const EDGE = Color("67705c")
+const PANEL = Color("142328")
+const FIELD = Color("253a3c")
 const TABS = ["Body","Hair","Attire","Gear"]
 const ROWS = [["build","face","mark","skin","eyes"],["cut","beard","brow","hair"],["garb","cape","boots","cloth","dye"],["hat","belt","weapon","hands"]]
 const NAMES = {"build":"Build","face":"Face shape","mark":"Distinguishing marks","skin":"Skin tone","eyes":"Eye colour","cut":"Hairstyle","brow":"Eyebrows","hair":"Hair colour","beard":"Facial hair","garb":"Clothing","cape":"Cloak","cloth":"Tunic colour","dye":"Cloak & cap colour","boots":"Footwear","hat":"Headwear","belt":"Belt","weapon":"Sidearm","hands":"Hands"}
 const PATH = "user://character.json"
 var style = Figure.DEFAULT.duplicate()
 const Studies=preload("res://studies.gd")
+var title=preload("res://title.gd").new()
 var gallery=false
 var company_mode=false
 var tab = 0
@@ -59,6 +60,9 @@ func say(message):
 	timer = 2.2
 
 func _process(delta):
+	if title.visible:
+		title.elapsed+=delta
+		queue_redraw()
 	if timer>0:
 		timer-=delta
 		if timer<=0:
@@ -71,10 +75,12 @@ func apply(action):
 	var step = int(fields[1]) if fields.size()>1 else 0
 	notice=""
 	match key:
+		"menu": title.open(self)
 		"company":
 			holding=false
 			company_mode = not company_mode
 			stage.show_company(company_mode)
+			if company_mode: title.started=true
 		"gallery","pick":
 			gallery = not gallery
 			if key=="pick":
@@ -101,7 +107,7 @@ func apply(action):
 			if file:
 				file.store_string(JSON.stringify(style,"  "))
 				file.close()
-				say("Character saved")
+				say("Default look saved for new camps")
 			else:
 				say("Could not save character")
 		_:
@@ -119,11 +125,27 @@ func apply(action):
 	queue_redraw()
 
 func _input(e):
+	if e is InputEventKey and e.pressed and not e.echo:
+		if e.keycode==KEY_F11:
+			var window=get_window()
+			window.mode=Window.MODE_WINDOWED if window.mode==Window.MODE_FULLSCREEN else Window.MODE_FULLSCREEN
+			return
+		if e.keycode==KEY_F8 and stage.feedback:
+			stage.feedback.toggle()
+			if company_mode: stage.company.tell("Sound off" if stage.feedback.muted else "Sound on")
+			return
+	if e is InputEventMouseButton and e.pressed and e.button_index==MOUSE_BUTTON_LEFT and stage.feedback:
+		var hit=stage.company.hud.hit(e.position) if company_mode else at_point(e.position)
+		if hit and not hit.ends_with("-bg"): stage.feedback.click()
+	if title.visible:
+		title.input(self,e)
+		return
 	if company_mode:
 		stage.company.input_event(e)
 		return
-	if e is InputEventKey and e.pressed and not e.echo and not gallery and e.keycode==KEY_C:
-		apply("company")
+	if e is InputEventKey and e.pressed and not e.echo and not gallery and e.keycode in [KEY_C,KEY_ESCAPE]:
+		if title.started: apply("company")
+		else: title.open(self)
 		return
 	if e is InputEventKey and e.pressed:
 		if e.keycode==KEY_P or (gallery and e.keycode==KEY_ESCAPE):
@@ -258,6 +280,9 @@ func row(key,y):
 
 func _draw():
 	regions.clear()
+	if title.visible:
+		title.draw(self)
+		return
 	if company_mode:
 		return
 	symbol("crest",65,60,GOLD)
@@ -266,10 +291,10 @@ func _draw():
 		draw_gallery()
 		return
 	var company_button=Rect2(518,38,166,46)
-	var active=region("company",company_button)
+	var active=region("company" if title.started else "menu",company_button)
 	frame(company_button,Color("121b1be6"),GOLD if active else EDGE)
 	symbol("field",544,61,GOLD,0.78)
-	label("Company",558,68,115,18,BRIGHT if active else GOLD,DISPLAY)
+	label("To camp   [C]" if title.started else "Main menu",552,68,127,16,BRIGHT if active else GOLD,DISPLAY)
 	var presets_button=Rect2(698,38,146,46)
 	var presets_hot=region("gallery",presets_button)
 	frame(presets_button,Color("121b1be6"),GOLD if presets_hot else EDGE)
@@ -286,7 +311,8 @@ func _draw():
 			line(x,y+d*42,x,y,GOLD)
 			line(x,y,x+k*42,y,GOLD)
 			diamond(x+k*7,y+d*7,4,GOLD)
-	label("Character Creator",880,108,500,34,IVORY,DISPLAY)
+	label("Edwin",880,89,500,29,IVORY,DISPLAY)
+	label("Appearance only   ·   Equip fighting gear in the armoury",898,118,464,18,MUTED)
 	split(134)
 	for i in 4:
 		var r=Rect2(919+i*107,156,101,77)
@@ -294,7 +320,7 @@ func _draw():
 		var x=r.get_center().x
 		var c=BRIGHT if i==tab else (GOLD if hot else MUTED)
 		if hot or tab==i:
-			frame(r,Color("302d22"),EDGE)
+			frame(r,Color("215954"),EDGE)
 			line(x-49,232,x+49,232,GOLD,2)
 			diamond(x,232,4,GOLD)
 		symbol(TABS[i],x,181,c,0.98)
@@ -320,7 +346,7 @@ func _draw():
 	hot=region("save",r)
 	frame(r,BRIGHT if hot else GOLD,BRIGHT)
 	draw_rect(r.grow(-4),Color("91713f"),false,1)
-	label("Save Character",1141,810,200,17,PANEL,DISPLAY)
+	label("Save default look",1141,810,200,20,PANEL)
 	for i in 3:
 		r=Rect2(47,612+i*61,52,52)
 		hot=region("view/"+str(i),r)

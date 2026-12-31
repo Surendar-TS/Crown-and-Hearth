@@ -442,6 +442,9 @@ func action(id,shift=false,double=false):
 	if raid.active and parts[0] in ["records","stories","record","village","town","trail","market","gear","editor","build","packs","jobs","deposit","cook","rest","role","works","production","batch","catalogue","almanac","military","troop","service","sign_service","field"]:
 		tell("Camp duties resume after the raid")
 		return
+	# A world click can arrive before the first redraw after Space.
+	if raid.debrief and parts[0] in ["resume","pause","speed","recover"]:
+		hud.areas.clear()
 	if raid.active and parts[0] in ["pause","help","saves"]:
 		raid.player.release_inputs()
 		if parts[0]!="pause": orders.cancel()
@@ -520,8 +523,12 @@ func action(id,shift=false,double=false):
 			dragging=false
 			gear.who=selected[0] if selected.size()==1 else 3
 			gear.note=""
+			hud.gear_item=gear.kits[gear.who].weapon
 			work.toggle("gear")
 			hud.show_outfit()
+		"item":
+			hud.gear_item=index
+			gear.note=""
 		"inspect":
 			gear.who=index
 			gear.note=""
@@ -549,6 +556,7 @@ func action(id,shift=false,double=false):
 			raid.debrief=false
 			action("camp")
 			action("jobs")
+			tell("Send wounded companions to sleep. Press Space to resume time.")
 		"guard": raid.command(-1,true)
 		"attack": raid.command(index)
 		"unit":
@@ -715,7 +723,7 @@ func input_event(e):
 		if e is InputEventMouseMotion: cursor=e.position
 		if e is InputEventMouseButton and e.pressed and e.button_index==MOUSE_BUTTON_LEFT:
 			var item=hud.hit(e.position)
-			if item.get_slice("/",0) in ["close","wear","store","craft","inspect","spin_kit"]: action(item)
+			if item.get_slice("/",0) in ["close","wear","store","craft","inspect","spin_kit","item","market"]: action(item)
 		return
 	if work.panel in ["saves","raid"]:
 		if e is InputEventKey and e.pressed and (e.keycode==KEY_ESCAPE or e.keycode==(KEY_K if work.panel=="saves" else KEY_V)):

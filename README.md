@@ -1,18 +1,26 @@
-# Crown & Hearth v1.8.2 • Life at camp
+# Crown & Hearth v1.8.3 • Briarwood Pass
 
 Lead a party of four to six people, build a settlement, recruit up to six soldiers and fight alongside hundreds in this Godot 4 prototype. Tested with Godot 4.7.2, standard edition, Compatibility renderer. No external assets or add-ons are needed.
 
-The [project roadmap](ROADMAP.md) covers the long-term vision for a medieval life simulation where combat is optional, and the current focus on making the existing activities fit together. This guide covers the playable v1.8.2 build.
+The [project roadmap](ROADMAP.md) covers the long-term vision for a medieval life simulation where combat is optional, and the current focus on making the existing activities fit together. This guide covers the playable v1.8.3 build.
 
 ## Start playing
 
-In Godot Project Manager, choose **Import** and open `project.godot` from the repository root. Press F5 to play. The world and characters are generated at runtime, so the editor scene looks empty before you press Play.
+![Edwin on the title screen](docs/v1.8.3/title.png)
+
+**Desktop demo** — Extract the Windows or Linux ZIP and keep the executable and `CrownAndHearth.pck` together. Open CrownAndHearth.exe on Windows or run `./CrownAndHearth.x86_64` on Linux. **F11** toggles fullscreen. **F8** toggles sound.
+
+**Guided first day** takes one party from building a storehouse to earning 21 silver, equipping Edwin and defending the pass. [Follow the short walkthrough](PLAY.md). Choose **End walkthrough** in the top-right menu whenever you want to go your own way. Save with **K**. The guide ends on reload.
+
+**Free play** starts at the same camp. You can spend the whole day building, trading or exploring. **Customise Edwin** opens the character workshop. **Load settlement** restores an existing camp.
+
+**From source** — In Godot Project Manager, choose **Import** and open `project.godot` from the repository root. Press F5 to play. The world and characters are generated at runtime, so the editor scene looks empty before you press Play.
 
 ## Your first morning
 
-![Four companions at Briarwood Pass with the camp guide and supply counts](docs/v1.8.2/camp.png)
+![Four companions at Briarwood Pass with the camp guide and supply counts](docs/v1.8.3/start.png)
 
-Your four companions start together at Briarwood Pass. They can already work, eat and make deliveries. Try a storehouse to shorten hauling trips, or collapse **Camp guide** and take your own route.
+In free play, your four companions start together at Briarwood Pass. They can already work, eat and make deliveries. Try a storehouse to shorten hauling trips, or collapse **Camp guide** and take your own route.
 
 1. Click **Gather timber**. Your selected people walk to a pine and bring their loads back. **View workers** shows where they are. When six timber reach storage, click **Mine stone**.
 2. With six timber and four stone delivered, click **Choose a site**. Move the preview to open ground near the centre of the clearing. Click when it turns green. The builders start work. Press **X** to stop them and use **Resume building** to continue.
@@ -32,7 +40,7 @@ The guide is optional. Gathering and construction buttons give real orders to th
 
 Opening a menu pauses time while you choose. Esc dismisses the current layer. The clock runs in Build, Duties, Production and Packs unless you pause it yourself. Click the crest at top left to look at camp, or click **Focus** to find the selected people. The minimap is at bottom right. Click the formation beside the portraits to change pace or formation.
 
-See the [interface comparisons and playtest notes](HANDOFF-v1.8.2.md).
+See the [demo screenshots and test notes](HANDOFF-v1.8.3.md).
 
 ## Siege of Thornwatch Gate
 
@@ -180,7 +188,7 @@ Click a name or portrait to select one companion. Shift-click to change the grou
 | Hold here (Z) | Brace in place and fight within reach. |
 | Fight freely (X) | Cancel orders and return to individual roles. |
 
-Click the **role beside a name** to cycle it. A **Fighter** engages nearby enemies. A **Guard** prioritises threats to Edwin. A **Medic** moves to revive nearby allies when both ends of the rescue look safe. A **Marksman** with a bow steps back between shots when crowded. Roles persist across battles and leave equipment and camp duties unchanged.
+Click the **role below a companion’s name** on the bottom strip to cycle it. A **Fighter** engages nearby enemies. A **Guard** prioritises threats to Edwin. A **Medic** moves to revive nearby allies when both ends of the rescue look safe. A **Marksman** with a bow steps back between shots when crowded. Roles persist across battles and leave equipment and camp duties unchanged.
 
 In free combat, any available companion can rescue Edwin. Helpers consider him first and only one person tends each casualty. A move, attack or defensive order takes priority over an automatic rescue. Use **Help wounded** to send someone into danger, or **Ctrl + right-click** a specific casualty who still needs help.
 
@@ -234,8 +242,8 @@ Each farm upgrade saves one game hour. Tier III winter vegetables take six hours
 For a first spring harvest, grow vegetables and make stew. You only need **3 timber and 1 stone** delivered to camp.
 
 1. Select a builder. Press **B**, choose **Workshops** and place a **Farm** in the clearing. Keep the road clear. Press R to rotate the preview.
-2. Open **Production [Y]**. Click a companion’s name to give them the **Producer** duty. Changing duties cancels that person’s current orders, so let the builder finish first or choose someone else. Click their name again to return them to Manual.
-3. Click **+** once beside **Plant vegetables** and once beside **Vegetable stew**. The producer plants the field, waits five game hours, harvests three vegetables and cooks two at the watchfire. That makes three meals and leaves one vegetable. Use **8×** to watch the crop grow. Press Space to pause while planning.
+2. Open **Production [Y]**. Choose **Fields & hunting**, **Food & milling** or **Leatherwork**. Missing workplaces and ingredients link to the corresponding building or recipe. Click a companion’s name to give them the **Producer** duty. Changing duties cancels that person’s current orders, so let the builder finish first or choose someone else. Click their name again to return them to Manual.
+3. Click **+** once beside **Plant vegetables**. Switch to **Food & milling** and click **+** once beside **Vegetable stew**. The producer plants the field, waits five game hours, harvests three vegetables and cooks two at the watchfire. That makes three meals and leaves one vegetable. Use **8×** to watch the crop grow. Press Space to pause while planning.
 4. For bread, add a **Windmill** and **Bakery**. Queue one **Sow wheat**, two **Mill flour** and two **Bake bread** batches. One spring harvest yields four wheat, enough for ten meals. With a single field, planting waits until the previous crop is harvested.
 
 Use **+** and **−** for one batch or Shift-click for five. Each row holds up to 99 batches including work underway. A producer harvests ripe fields first, then cycles through orders and skips any that lack ingredients or a free workplace. Different people can work at different sites simultaneously. If a producer is interrupted, the unfinished batch stays on the list. To cancel it, stop the assigned worker with **X** and lower the quantity before another producer takes it. Sown crops remain in the ground until harvested or demolished.
@@ -368,14 +376,14 @@ M opens the market from anywhere outside a raid. You can also click the silver c
 In a new camp, Hugo carries a hunting bow and has an axe and buckler in his pack. Aldric wears mail. Edwin and Aldric carry swords and Elsbeth has a short blade. All three melee fighters have bucklers. The rack holds a spare bow and a gambeson.
 
 1. Press **L** to open Gear. The world pauses. Click a portrait or use 1–6. The arrows beside the preview rotate the character.
-2. Select Elsbeth and click **Take** beside Hunting bow, then Gambeson. She now joins Hugo as a second archer. Her short blade and buckler stay in her pack.
+2. Select Elsbeth, choose **Hunting bow** and click **Take & equip**. Repeat with **Gambeson**. She now joins Hugo as a second archer. Her short blade and buckler stay in her pack.
 3. Close with L or Esc. Press **V**. Choose Raiders and click the third raider button to change Cutthroat to Bowman. Choose Sound the horn.
 4. Click the Reaver row to focus companion attacks. Press P and move Edwin into the fight. Watch the arrows fly and the quiver marks beneath the health bars empty. Pause and select your two archers if you want to redirect their shots while the melee fighters hold the line.
 5. Accept surrender or down all three to recover three items. Open L after the encounter to issue them. A defeat awards no loot.
 
 ## Equipment and crafting
 
-Pack counts include worn items. Gear has its own inventory separate from the four resource spaces in I. **Take** transfers a rack item to the selected companion and equips it. **Equip** switches to a piece already in their pack. **Rack** returns a spare, shield or armour piece to the shared rack. Switch weapons before returning the current one. Equipping a bow automatically stows a buckler. Switching back to melee equips an owned buckler.
+Pack counts include worn items. Gear has its own inventory separate from the four resource spaces in I. Choose an item to see its actions and crafting costs. **Buy missing supplies** opens the market when available. Return to see the same companion and item. **Take & equip** transfers a rack item to the selected companion and equips it. **Equip** switches to a piece already in their pack. **Return to rack** returns a spare, shield or armour piece to the shared rack. Switch weapons before returning the current one. Equipping a bow automatically stows a buckler. Switching back to melee equips an owned buckler.
 
 **Craft** spends delivered materials immediately, adds one piece to the rack and updates the stockpile. The highlighted companion gets Smithing XP. The price shown includes their Smithing discounts. The table below gives base costs and weapon values. Crafting uses camp stock without another building or a worker queue. Crafting, gear transfers and the creator are unavailable during a raid. Gear changes apply to the field model and carry over when editing Edwin.
 
@@ -427,7 +435,7 @@ Changing a duty replaces current orders. Woodcutters and miners start with autom
 
 ## Saving a settlement
 
-K opens three local slots under the Godot user data folder in files named briarwood_1.dat through briarwood_3.dat. Confirm before overwriting or loading. Saves include the leader look, camera, groups, time, pause, jobs and queues, needs, deliveries, depleted resources, buildings and work in progress. Menus and unplaced previews are transient. A fresh launch starts a new camp until you load a slot. There is no autosave. You can load v0.5 through v1.8.1 slots. Format 23 adds the siege role, spent provisions, ram travel and swing, gate health, timed relief, capture progress and report. Format 22 saves the oath, service record, pending muster, active call and levy report. Older companies start free of any oath. Format 21 added the temporary field, formation states, command, reserves, return positions and camera. Format 20 introduced service trust, earnings, the current contract, progress, return positions and the lord’s troops. Older companies begin with a clean service record. Format 19 introduced the military roster, wages, equipment, assignments, officers and active deployment. Older saves start with no soldiers. Format 18 introduced the selected group, surrender offers, pursuits and battle reports. Older camp raids use the original three enemies. Format 17 introduced combat roles, active orders and defensive posts. The wheel and unconfirmed targets close on load. Older slots receive default roles. Older battles switch Edwin to direct control while keeping committed attacks. Format 16 introduced stamina, dodge movement, aim, attacks and duels. Opening the ledger releases held controls. The restored date determines the season. Existing v1.3.2 fields retain their deadlines and original yields. Older merchants gain workshop stock and a third order. Saves from before v1.3.2 start with empty production stores and queues. New saves keep crops, snare timers, ingredients, batches and producer assignments. Camps from before v1.3.1 start with basic buildings, empty processed stores and fresh renewal timers on depleted nodes. New saves preserve tier progress, processing orders, targets, stocks and renewal deadlines. Versions before v1.1 keep their world and start with fresh level 1 records. Existing v1.1 records carry over and count toward stories at the next full hour outside combat. The new save format preserves waiting stories and permanent replies. Use a different slot for the first v1.8.2 save to keep the original intact. Pre-armoury saves retain the original melee kits. Pre-market camps start with 32 silver. Saves record personal experience, attributes, focus choices, morale, loyalty, history, daily bonuses and arrow ownership as well as village jobs, reputation, rumours, local goods, upgrades, explored ground, caches, patrol victories, escort progress and field battles. New saves also preserve recruits in order, silver, trader stock and purse, contract progress and the marketplace. They include combatants, HP, targeting, movement, attack timing, first aid, plunder, gear, loot, ammunition and arrows in flight.
+K opens three local slots under the Godot user data folder in files named briarwood_1.dat through briarwood_3.dat. Confirm before overwriting or loading. Saves include the leader look, camera, groups, time, pause, jobs and queues, needs, deliveries, depleted resources, buildings and work in progress. Menus and unplaced previews are transient. The title screen lets you load a camp or start fresh. There is no autosave. You can load v0.5 through v1.8.2 slots. Format 23 adds the siege role, spent provisions, ram travel and swing, gate health, timed relief, capture progress and report. Format 22 saves the oath, service record, pending muster, active call and levy report. Older companies start free of any oath. Format 21 added the temporary field, formation states, command, reserves, return positions and camera. Format 20 introduced service trust, earnings, the current contract, progress, return positions and the lord’s troops. Older companies begin with a clean service record. Format 19 introduced the military roster, wages, equipment, assignments, officers and active deployment. Older saves start with no soldiers. Format 18 introduced the selected group, surrender offers, pursuits and battle reports. Older camp raids use the original three enemies. Format 17 introduced combat roles, active orders and defensive posts. The wheel and unconfirmed targets close on load. Older slots receive default roles. Older battles switch Edwin to direct control while keeping committed attacks. Format 16 introduced stamina, dodge movement, aim, attacks and duels. Opening the ledger releases held controls. The restored date determines the season. Existing v1.3.2 fields retain their deadlines and original yields. Older merchants gain workshop stock and a third order. Saves from before v1.3.2 start with empty production stores and queues. New saves keep crops, snare timers, ingredients, batches and producer assignments. Camps from before v1.3.1 start with basic buildings, empty processed stores and fresh renewal timers on depleted nodes. New saves preserve tier progress, processing orders, targets, stocks and renewal deadlines. Versions before v1.1 keep their world and start with fresh level 1 records. Existing v1.1 records carry over and count toward stories at the next full hour outside combat. The new save format preserves waiting stories and permanent replies. Use a different slot for the first v1.8.3 save to keep the original intact. Pre-armoury saves retain the original melee kits. Pre-market camps start with 32 silver. Saves record personal experience, attributes, focus choices, morale, loyalty, history, daily bonuses and arrow ownership as well as village jobs, reputation, rumours, local goods, upgrades, explored ground, caches, patrol victories, escort progress and field battles. New saves also preserve recruits in order, silver, trader stock and purse, contract progress and the marketplace. They include combatants, HP, targeting, movement, attack timing, first aid, plunder, gear, loot, ammunition and arrows in flight.
 
 ## Build your first storehouse
 
@@ -498,7 +506,7 @@ The dotted lines show the current route and links between queued destinations. A
 
 Press C and use Body, Hair, Attire or Gear. P opens the four reference outfits. Drag to rotate, scroll to zoom and use 1–3 for full, portrait or overhead views. R randomizes the look. Switching hairstyles uncovers the head. Choosing a cloak colour adds a short cloak if neither cap nor cloak was visible.
 
-Returning to Company applies the appearance to Edwin and keeps existing orders. Save Character or S writes a single appearance slot to user://character.json for the next launch. This is shared with the earlier workshop. Save replaces the previous appearance. Use K in Company mode for a full settlement save. Loading a settlement restores its leader without overwriting the separate character file.
+**C** returns to the main menu before you start. In a running game, **To camp** applies the appearance to Edwin and keeps existing orders. **Save default look** or S writes a single appearance slot to user://character.json for the next launch. This is shared with the earlier workshop. Save replaces the previous appearance. Use K in Company mode for a full settlement save. Loading a settlement restores its leader without overwriting the separate character file.
 
 ## Technical notes
 
@@ -506,7 +514,7 @@ Returning to Company applies the appearance to Edwin and keeps existing orders. 
 - production.gd manages fields, snares, station reservations, queues and outputs. production_panel.gd draws the order screen and production_art.gd builds the five workshop meshes.
 - labour.gd coordinates work, inventory transfers and construction. craft.gd creates tools, baskets, a storage rack, building stages and lights. Gathering nodes and buildings use the same obstacles as navigation. Depleted nodes leave a stump or rubble behind.
 
-- workshop.gd switches between the game and the original creator. The layout uses 1440 by 900 design coordinates, scaled to the window.
+- demo.tscn opens the title over the character workshop. workshop.gd switches between the game and creator. The layout uses 1440 by 900 design coordinates, scaled to the window.
 - figure.gd and builder.gd generate the meshes in centimetres. marcher.gd generates a 13-bone Skeleton3D with vertex weights and procedural idle, walking and running motion.
 - road.gd defines scenery and obstacle footprints. trails.gd manages a 25 cm A* grid with diagonal corner checks. company.gd manages destination assignment, queues, crowd movement and the tactical camera. company_hud.gd renders portraits, the map and the controls.
 - fealty.gd tracks the oath, calls, muster costs, authority and favour.
@@ -520,7 +528,7 @@ Returning to Company applies the appearance to Edwin and keeps existing orders. 
 
 ## Verification
 
-After importing, run these commands from the project folder with the Godot executable on your PATH. The twenty-two controls tests need a graphical display.
+After importing, run these commands from the project folder with the Godot executable on your PATH. The twenty-three graphical tests need a graphical display.
 
 ```
 godot --headless --script res://tests/routes.gd
@@ -545,6 +553,7 @@ godot --headless --script res://tests/stories.gd
 godot --headless --script res://tests/foundations.gd
 godot --headless --script res://tests/production.gd
 godot --headless --script res://tests/seasons.gd
+godot --resolution 1440x900 --script res://tests/demo.gd
 godot --resolution 1440x900 --script res://tests/seasons_controls.gd
 godot --resolution 1440x900 --script res://tests/production_controls.gd
 godot --resolution 1440x900 --script res://tests/foundations_controls.gd

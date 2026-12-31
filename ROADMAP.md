@@ -2,13 +2,13 @@
 
 **You play one person. You can live a full life without fighting a single battle.** If you do take up arms, you can serve in someone else's ranks, command an army or hand your banner to a trusted general and fight beside old friends.
 
-The current [v1.8.2 player guide](README.md) covers combat through the [Siege of Thornwatch Gate](README.md#siege-of-thornwatch-gate). Controls, balance and battle sizes need playtesting.
+The current [v1.8.3 player guide](README.md) covers combat through the [Siege of Thornwatch Gate](README.md#siege-of-thornwatch-gate). Controls, balance and battle sizes need playtesting.
 
 ## Current priority • Make the existing game easier to play
 
 **Keep new content on hold, including cavalry.** Follow one party from its [first morning](README.md#your-first-morning) through work, trade, travel and a return to camp. Look for unclear choices, screens that lose the player’s place and actions whose consequences are hard to see. Fix those before expanding the world or combat.
 
-The [v1.8.2 interface pass](HANDOFF-v1.8.2.md) starts with navigation, work assignments and construction. In the next playtest, check whether a first-time player can meet a need, find paid work, deliver an order and recover from an encounter without consulting the keyboard chart. Record where the player hesitates. Review the dense production, equipment and battle screens next.
+The [Briarwood Pass demo](HANDOFF-v1.8.3.md) connects the [camp interface](HANDOFF-v1.8.2.md) to trade, the armoury, battle, recovery and production. For the next playtest, watch someone try **Guided first day** without coaching. Can they place storage, fill Bridge repairs, equip Edwin and return from a fight? Then try free play. Check whether they can clear a blocked recipe, find the North Road and return to the same camp. Record hesitation, lost context, hard-to-read text and confusing outcomes. Check combat visibility, sound and pacing on real hardware.
 
 ## The world beyond v1.x
 
