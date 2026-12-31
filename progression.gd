@@ -180,7 +180,7 @@ func rescue(i,j):
 func aftermath(won):
 	var field=game.trail.battle
 	var place=game.trail.TITLES[field] if field>=0 else "Briarwood Pass"
-	if game.field.active: place="Briar Meadow"
+	if game.field.active: place="Thornwatch Gate" if game.field.siege else "Briar Meadow"
 	for i in records.size():
 		if game.raid.duel and i!=0: continue
 		var down=game.members[i].health<=0

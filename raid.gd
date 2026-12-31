@@ -120,6 +120,7 @@ func begin(solo=false,large=false):
 	game.gear.spoils.clear()
 	result=""
 	game.fealty.report=""
+	game.field.siege_report=""
 	debrief=false
 	report=""
 	plunder=0
@@ -135,6 +136,9 @@ func begin(solo=false,large=false):
 	player=Personal.new(self)
 	if large:
 		game.action("all")
+		if game.field.siege:
+			game.tell(game.field.siege.objective()+"   •   Ctrl + 1–4 selects a line")
+			return
 		game.tell(game.fealty.orders() if game.fealty.serving else "Break their formations   •   Ctrl + 1–4 selects a line")
 		return
 	game.distance=850 if duel else (1500 if foes.size()>3 or game.military.actors else 1250)
@@ -491,6 +495,7 @@ func capture():
 	data.skirmish=skirmish.capture()
 	data.duel=duel
 	data.roles=team.roles.duplicate()
+	if game.field.siege_report: data.siege_report=game.field.siege_report
 	if game.field.active: data.field=game.field.capture()
 	if active: data.player=game.saves.values(player,Personal.SAVE)
 	for b in foes:
@@ -501,6 +506,7 @@ func restore(data,saved_muster=null,saved_service=null):
 	if data.has("skirmish"): skirmish.restore(data.skirmish)
 	team.roles=data.get("roles",team.DEFAULTS).duplicate()
 	enemy_bow=data.get("enemy_bow",false)
+	game.field.siege_report=data.get("siege_report","")
 	result=data.result
 	debrief=data.get("debrief",false)
 	report=data.report

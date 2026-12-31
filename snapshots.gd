@@ -1,7 +1,7 @@
 extends RefCounted
 ## A slot contains values only. Rebind jobs by kind and map position after
 ## regenerating terrain, completed facilities and navigation footprints.
-const VERSION=22
+const VERSION=23
 const Fealty=preload("res://fealty.gd")
 const Service=preload("res://service.gd")
 const Skirmish=preload("res://skirmish.gd")
@@ -48,6 +48,7 @@ func capture(g):
 	data.production=values(g.production,Production.SAVE)
 	data.label=g.life.stamp()+"    •    "
 	if g.fealty.serving: data.label+="Levy   •   "+g.fealty.summons()
+	elif g.field.siege: data.label+=g.field.siege.title()
 	elif g.raid.active: data.label+="Briar Meadow" if g.field.active else "Raid in progress"
 	else: data.label+="%d people    •    %d silver"%[g.members.size(),g.market.silver]
 	data.style=g.styles[0]
@@ -151,7 +152,7 @@ func read_slot(i):
 	hash.update(payload)
 	if hash.finish()!=digest: return null
 	var data=bytes_to_var(payload)
-	if not data is Dictionary or data.get("version") not in [5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,VERSION]: return null
+	if not data is Dictionary or data.get("version") not in [5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,VERSION]: return null
 	if data.version>=17 and not preload("res://companions.gd").valid(data.get("battle")): return null
 	if data.version>=10:
 		if not data.has("village") or not preload("res://village.gd").valid(data.village): return null
@@ -162,6 +163,7 @@ func read_slot(i):
 		if data.trail.battle not in [-1,0,1] or data.trail.legs not in [0,1,2]: return null
 		if data.trail.charted.size()!=3 or data.trail.cleared.size()!=2 or data.trail.opened.size()!=3: return null
 	if data.version>=6 and not data.get("battle") is Dictionary: return null
+	if data.version>=23 and not data.battle.get("siege_report","") is String: return null
 	if data.version>=18:
 		if not Skirmish.valid(data.battle,data.trail.battle): return null
 		if data.battle.skirmish.phase==Skirmish.OFFER and not data.get("paused",false): return null

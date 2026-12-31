@@ -331,7 +331,10 @@ func guide():
 		rows[15]=["Formation orders","Right panel under your lines"]
 		rows[19]=["Call reserves","Arrive after four seconds"]
 		rows[20]=["Rally / hand over","Right panel, while leading"]
-		if game.fealty.serving:
+		if game.field.siege:
+			rows[19]=["Capture the ring","Outnumber guards for 4 s"]
+			rows[20]=["Defending relief",game.field.siege.captain()+" arrives at 20 s"]
+		elif game.fealty.serving:
 			rows[19]=["Reserve","Called by Lord Harland"]
 			rows[20]=["Your formations","Levy and Bows" if game.field.commands(2) else "Levy"]
 	for i in rows.size():
@@ -1034,6 +1037,7 @@ func battle_choice():
 	else:
 		var cost="Meals lost at the stockpile    •    %d"%mini(3,game.life.meals)
 		if game.fealty.serving: cost="−1 favour. The levy stands down. Provisions are spent."
+		elif game.field.siege: cost="Both hosts stand down. Siege provisions stay spent."
 		elif game.field.active: cost="Both hosts will stand down. Your camp supplies are safe."
 		elif game.service.role: cost="No pay and −1 trust. Your camp supplies are safe."
 		elif game.trail.battle>=0:
@@ -1049,7 +1053,7 @@ func aftermath():
 	var r=game.raid
 	var pad=(game.members.size()-4)*73
 	var box=Rect2(393-pad,460,654+pad*2,291)
-	var tint=GOLD if r.result.ends_with("secured") or r.result in ["Duel won","Meadow won",game.service.RESULTS[0]] else RED
+	var tint=GOLD if r.result.ends_with("secured") or r.result in ["Duel won","Meadow won","Thornwatch held","Thornwatch taken",game.service.RESULTS[0]] else RED
 	if game.military.report:
 		panel(Rect2(box.position.x,407,box.size.x,46),INK,GOLD)
 		text_at(game.military.report,box.position.x,438,box.size.x,21,LIGHT)
@@ -1068,7 +1072,9 @@ func aftermath():
 		button("continue_road",Rect2(435,642,275,44),"Guard cart" if game.trail.escorting else "North Road",true,16)
 	else: button("recover",Rect2(435,642,275,44),"Manage recovery",true,16)
 	button("resume",Rect2(730,642,275,44),"Resume   [Space]",false,16)
-	if game.fealty.report:
+	if game.field.siege_report:
+		text_at(game.field.siege_report,410,723,620,20,field_panel.TEAL)
+	elif game.fealty.report:
 		text_at(game.fealty.report,410,723,620,20,field_panel.TEAL)
 	elif r.result in game.service.RESULTS:
 		var status="Reed Guard available to captains" if game.service.trust>=game.service.COMMAND_TRUST else "Earn 2 trust for detachment command"
@@ -1286,7 +1292,7 @@ func market_shortcut():
 	if game.work.panel or game.work.recipe>=0: return
 	button("military",Rect2(26,405,298,38),"Military company   [F2]",false,15)
 	button("service",Rect2(26,451,298,38),"Mercenary service   [F3]",false,15)
-	button("field",Rect2(26,497,298,38),"Battles & feudal service  [F4]",false,14)
+	button("field",Rect2(26,497,298,38),"Battles & sieges  [F4]",false,14)
 	var c=game.career
 	var available=0
 	var ready=[]

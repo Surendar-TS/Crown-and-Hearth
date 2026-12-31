@@ -1,5 +1,5 @@
 extends Node3D
-## The field is a temporary, open map. Campaign actors keep their raid IDs.
+## The field is a temporary map. Campaign actors keep their raid IDs.
 ## The rest of the line has stable indices even before the reserves arrive.
 const SIZES=[20,50,100,250,500]
 const LINES=["West","East","Bows","Reserve"]
@@ -13,6 +13,7 @@ const LIMIT=120
 const CELL=160.0
 const SAVE=["size_side","general","delegated","selected","home","camera","elapsed","fraction","ticks","tally","lines","arrival","rally_at"]
 const ACTOR=["point","health","angle","gait","speed"]
+const Siege=preload("res://siege.gd")
 const View=preload("res://field_view.gd")
 const Check=preload("res://field_save.gd")
 
@@ -31,6 +32,10 @@ var game
 var raid
 var active=false
 var summons_open=false
+var siege_open=false
+var provisions=1
+var siege
+var siege_report=""
 var size_side=20
 var general=2
 var delegated=false
@@ -66,20 +71,34 @@ func doctrine():
 	return "Aggressive"
 
 func line_name(id):
+	if siege and id==siege.relief(): return "Relief"
 	return "Levy" if game.fealty.serving and id==0 else LINES[id%4]
 
 func commands(id):
 	if id<0 or id>=4: return false
+	if siege and id==siege.relief(): return false
 	if game.fealty.serving: return game.fealty.entrusted(id)
 	return not delegated
 
 func action(op,id):
 	if not active:
 		if game.work.panel!="field" or not game.service.available(): return
-		if op=="summons" or op=="independent":
-			if summons_open==(op=="summons"): return
+		if op in ["summons","independent","sieges"]:
+			if summons_open==(op=="summons") and siege_open==(op=="sieges"): return
 			summons_open=op=="summons"
+			siege_open=op=="sieges"
 			size_side=game.fealty.muster if summons_open and game.fealty.muster else 20
+			return
+		if siege_open:
+			if op=="provisions" and id in [1,2]: provisions=id
+			if op in ["assault","defend"] and game.life.meals>=provisions:
+				siege=Siege.new()
+				siege.defending=op=="defend"
+				siege.meals=provisions
+				siege.gate=siege.strength()
+				game.life.meals-=provisions
+				delegated=false
+				raid.begin(false,true)
 			return
 		if op=="size":
 			if summons_open and game.fealty.muster: return
@@ -138,6 +157,9 @@ func enter(saved=null):
 	raid.marks.clear()
 	if saved:
 		game.saves.apply_values(self,saved.duplicate(true),SAVE)
+		if saved.has("siege"):
+			siege=Siege.new()
+			game.saves.apply_values(siege,saved.siege,Siege.SAVE)
 	else:
 		camera=game.saves.values(game,["focus","distance","pitch","orbit"])
 		home=game.members.map(func(m): return m.point)
@@ -147,6 +169,7 @@ func enter(saved=null):
 		rally_at=0.0
 		selected=0
 		arrival=[-1.0,-1.0]
+		if siege: arrival[siege.defender()]=float(Siege.RELIEF)
 	actors=game.members+game.military.actors
 	for i in actors.size():
 		var m=actors[i]
@@ -179,11 +202,12 @@ func enter(saved=null):
 		for m in actors:
 			if m.health>0: reach=maxf(reach,absf(m.point.x))
 		game.distance=clampf((reach+100)*2.4,1180,4600)
+		if siege: game.distance=2650
 		game.pitch=0.94
 		game.orbit=0.0
 		game.center_at(actors[0].point)
 		update_counts()
-		if oath.serving:
+		if oath.serving or siege:
 			for id in lines.size():
 				if lines[id].phase==FIGHTING: objective(id)
 	view.refresh(self)
@@ -219,26 +243,28 @@ func deploy(id,count,saved):
 
 func capture():
 	var data=game.saves.values(self,SAVE)
+	if siege: data.siege=game.saves.values(siege,Siege.SAVE)
 	data.troops=[]
 	for i in range(raid.first_guest,actors.size()):
 		data.troops.append(game.saves.values(actors[i],ACTOR))
 	return data
 
-# Same movement interface as camp, with no buildings or trees inside the field.
+# The camera and formation anchors can cross masonry. Feet and shots cannot.
 func bound(p:Vector2):
 	return p.clamp(-Vector2.ONE*EDGE,Vector2.ONE*EDGE)
 
 func clear_at(p):
-	return p==bound(p)
+	return p==bound(p) and (not siege or Siege.clear(p,siege.gate))
 
-func visible_line(_a,_b):
-	return true
+func visible_line(a,b):
+	return not siege or siege.visible_line(a,b)
 
 func free_slot(p,slots):
 	p=bound(p)
+	if not clear_at(p): p.y=Siege.WALL*(1 if p.y>=0 else -1)
 	for j in 16:
 		var q=bound(p+Vector2.from_angle(j*2.4)*sqrt(j)*106)
-		if not slots.any(func(s):return s.distance_to(q)<85): return q
+		if clear_at(q) and not slots.any(func(s):return s.distance_to(q)<85): return q
 	return p
 
 func rebuild():
@@ -267,7 +293,7 @@ func nearest(p,first,last,limit):
 	for i in ids:
 		if i<first or i>=last or actors[i].health<=0: continue
 		var dist=p.distance_squared_to(actors[i].point)
-		if dist<d:
+		if dist<d and (limit==INF or visible_line(p,actors[i].point)):
 			best=i
 			d=dist
 	return best
@@ -282,6 +308,9 @@ func reinforce(side):
 	line.phase=FIGHTING
 	for i in range(line.start,line.start+line.count): actors[i].health=100
 	for i in range(side*4,side*4+3): lines[i].spirit+=12
+	if siege and side==siege.defender():
+		game.tell(siege.captain()+"’s relief force has arrived")
+		return
 	game.tell("Reinforcements!" if side==0 else "Enemy reserves have arrived")
 
 func update_counts():
@@ -321,7 +350,7 @@ func command_tick():
 		game.tell(officer()+" fell   •   Edwin resumes command")
 	for side in 2:
 		if lines[side*4+3].phase!=WAITING: continue
-		if (side or not commands(3)) and (elapsed>=12 or tally[side]<size_side*0.65): summon(side)
+		if arrival[side]<0 and (side or not commands(3)) and (elapsed>=12 or tally[side]<size_side*0.65): summon(side)
 		if arrival[side]>=0 and elapsed>=arrival[side]: reinforce(side)
 	update_counts()
 	for id in lines.size():
@@ -330,7 +359,7 @@ func command_tick():
 		var leader=actors[line.start]
 		var morale=100.0-136*(1.0-float(line.alive)/line.count)+line.spirit
 		if leader.health<=0: morale-=16
-		if id<4 and (not game.fealty.serving or commands(id)):
+		if id<4 and (not siege or id!=siege.relief()) and (not game.fealty.serving or commands(id)):
 			var chief=actors[general if delegated else 0]
 			if chief.health<=0: morale-=10
 			elif chief.point.distance_to(line.center)<470: morale+=9
@@ -352,6 +381,10 @@ func command_tick():
 
 func objective(id):
 	var line=lines[id]
+	if siege and (not commands(id) or line.order in [ADVANCE,FREE]):
+		line.intent=ADVANCE if siege.gate or id%4==2 else CHARGE
+		line.goal=siege.goal(id)
+		return
 	var enemy=4 if id<4 else 0
 	var target=actors[0].point
 	var best=INF
@@ -407,6 +440,7 @@ func tick(dt):
 		fraction-=STEP
 		if ticks%4==0: command_tick()
 		rebuild()
+		if siege: siege.tick(self)
 		for id in lines.size():
 			var line=lines[id]
 			if line.phase!=FIGHTING: continue
@@ -416,7 +450,8 @@ func tick(dt):
 		ticks+=1
 
 func check_end():
-	if not tally[1] and lines[7].phase!=WAITING: raid.finish(true)
+	if siege: siege.check_end(self)
+	elif not tally[1] and lines[7].phase!=WAITING: raid.finish(true)
 	elif not tally[0] and lines[3].phase!=WAITING: raid.finish(false)
 	elif elapsed>=LIMIT:
 		update_counts()
@@ -453,7 +488,7 @@ func advance(i,line):
 		var p=actors[f.target].point
 		var dist=m.point.distance_to(p)
 		f.ranged=bow and dist>raid.Gear.KNIFE_RANGE
-		if dist<=raid.reach(i):
+		if dist<=raid.reach(i) and visible_line(m.point,p):
 			m.angle=atan2(p.x-m.point.x,p.y-m.point.y)
 			if f.cool<=0:
 				f.wind=raid.wind_time(i)
@@ -466,6 +501,7 @@ func advance(i,line):
 func move(i,dest,dt,speed):
 	var m=actors[i]
 	var p:Vector2=m.point
+	if siege: dest=siege.route(p,dest)
 	var delta=(dest-p).limit_length(speed*dt)
 	var push=Vector2.ZERO
 	for j in nearby(p,95):
@@ -475,6 +511,11 @@ func move(i,dest,dt,speed):
 		if d<78: push+=diff.normalized()*(78-d)
 	delta=(delta+push*minf(1,dt*14)).limit_length(speed*dt)
 	if delta.length_squared()<0.01: return
+	if siege and not visible_line(p,p+delta):
+		# Slide along the face of the wall or the side of the opening.
+		if visible_line(p,p+Vector2(delta.x,0)): delta.y=0
+		else: delta.x=0
+		if not visible_line(p,p+delta): return
 	m.point=bound(p+delta)
 	m.speed=delta.length()/dt
 	if i<raid.first_guest: raid.face(m,dest,dt)
@@ -501,6 +542,12 @@ func report(side):
 
 func leave(won,reason):
 	raid.result="Meadow won" if won else ("Company retreated" if reason=="withdraw" else "Meadow lost")
+	if siege:
+		if siege.defending: raid.result="Thornwatch held" if won else "Thornwatch fell"
+		else: raid.result="Thornwatch taken" if won else "Assault repelled"
+		if reason=="withdraw": raid.result="Company retreated"
+		siege_report=siege.summary(self)
+		siege=null
 	raid.report=report(0)
 	raid.skirmish.summary=report(1)
 	raid.skirmish.reset()
