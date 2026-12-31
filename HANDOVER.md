@@ -1,17 +1,17 @@
-# Crown & Hearth | v1.8.1 project handoff
+# Crown & Hearth | v1.8.2 project handoff
 
-**Current milestone** — [Thornwatch movement and visibility](HANDOFF-v1.8.1.md)<br>
+**Current milestone** — [Life at camp](HANDOFF-v1.8.2.md)<br>
 **Entry point** — `project.godot` → `workshop.tscn` → `workshop.gd`  
 **Tested runtime** — Godot 4.7.2 standard edition, GDScript, Compatibility renderer  
 **State** — Playable single-player prototype. Save format 23 reads versions 5–23.<br>
-**Next milestone** — The [roadmap](ROADMAP.md) has no numbered milestone after v1.8.1. Review the two siege roles and confirm the next priority.
+**Next milestone** — Keep [new content on hold](ROADMAP.md). Test the existing game from a fresh start and fix confusing transitions between activities.
 
 ## Start here in a new session
 
 This folder contains the editable game, player guide, this handoff, scripts, assets, font licences and tests. Everything needed to continue development is in the repository root. The old conversation, earlier archives, screenshots and video are optional. Player saves live outside the project.
 
 1. Clone the repository to a writable directory. Keep the directory structure and filename case. In Godot Project Manager import `project.godot`. Wait for the first asset import and press **F5**. The mostly empty editor scene is expected. The world is created at runtime.
-2. Read [README.md](README.md) for the player guide, controls, recipes, quest walkthroughs, 43 regression checks and a field benchmark. Read the sections below before changing saves, the roster or simulation timing.
+2. Read [README.md](README.md) for the player guide, controls, recipes, quest walkthroughs, 44 regression checks and a field benchmark. Read the sections below before changing saves, the roster or simulation timing.
 3. Play the short check below. Run the relevant tests before and after making changes. A new game starts at every launch. Load an existing camp explicitly with **K**.
 4. Keep a clean copy of the source and a separate backup of any important saves. This repository contains a source release. It has no compiled executable, platform export presets, editor cache, external add-ons, server dependency or bundled personal saves.
 
@@ -27,9 +27,10 @@ The project declares Godot 4.4 features. Use 4.7.2 to reproduce this release. Ot
 
 ### Five-minute orientation
 
+- **First morning** — Follow [the camp guide](README.md#your-first-morning) to build storage and fulfil a merchant order. Check that the guide can be collapsed and that you can find your way back to the party.
 - **Field** — The company starts at Briarwood Pass at 09:00 with four people, 32 silver, six berry portions, two meals and one bed. Click a portrait, right-click to give an order, Shift to queue, Tab for everyone and Space to pause. Try WASD, Q/E, the mouse wheel and F to centre. H opens help.
 - **Progression** — Select Edwin alone, right-click a fresh pine and allow two automatic hauling trips. Use 2× if desired. Eight timber should give him 48 Forestry XP. Press P. He should be level 2, Forestry rank 2, with one unspent point. Choose Forestry, open Attributes and confirm Strength. His starting sword should now show 21 damage. Check History. A bonus costs 5 silver and locks for that person until midnight.
-- **Stories** — Let the next full hour pass after Edwin earns Forestry rank 1. Click Stories. Pick one reply and switch profiles to cancel. Return to Edwin, choose a benefit and confirm. Look for the entry in History and hover the skill to check its new speed. Save and reload to verify the outcome.
+- **Stories** — Let the next full hour pass after Edwin earns Forestry rank 1. Click Edwin has a story. Pick one reply and switch profiles to cancel. Return to Edwin, choose a benefit and confirm. Look for the entry in History and hover the skill to check its new speed. Save and reload to verify the outcome.
 - **Camp** — Select a miner for a rock. Press B with builders selected. Place the storehouse off the road for six delivered timber and four stone. Stop and resume partway through. Look at each worker’s own Building XP. I opens packs and J sets duties. L opens the armoury. The highlighted crafter earns Smithing XP.
 - **Seasons** — O opens the almanac. M from there opens workshop trade. Try the [day-one wheat order](README.md#sell-your-first-harvest). The merchant leaves at 18:00 without a marketplace.
 - **Production** — Open Workshops in B. Build a farm with three timber and one stone. Press Y, assign a producer and queue vegetables and stew. Look for three more meals and one spare vegetable after harvest.
@@ -46,9 +47,9 @@ The project declares Godot 4.4 features. Use 4.7.2 to reproduce this release. Ot
 
 ## Creative direction and scope
 
-The long-term goal is a full medieval life simulation in which one protagonist can live an entire life without combat. Focus new features for the rest of v1.x exclusively on real-time combat. Preserve existing civilian play, company management and the connection between camp life, travel and battle. Keep the setting grounded, with danger from people and scarcity. There is no magic.
+The long-term goal is a full medieval life simulation in which one protagonist can live an entire life without combat. Pause new content. Make existing activities easier to understand and connect them to the same party, camp, time and resources. Preserve existing civilian play, company management and the connection between camp life, travel and battle. Keep the setting grounded, with danger from people and scarcity. There is no magic.
 
-In v1.8.1 the player controls Edwin directly during combat. Keep the high, rotatable camera, optional tactical pause, personal equipment, companion orders and camp controls. See [personal combat](README.md#try-personal-combat) for bindings.
+In v1.8.2 the player controls Edwin directly during combat. Keep the high, rotatable camera, optional tactical pause, personal equipment, companion orders and camp controls. See [personal combat](README.md#try-personal-combat) for bindings.
 
 The art is original, faceted low-poly 3D. The hair uses stepped shapes. Bodies are articulated skinned meshes with the slimmer v0.2 proportions. Preserve readable silhouettes at tactical distance, muted cloth colours, warm daylight, dark forest greens and brass accents. The creator is a close-up view of the same character language. The stepped look comes from mesh geometry. Avoid large changes to scale, rig proportions or the camera without checking both modes.
 
@@ -81,6 +82,11 @@ The art is original, faceted low-poly 3D. The hair uses stepped shapes. Bodies a
 | 1.7.1 | Irregular meadow terrain, opening camera based on wing width, command labels and three levels of detail for the local ranks |
 | 1.8.0 | Thornwatch assault and defence, provisions, ram, wall navigation, relief, timed capture and siege reports |
 | 1.8.1 | Separate staging lanes, ram clearance, close formation spacing and camera cutaways |
+| 1.8.2 | Shared navigation, camp guidance, simpler duty assignment, separate building and upgrade tabs and a tabbed guide |
+
+## Interface
+
+`camp_ui.gd` owns the shared navigation and the first layer of input outside combat. Its menus clear underlying hit regions and temporarily suspend the clock. The actual pause setting stays with the company. `company_hud.gd` draws the selected panel and the dedicated battle interface. Use the same action IDs for test clicks and on-screen controls. The guide uses current stocks, tasks, sites and contracts, with no separately saved objective. See [the interface handoff](HANDOFF-v1.8.2.md).
 
 ## Thornwatch Gate
 
@@ -220,6 +226,7 @@ All paths below are relative to this folder. Scripts are loaded directly with `p
 | `builder.gd`, `figure.gd`, `studies.gd`, `ground.gd` | Mesh primitives, character parts and palette, reference looks and workshop display ground |
 | `marcher.gd` | One moving actor, 13-bone skeleton, weights, poses, locomotion, hand equipment, bow arm, health, needs and order state |
 | `company.gd` | Simulation owner. Start with `begin`, `_physics_process`, `step`, `input_event`, `action`, `order` and `plan` |
+| `camp_ui.gd` | Camp navigation, guidance, supply strip, selection, duty picker and help pages |
 | `company_hud.gd` | Drawn controls, hit regions, camera overlays, minimap, portraits, shared outfit viewport and panels |
 | `progression.gd`, `stories.gd`, `record_book.gd` | Stories, profiles, learning, modifiers, history, validation and Records display. Look for `career` in the other scripts |
 | `road.gd`, `trails.gd` | Pass scenery, camp positions, obstacle footprints and A* grid. The grid script is distinct from the expedition system |
@@ -284,9 +291,9 @@ Advance the 2.5-second hold only in the fighting phase. Leaving the 145 cm radiu
 
 Use **K** for three local settlement slots. Overwriting and loading require confirmation. There is no autosave. Use Godot’s **Project → Open User Data Folder** to find `user://briarwood_1.dat`, `briarwood_2.dat` and `briarwood_3.dat`. The creator’s S key writes `user://character.json` independently. A settlement stores its own leader style. Loading a camp leaves the separate appearance file intact. Changing the project name changes the default user-data location.
 
-**Backup before migration.** Copy the slot files with the game closed. Open the original in v1.8.1 and write the result to another slot. Check the party, camp and jobs after reloading. An older game may reject a v1.8.1 slot. To roll back, use the previous build with the untouched backup. Moving only the project folder to another computer carries no saved playthrough.
+**Backup before migration.** Copy the slot files with the game closed. Open the original in v1.8.2 and write the result to another slot. Check the party, camp and jobs after reloading. An older game may reject a v1.8.1 slot. To roll back, use the previous build with the untouched backup. Moving only the project folder to another computer carries no saved playthrough.
 
-| Save version | Restore behaviour in v1.8.1 |
+| Save version | Restore behaviour in v1.8.2 |
 | --- | --- |
 | 5 | Camp, leader, clock, needs, tasks and building state. No active raid |
 | 6 | Adds battle state. Pre-7 characters receive the original melee loadouts and starter rack |
@@ -335,6 +342,8 @@ Values are mean / 95th percentile milliseconds. Headless costs cover each 1/60 s
 Software rendering was too slow for fluid personal combat at every size. Skipping offscreen instances and reducing distant geometry lowered average 250-per-side frame times from 805 to 353 ms close and 700 to 206 ms wide in this environment. Verify sustained responsiveness on a hardware GPU before raising the playable cap. Check crowding where the wings converge and where reserves cross archers. The open meadow has no narrow gates. Chokepoint navigation, remote group simulation and hardware GPU performance remain untested.
 
 ## Verification and release
+
+**v1.8.2** passed 22 simulation and 22 graphical checks on Linux with Godot 4.7.2 Compatibility. Both manual and guided gathering reached a finished storehouse. A v1.8.1 save with two workers and an accepted trade order matched after loading and saving again. See the [camp comparisons and remaining usability questions](HANDOFF-v1.8.2.md).
 
 **v1.8.1** passed the siege simulation, spacing and graphical control checks under Godot 4.7.2 Compatibility. Both attacking wings crossed the breach in all four provision and role combinations. A v1.8.0 assault saved with overlapping troops loaded unchanged, cleared the ram on the next field tick and continued through a second save and reload. See the [playtest results and comparisons](HANDOFF-v1.8.1.md).
 
@@ -417,9 +426,9 @@ For every completed milestone, follow [AGENTS.md](AGENTS.md). Verify the work, c
 
 1. Update `config/version` in `project.godot`, README and this handoff. Keep save schema changes explicit.
 2. Run the simulation and control tests. Check both four- and six-person layouts. Verify representative old slots before claiming compatibility.
-3. From the repository root, package the committed source with `git archive --format=zip --prefix=Crown/ -o ../Crown-Hearth-v1.8.1.zip HEAD` using the intended new filename. Exclude local saves, scratch files, logs and exports. Retain README.md, HANDOVER.md, ROADMAP.md, the fonts and their licences.
+3. From the repository root, package the committed source with `git archive --format=zip --prefix=Crown/ -o ../Crown-Hearth-v1.8.2.zip HEAD` using the intended new filename. Exclude local saves, scratch files, logs and exports. Retain README.md, HANDOVER.md, ROADMAP.md, the fonts and their licences.
 4. Extract to a clean directory, import, launch with F5, test a new camp and a save round trip. Keep the previous release and original saves intact.
 
 ### Suggested message for a new chat
 
-> I’m continuing Crown & Hearth from the v1.8.1 Godot source. Read AGENTS.md, ROADMAP.md, HANDOVER.md and README.md first. Check both sides of the Thornwatch siege and the results in HANDOFF-v1.8.1.md. Preserve the low-poly art, optional civilian play and existing saves. Confirm the next combat priority before assigning it a version. Deliver the updated source ZIP with documentation, test results and remaining limitations.
+> I’m continuing Crown & Hearth from the v1.8.2 Godot source. Read AGENTS.md, ROADMAP.md, HANDOVER.md and HANDOFF-v1.8.2.md. Keep new content on hold. Follow the first morning, take an order, leave camp and come back. Fix the points where it is hard to see what happened or what to do next. Preserve the low-poly art, peaceful play and existing saves. Deliver the updated source ZIP with documentation, test results and remaining limitations.

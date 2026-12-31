@@ -121,6 +121,7 @@ func begin(camera,style):
 	frame()
 
 func leave():
+	hud.camp_ui.dismiss()
 	active=false
 	visible=false
 	work.panel=""
@@ -172,7 +173,7 @@ func _process(dt):
 	if not active: return
 	get_parent().lighting(life.hour())
 	orders.update(dt)
-	if not raid.active and not help and work.panel not in ["saves","raid","gear","market","trail","village","records","almanac","military","service","field"]:
+	if not raid.active and not hud.camp_ui.clock_stopped():
 		var move=Vector2(
 			int(Input.is_key_pressed(KEY_D))-int(Input.is_key_pressed(KEY_A)),
 			int(Input.is_key_pressed(KEY_S))-int(Input.is_key_pressed(KEY_W)))
@@ -203,7 +204,7 @@ func _process(dt):
 	hud.queue_redraw()
 
 func _physics_process(dt):
-	if not active or help or work.panel in ["saves","raid","gear","market","trail","village","records","almanac","military","service","field"] or paused: return
+	if not active or paused or hud.camp_ui.clock_stopped(): return
 	var reps=maxi(1,int(SPEEDS[rate]))
 	for i in reps:
 		step(dt*SPEEDS[rate]/reps)
@@ -557,11 +558,16 @@ func action(id,shift=false,double=false):
 			work.panel=""
 			work.cancel_preview()
 			help=not help
+			hud.camp_ui.help_page=0
 		"production":
 			production.note=""
 			work.toggle("production")
 		"batch": production.action(parts[1],int(parts[2]) if parts.size()>2 else 0,shift)
-		"catalogue": work.industry=index==1
+		"catalogue":
+			work.industry=index==1
+			work.improving=index==2
+			work.confirm_remove=false
+			work.message=""
 		"jobs","packs","build": work.toggle(parts[0])
 		"saves":
 			dragging=false
@@ -587,10 +593,13 @@ func action(id,shift=false,double=false):
 		"deposit": work.command(work.depots[0],shift)
 		"stock": center_at(work.depots[0].pos)
 		"clearing":
+			trail.follow=false
 			distance=1120.0
 			center_at(Vector2(1025,435))
 			tell("Choose Place, then click on clear ground")
-		"blueprint": work.preview(index)
+		"blueprint":
+			work.preview(index)
+			if work.recipe>=0: hint_time=0
 		"rotate":
 			work.quarter=(work.quarter+1)%4
 			work.move_preview()
@@ -625,6 +634,12 @@ func _notification(what):
 
 func input_event(e):
 	if e is InputEventKey and e.echo: return
+	if not raid.active and hud.camp_ui.input(e): return
+	if raid.active and help and e is InputEventMouseButton and e.pressed and e.button_index==MOUSE_BUTTON_LEFT:
+		var page=hud.hit(e.position)
+		if page.begins_with("guide/"):
+			hud.camp_ui.help_page=int(page.get_slice("/",1))
+			return
 	if work.panel=="field":
 		if e is InputEventKey and e.pressed and e.keycode in [KEY_ESCAPE,KEY_F4]: work.panel=""
 		if e is InputEventMouseMotion: cursor=e.position

@@ -11,7 +11,7 @@ func test():
 	var v=game.village
 	assert(game.gear.order("wear",3) and game.gear.order("wear",5))
 	await settle()
-	mouse(Vector2(1320,292))
+	await menu_item(3,"village")
 	await settle()
 	assert(game.work.panel=="village" and not v.local)
 	key(KEY_N)

@@ -42,6 +42,7 @@ var renewed=[0,0]
 var depleted=[]
 var benches=[]
 var industry=false
+var improving=false
 var site_index=0
 var confirm_remove=false
 var message=""
@@ -277,6 +278,7 @@ func available(k):
 	return stock[0]>=c[0] and stock[1]>=c[1]
 
 func toggle(which):
+	improving=false
 	confirm_remove=false
 	message=""
 	cancel_preview()

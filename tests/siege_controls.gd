@@ -60,7 +60,7 @@ func test():
 	await click("withdraw")
 	assert(not a.siege and "Torsten" in a.siege_report)
 	await click("resume")
-	await click("field")
+	await menu_item(4,"field")
 	await click("line/sieges")
 	await click("line/provisions/2")
 	assert(not hud.areas.has("line/defend") and not hud.areas.has("line/assault"))

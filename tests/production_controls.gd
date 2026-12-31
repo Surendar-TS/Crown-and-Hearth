@@ -13,7 +13,7 @@ func test():
 	var w=game.work
 	var p=game.production
 	await settle()
-	await click_action("production")
+	await menu_item(0,"production")
 	assert(w.panel=="production")
 	await click_action("batch/crew/0")
 	assert(game.members[0].role==p.PRODUCER)

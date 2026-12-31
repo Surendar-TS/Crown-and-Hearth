@@ -7,7 +7,7 @@ func test():
 	game.set_physics_process(false)
 	var a=game.field
 	await settle()
-	await click("field")
+	await menu_item(4,"field")
 	game._physics_process(1)
 	assert(game.clock==0 and game.work.panel=="field")
 	await click("line/size/2")

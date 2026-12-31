@@ -13,7 +13,7 @@ func test():
 	var c=game.career
 	var p=c.records[0]
 	for j in 8: c.learn(0,c.WOOD,6)
-	mouse(Vector2(150,332))
+	await menu_item(1,"records")
 	await settle()
 	assert(game.work.panel=="records" and c.who==0)
 	game._physics_process(1)

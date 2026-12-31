@@ -44,7 +44,7 @@ func test():
 	var a=game.field
 	var hud=game.hud
 	await settle()
-	await click("field")
+	await menu_item(4,"field")
 	await click("line/summons")
 	await click("line/swear")
 	await click("line/size/2")
@@ -86,7 +86,7 @@ func test():
 	await click("retreat")
 	await click("withdraw")
 	await click("resume")
-	await click("field")
+	await menu_item(4,"field")
 	await click("line/summons")
 	await click("line/refuse")
 	await click("line/release")
