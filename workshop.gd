@@ -51,8 +51,9 @@ func _ready():
 	sun(Vector3(0.52,0.44,-0.85),"ffd59c",0.74,false)
 	ui.apply("company")
 	if opening:
-		feedback=preload("res://feedback.gd").new()
-		add_child(feedback)
+		if DisplayServer.get_name()!="headless":
+			feedback=preload("res://feedback.gd").new()
+			add_child(feedback)
 		ui.title.started=false
 		ui.title.open(ui)
 

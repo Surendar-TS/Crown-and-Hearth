@@ -86,3 +86,8 @@ func _process(delta):
 		if Vector2(pos.x,pos.z).distance_to(g.focus)<g.distance:
 			labour.pitch_scale=rng.randf_range(0.9,1.14)
 			labour.play()
+
+func _exit_tree():
+	for player in [wind,taps,impacts,labour]:
+		player.stop()
+		player.stream=null
