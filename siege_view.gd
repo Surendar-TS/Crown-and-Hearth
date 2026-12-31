@@ -10,6 +10,9 @@ var ram
 var beam
 var gate
 var debris
+var cutaway=ShaderMaterial.new()
+var blockers=[]
+var screened=PackedVector3Array()
 
 func build(s):
 	cloth="217477" if s.defending else "9e382b"
@@ -75,6 +78,13 @@ func build(s):
 	for z0 in [-175,-134,-58,58,134]:
 		box(0,96,z0,60 if z0<=-134 else 49,60 if z0<=-134 else 49,11,IRON,0.25)
 	part("")
+	cutaway.shader=preload("res://siege_cutaway.gdshader")
+	for module in ["Curtain","OakGate","RoyalStandard","Ram","Striker"]:
+		get_node(module).material_override=cutaway
+	# The two towers extend above the curtain, leaving the breach clear.
+	for side in [-1,1]:
+		blockers.append(AABB(Vector3(side*450-173,0,-135),Vector3(346,540,270)))
+		blockers.append(AABB(Vector3(600 if side>0 else -3800,0,-109),Vector3(3200,337,218)))
 	ram=get_node("Ram")
 	beam=get_node("Striker")
 	gate=get_node("OakGate")
@@ -126,3 +136,29 @@ func refresh(s):
 		if s.gate<s.strength(): pull-=16*maxf(0,1-s.swing*6)
 	beam.position=ram.position+Vector3(0,0,s.direction()*pull)
 	gate.position.z=-s.direction()*maxf(0,-pull)*0.5
+
+# A chest-height ray rejects unobstructed fighters before the shader runs.
+# Keep the closed gate intact over enemies waiting on the opposite side.
+func reveal(field,local):
+	var cam=field.game.cam
+	var back=cam.global_basis.z
+	screened.clear()
+	var bounds=blockers.duplicate()
+	if gate.visible:
+		bounds.append(gate.transform*gate.get_aabb())
+		bounds.append(ram.transform*ram.get_aabb())
+	bounds.append(get_node("RoyalStandard").get_aabb())
+	for i in field.actors.size():
+		var m=field.actors[i]
+		if m.health<=0 or (gate.visible and i>=field.size_side): continue
+		var chest=Vector3(m.point.x,90,m.point.y)
+		var at=local*chest
+		if absf(at.x)>cam.size*0.8+100 or absf(at.y)>cam.size*0.5+140: continue
+		for box in bounds:
+			if box.intersects_segment(chest,chest+back*850)!=null:
+				screened.append(at)
+				break
+	cutaway.set_shader_parameter("count",screened.size())
+	if screened.size():
+		cutaway.set_shader_parameter("fighters",screened)
+		cutaway.set_shader_parameter("half_height",80*cam.global_basis.y.y)

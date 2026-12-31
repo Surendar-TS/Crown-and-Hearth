@@ -590,7 +590,11 @@ func fire_arrow(i,j,direction):
 	if j<0:
 		for d in range(10,Gear.REACH[3],10):
 			var p=src.point+direction*d
-			if not game.nav.clear_at(p):
+			# The ram's walking clearance does not block arrows. Use the
+			# same wall sight line as an aimed shot at a siege fighter.
+			var clear=game.nav.clear_at(p)
+			if game.field.siege: clear=game.field.bound(p)==p and game.field.visible_line(src.point,p)
+			if not clear:
 				dest=p
 				break
 	states[i].ammo-=1

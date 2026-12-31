@@ -34,6 +34,28 @@ func test():
 	await settle()
 	assert(not a.view.fort.gate.visible and not a.view.fort.ram.visible and a.view.fort.debris.visible)
 	capture("breach")
+	# Reproduce a tower crossing the player's sight line during tactical pause.
+	var edwin=a.actors[0]
+	var original=edwin.point
+	edwin.point=Vector2(0,30)
+	game.distance=1450
+	game.pitch=0.61
+	game.orbit=PI/2
+	game.center_at(edwin.point)
+	var snapshot=a.capture()
+	await settle()
+	var fort=a.view.fort
+	var chest=Vector3(edwin.point.x,90,edwin.point.y)
+	assert(fort.screened.has(game.cam.to_local(chest)))
+	capture("through")
+	game.orbit=0
+	game.frame()
+	await settle()
+	assert(not fort.screened.has(game.cam.to_local(chest)))
+	assert(a.capture()==snapshot)
+	capture("front")
+	edwin.point=original
+	game.center_at(original)
 	await click("retreat")
 	await click("withdraw")
 	assert(not a.siege and "Torsten" in a.siege_report)

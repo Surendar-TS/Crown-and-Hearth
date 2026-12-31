@@ -1,8 +1,8 @@
-# Crown & Hearth v1.8.0 • Thornwatch Gate
+# Crown & Hearth v1.8.1 • Thornwatch Gate
 
 Lead a party of four to six people, build a settlement, recruit up to six soldiers and fight alongside hundreds in this Godot 4 prototype. Tested with Godot 4.7.2, standard edition, Compatibility renderer. No external assets or add-ons are needed.
 
-The [project roadmap](ROADMAP.md) covers the long-term vision for a medieval life simulation where combat is optional, and the combat milestones planned for the rest of v1.x. This guide covers the playable v1.8.0 build.
+The [project roadmap](ROADMAP.md) covers the long-term vision for a medieval life simulation where combat is optional, and the combat milestones planned for the rest of v1.x. This guide covers the playable v1.8.1 build.
 
 ## Start playing
 
@@ -21,7 +21,11 @@ At Briarwood Pass, finish any escort and press **F4 → Sieges**. Choose **Assau
 
 **Defend.** Keep the attackers from capturing your standard until the horn, or break their entire assault force. A tie in the ring resets their progress. Try a shield wall at the opening and keep your archers back. With extra bracing, Harland arrives before the breach. Select **Ctrl + 4** to inspect his relief line. He retains command even if you hand over your other formations and take them back.
 
-**Both sides.** Use **Ctrl + 1–3** for West, East and Bows. Advance moves these formations to the gate, then towards the standard. The wall blocks movement and shots outside the breach. **K** saves the siege. Meals are spent once on entry, including if you withdraw. Injuries and experience carry back to camp. No oath is required and a waiting levy stays mustered. See the [playtest and screenshots](HANDOFF-v1.8.0.md).
+**Moving through the gate.** The attacking wings form up on either side of the ram. Walk beside its wheels or cross behind it. Once the gate breaks, the ram clears the opening. Try waiting for the breach before sending companions to the ring.
+
+**Keeping Edwin in sight.** Drag the middle mouse button to orbit and tilt. If a tower blocks your view, a small window opens around the fighter. Rotate back and the stonework returns, even while paused. The wall still stops movement and shots. See the [camera and formation comparisons](HANDOFF-v1.8.1.md).
+
+**Both sides.** Use **Ctrl + 1–3** for West, East and Bows. Advance stages the wings near the gate with archers behind them. After the breach they move towards the standard. **K** saves the siege. Meals are spent once on entry, including if you withdraw. Injuries and experience carry back to camp. No oath is required and a waiting levy stays mustered. See the [playtest and screenshots](HANDOFF-v1.8.0.md).
 
 ## See Briar Meadow
 
@@ -497,6 +501,7 @@ godot --headless --script res://tests/routes.gd
 godot --headless --script res://tests/resources.gd
 godot --headless --script res://tests/settlement.gd
 godot --headless --script res://tests/siege.gd
+godot --headless --script res://tests/siege_spacing.gd
 godot --headless --script res://tests/fealty.gd
 godot --headless --script res://tests/field.gd
 godot --headless --script res://tests/service.gd
@@ -537,7 +542,7 @@ godot --resolution 1440x900 --script res://tests/work_controls.gd
 godot --resolution 1440x900 --script res://tests/controls.gd
 ```
 
-For siege screenshots, run the graphical siege check with `THORNWATCH_CAPTURES` set to an existing empty directory. It writes seven PNGs, including the briefing, both openings and the breach.
+For siege screenshots, run the graphical siege check with `THORNWATCH_CAPTURES` set to an existing empty directory. It writes nine PNGs, including both openings, the breach and two paused views from the gate.
 
 For [field performance and camera parity](HANDOVER.md#field-performance), run both modes separately. Append `-- --stretch` for the experimental 500 vs 500 case.
 
