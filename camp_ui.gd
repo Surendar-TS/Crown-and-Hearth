@@ -38,6 +38,8 @@ var h
 var g
 var opened=-1
 var folded=false
+var guided=false
+var return_item=-1
 var help_page=0
 var duty=-1
 var tip=""
@@ -243,6 +245,8 @@ func dropdown():
 		y=777-rows.size()*66
 	else:
 		rows=ENTRIES[opened].duplicate()
+		if opened==5 and guided: rows.append(["end_tour","End walkthrough","","Keep your camp and continue in free play"])
+		if opened==5: rows.append(["title","Main menu","","Resume, load or start a new game"])
 		if opened==1 and ready_stories():
 			var who=ready_stories()[0]
 			rows.push_front(["stories/"+str(who),g.TITLES[who]+"’s story","","Choose a response in Records"])
@@ -274,11 +278,22 @@ func go(id,shift=false):
 	dismiss()
 	if id=="" or id=="header-bg": return
 	g.help=false
+	if id=="end_tour":
+		guided=false
+		return
+	if id=="home" and return_item>=0 and g.work.panel=="market":
+		resume_gear()
+		return
+	return_item=-1
 	if id in ["home","camp","stock"]:
 		g.work.panel=""
 		if id!="home":
 			g.trail.follow=false
 			g.action(id)
+		return
+	if id=="title":
+		var ui=g.get_parent().ui
+		ui.title.open(ui)
 		return
 	if id=="improve":
 		g.action("build")
@@ -293,8 +308,18 @@ func go(id,shift=false):
 		g.work.panel=""
 	g.action(id,shift)
 
+func resume_gear():
+	var who=g.gear.who
+	g.action("gear")
+	g.action("inspect/"+str(who))
+	h.gear_item=return_item
+	return_item=-1
+
 func input(e):
 	if e is InputEventKey and e.pressed:
+		if return_item>=0 and g.work.panel=="market" and e.keycode in [KEY_M,KEY_ESCAPE] and opened<0:
+			resume_gear()
+			return true
 		if opened>=0 or duty>=0:
 			dismiss()
 			if e.keycode==KEY_ESCAPE: return true
@@ -326,6 +351,13 @@ func input(e):
 		dismiss()
 		if id.begins_with("role/"): g.action(id,e.shift_pressed)
 		return true
+	if id=="market" and g.work.panel=="gear":
+		return_item=h.gear_item
+		g.action("market")
+		return true
+	if id=="close" and return_item>=0 and g.work.panel=="market":
+		resume_gear()
+		return true
 	if id.begins_with("choose/"):
 		duty=int(id.get_slice("/",1))
 		return true
@@ -334,6 +366,9 @@ func input(e):
 		return true
 	if id.begins_with("profile/"):
 		g.action("unit/"+id.get_slice("/",1),e.shift_pressed,e.double_click)
+		return true
+	if id=="camp_return":
+		go("home")
 		return true
 	if id=="camp":
 		go(id)
@@ -392,6 +427,18 @@ func supply_step(goal,k):
 		goal.id="gather/"+str(k)
 	return goal
 
+# This optional walkthrough reads the live campaign. It never gives the player resources.
+func first_day():
+	var m=g.market
+	if g.raid.result:
+		return plan("Back at camp","Your progress is yours to keep.","Continue in free play","end_tour","First day   ·   Complete")
+	if not m.orders.has(2) and m.is_open():
+		var order=m.contract(0)
+		return plan("Earn your first silver","Accept "+order[0]+" for %d silver."%order[3],"See merchant orders","contracts","First day   ·   2 of 4")
+	if g.gear.kits[0].armour<0 and (g.gear.rack[5] or g.gear.kits[0].bag[5]):
+		return plan("Protect Edwin","Equip the gambeson from the rack.","Open armoury","outfit","First day   ·   3 of 4")
+	return plan("Defend the pass","Face the scouts or keep building.","Review the raid","scouts","First day   ·   4 of 4")
+
 func next_step():
 	var w=g.work
 	var life=g.life
@@ -407,6 +454,7 @@ func next_step():
 		return plan("Explore Northgate","Local standing  ·  "+v.rank_title(),"Visit village","village","Travel")
 	if g.members.any(func(mate):return mate.point.y< -1900):
 		return plan("On the North Road","Check the route and supply caches.","Open journal","trail","Travel")
+	if guided and g.raid.result and w.completed: return first_day()
 	if g.members.any(func(mate):return mate.health<50):
 		return plan("Tend the injured","A bed restores health and energy.","Assign rest","jobs","Company")
 	if life.meals==0:
@@ -417,6 +465,7 @@ func next_step():
 		var order=m.contract(i)
 		var have=m.available(order[1])
 		var result=plan(order[0],"%s   %d / %d   ·   %d silver"%[m.label(order[1]),have,order[2],order[3]],"Review order","contracts","Trade order")
+		if guided: result.tag="First day   ·   2 of 4"
 		if have<order[2]:
 			if order[1]<2:
 				return supply_step(result,order[1])
@@ -426,6 +475,7 @@ func next_step():
 			elif order[1]>=m.PRODUCE:
 				result.id="improve" if order[1]>=m.REFINED else "production"
 				result.action="Open works" if result.id=="improve" else "Open production"
+				if result.id=="production": result.id="produce/"+str(order[1]-m.PRODUCE)
 			else:
 				result.id="gear"
 				result.action="Open armoury"
@@ -438,13 +488,26 @@ func next_step():
 		var goal=plan("Raise a storehouse","","Choose a site","blueprint/0")
 		var cost=w.RECIPES[0].cost
 		goal.cost=cost
+		if guided: goal.tag="First day   ·   1 of 4"
 		for k in 2:
 			if w.stock[k]<cost[k]: return supply_step(goal,k)
 		return goal
+	if guided: return first_day()
+	for i in g.production.orders.size():
+		if not g.production.orders[i]: continue
+		var job=g.production.JOBS[i]
+		var state=h.production_panel
+		var page=state.group_for(i)
+		var detail="%d queued   ·   "%g.production.orders[i]
+		var crew=g.members.any(func(mate):return mate.role==g.production.PRODUCER)
+		if not g.production.tasks.any(func(task):return task.kind==g.production.FIRST+i):
+			detail+="Build "+g.work.RECIPES[job.site].name.to_lower()
+		elif not crew: detail+="Assign a producer"
+		elif job.input>=0 and g.production.goods[job.input]<job.cost: detail+="Needs "+g.production.ITEMS[job.input].to_lower()
+		else: detail+="Crew assigned"
+		return plan(job.name,detail,"View production","queue/"+str(page),"Workshop")
 	if life.capacity()<g.members.size():
 		return plan("Make room to rest","%s for %d people"%[h.pantry_labels()[2],g.members.size()],"View cottages","housing")
-	if g.production.orders.any(func(n):return n>0):
-		return plan("Workshop orders","Check materials and assignments.","View production","production")
 	return plan("Camp established","Check the season’s growing conditions.","View almanac","almanac")
 
 func follow_plan():
@@ -453,6 +516,16 @@ func follow_plan():
 	var w=g.work
 	if id.get_slice("/",0) in ["site","watch","gather"]: g.trail.follow=false
 	match id.get_slice("/",0):
+		"outfit":
+			go("gear")
+			g.action("inspect/0")
+			h.gear_item=5
+		"scouts":
+			go("raid")
+			g.action("group/"+str(g.raid.Skirmish.SCOUTS))
+		"produce","queue":
+			h.production_panel.page=k if id.begins_with("queue/") else [0,0,1,0,0,2][k]
+			go("production")
 		"site":
 			if k>=w.sites.size(): return
 			var site=w.sites[k]
@@ -606,7 +679,7 @@ func overview():
 		journal()
 		var stories=ready_stories()
 		var reserved=h.areas["plan-bg"]
-		if stories:
+		if stories and not guided:
 			reserved.size.y+=52
 			var y=h.areas["plan-bg"].end.y+12
 			h.button("stories/"+str(stories[0]),Rect2(24,y,340,40),g.TITLES[stories[0]]+" has a story   ›",true,16)
@@ -622,18 +695,20 @@ func overview():
 		rect(1230,668,184*progress,4,h.REST_COLOR)
 	if g.raid.debrief: h.aftermath()
 	elif g.hint_time>0: notice(g.hint)
+	elif g.paused and w.recipe<0: notice("Paused    ·    Give orders or press Space to resume")
+	elif guided and guidance.get("id","")=="scouts" and w.recipe<0:
+		notice("Prefer a peaceful day? Open the top-right menu to end the walkthrough.")
 	elif w.recipe>=0: notice("Click to build when the preview turns green")
 	elif c.notice and c.notice_until>g.clock: notice(c.notice)
 	elif g.clock-w.last_change<2.2: notice(w.last_gain)
-	elif g.paused: notice("Paused    ·    Give orders or press Space to resume")
 	elif g.clock<11 and not g.raid.result and not g.members.any(func(m):return m.current!=null or m.jobs):
 		notice("Right-click to move or gather    ·    Drag to select")
 	if w.recipe<0 and not g.raid.debrief and not h.hit(g.cursor) and opened<0: h.resource_hint()
 
-func notice(s):
+func notice(s,y=729):
 	var w=clampf(h.TEXT.get_string_size(s,HORIZONTAL_ALIGNMENT_LEFT,-1,19).x+52,160,880)
-	box(Rect2(695-w/2,729,w,40),Color("102026ee"),RULE)
-	label(s,704-w/2,755,w-18,19,NAME,false,HORIZONTAL_ALIGNMENT_CENTER)
+	box(Rect2(720-w/2,y,w,40),Color("102026ee"),RULE)
+	label(s,729-w/2,y+26,w-18,19,NAME,false,HORIZONTAL_ALIGNMENT_CENTER)
 
 func clock_stopped():
 	return opened>=0 or duty>=0 or g.help or g.work.panel not in LIVE
@@ -641,6 +716,7 @@ func clock_stopped():
 func draw():
 	tip=""
 	var pane=g.work.panel
+	if pane!="market": return_item=-1
 	if pane in LIVE and not g.help:
 		h.shroud()
 		h.draw_orders()
@@ -662,6 +738,8 @@ func draw():
 		if pane=="build" and g.hint_time>0: notice(g.hint)
 		elif pane and g.hint_time>0:
 			label(g.hint,34,115,740,20,h.LIGHT)
+		elif pane=="jobs" and g.paused:
+			label("Time is paused. Press Space to start work and recovery.",34,115,740,20,h.LIGHT)
 	elif g.help: h.guide()
 	else:
 		match pane:

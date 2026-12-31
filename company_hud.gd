@@ -226,64 +226,6 @@ func badge(i,x,y):
 	jewel(pos,10,Color("21463b") if c.points(row)>0 else INK)
 	text_at(str(c.level(row)),x-12,y+5,24,14,LIGHT)
 
-func roster_panel():
-	if game.members.size()>4:
-		expanded_roster()
-		return
-	for i in 4:
-		var m=game.members[i]
-		var selected=i in game.selected
-		var x=358+183*i
-		var r=Rect2(x,789,175,88)
-		areas["unit/"+str(i)]=r
-		var border=LIGHT if selected else EDGE
-		panel(r,Color("27281ff7") if selected else INK,LIGHT if r.has_point(game.cursor) else border)
-		var face=Rect2(x+6,796,64,64)
-		draw_rect(face,Color("585643") if selected else Color("323a34"))
-		draw_texture_rect(portraits[i].get_texture(),face,false)
-		draw_rect(face,EDGE,false,1)
-		badge(i,x+13,803)
-		text_at(game.TITLES[i],x+78,819,92,17,IVORY,DISPLAY,HORIZONTAL_ALIGNMENT_LEFT)
-		var state=("Idle" if not m.role else "On duty") if not m.targets else ("Run" if m.running else "Walk")
-		var duty=game.work.title(m)
-		if duty!="": state=duty
-		elif m.targets.size()>1: state+="  +"+str(m.targets.size()-1)
-		if game.raid.active:
-			state=game.raid.status(i)
-		elif m.health<50 and not m.current and not m.targets:
-			state="Injured"
-		if m.load_count()>0 and not game.raid.active:
-			for j in 4:
-				var c=Color("d19d5e") if j<m.goods[0] else Color("c5ccd0")
-				draw_rect(Rect2(x+11+14*j,852,11,5),c if j<m.load_count() else INK)
-		text_at(state,x+78,847,90,19,FADED,TEXT,HORIZONTAL_ALIGNMENT_LEFT)
-		if game.raid.active or m.health<100:
-			draw_rect(Rect2(x+6,841,64,19),INK)
-			text_at("%d HP"%ceili(m.health),x+6,856,64,16,LIGHT if m.health>=50 else RED)
-		if game.raid.active:
-			if game.raid.is_archer(i):
-				text_at(str(game.raid.states[i].ammo),x+147,811,25,15,LIGHT)
-			meter(x+7,865,161,m.health,REST_COLOR if m.health>=50 else RED)
-			continue
-		meter(x+7,865,78,m.satiety,GOLD)
-		meter(x+90,865,78,m.energy,REST_COLOR)
-		if selected:
-			line(Vector2(x+2,789),Vector2(x+173,789),GOLD,2)
-			jewel(Vector2(x+87,789),6,LIGHT)
-
-func company_orders():
-	roster_panel()
-	panel(Rect2(26,789,308,88))
-	text_at("%d selected"%game.selected.size(),37,819,284,18,GOLD,DISPLAY)
-	button("all",Rect2(34,831,92,38),"All",false,15)
-	button("focus",Rect2(133,831,93,38),"Focus",false,15)
-	button("halt",Rect2(233,831,93,38),"Stop",false,15)
-	panel(Rect2(1105,789,309,88))
-	text_at("Formation",1110,819,154,17,GOLD,DISPLAY)
-	button("gait",Rect2(1265,797,141,31),"Run   [R]" if game.run else "Walk   [R]",game.run,15)
-	for i in 3:
-		button("form/"+str(i),Rect2(1113+i*99,831,95,38),game.FORMS[i],game.form==i,15)
-
 func guide():
 	var rows=[
 		["Select or draw a box","Left click or drag"],
@@ -359,11 +301,11 @@ func _draw():
 	draw_orders()
 	trail_marks()
 	battlefield()
-	button("help",Rect2(175,123,149,38),"Controls   [H]",false,15)
-	for i in 3:
-		button("speed/"+str(i),Rect2(680+59*i,26,54,42),["½","1x","2x"][i],game.rate==i and not game.paused,18)
-	button("pause",Rect2(589,26,86,42),"Play" if game.paused else "Pause",game.paused,16)
-	camp_bar()
+	button("help",Rect2(175,123,149,38),"Help   [H]",false,15)
+	button("saves",Rect2(26,169,298,38),"Save & load   [K]",false,15)
+	button("pause",Rect2(588,26,266,44),"Play   [P]" if game.paused else "Pause   [P]",game.paused,17)
+	for i in 4:
+		button("speed/"+str(i),Rect2(588+67*i,76,64,35),["½","1×","2×","8×"][i],game.rate==i and not game.paused,15)
 	map_panel()
 	for m in game.service.actors:
 		if m.health>0:
@@ -373,10 +315,7 @@ func _draw():
 		if m.health>0:
 			var unit=game.military.soldiers[game.military.deployed[n]].unit
 			jewel(to_map(m.point).clamp(MAP.position+Vector2.ONE*5,MAP.end-Vector2.ONE*5),4,muster.COLORS[unit])
-	if not game.raid.duel: company_orders()
-	if game.raid.duel: draw_set_transform(Vector2(0,88))
 	player_bar(game.hint if game.hint_time>0 else "")
-	if game.raid.duel: draw_set_transform(Vector2.ZERO)
 	if game.work.panel=="saves":
 		save_panel()
 		return
@@ -587,25 +526,6 @@ func meter(x,y,w,value,col):
 	draw_rect(Rect2(x,y,w,5),Color("393a32"))
 	draw_rect(Rect2(x,y,w*value/100,5),col if value>=20 else Color("ed7459"))
 
-func camp_bar():
-	var l=game.life
-	button("saves",Rect2(175,170,149,38),"Saves   [K]",false,15)
-	panel(Rect2(589,76,204,38))
-	var p=Vector2(612,95)
-	if l.hour()<6 or l.hour()>=19:
-		draw_circle(p,10,REST_COLOR)
-		draw_circle(p+Vector2(4,-4),8,Color("101815"))
-	else:
-		draw_circle(p,7,LIGHT)
-		for j in 8:
-			var v=Vector2.RIGHT.rotated(j*PI/4)
-			line(p+v*9,p+v*12,GOLD,1.8)
-	text_at(l.stamp(),628,103,157,21,LIGHT)
-	button("speed/3",Rect2(798,76,54,38),"8x",game.rate==3 and not game.paused,17)
-	if game.paused and not game.raid.skirmish.pending():
-		panel(Rect2(589,121,263,34))
-		text_at("Paused   •   Orders open" if not game.raid.active else "P to resume",589,144,263,19,LIGHT)
-
 func pantry_labels():
 	var l=game.life
 	return ["1 berry" if l.food==1 else "%d berries"%l.food,
@@ -646,7 +566,7 @@ func job_panel():
 			meter(446,y+25+j*34,93,value,col)
 		button("choose/"+str(i),Rect2(583,y+14,282,44),l.ROLES[m.role]+"      ▾",m.role!=0,16)
 		button("eat/"+str(i),Rect2(998,y+13,82,46),"Eat",false,15)
-		button("rest/"+str(i),Rect2(1087,y+13,104,46),"Sleep",false,15)
+		button("rest/"+str(i),Rect2(1087,y+13,104,46),"Sleep",m.health<100 and not camp_ui.assigned(m,l.REST),15)
 	line(Vector2(246,590+extra),Vector2(1194,590+extra))
 	icon(5,Vector2(268,632+extra),1.35)
 	text_at("Watchfire porridge",303,626+extra,306,18,GOLD,DISPLAY,HORIZONTAL_ALIGNMENT_LEFT)
@@ -714,7 +634,7 @@ func briefing():
 		morale+="      |      Soldiers ready   •   %d"%game.military.ready(game.market.day()).size()
 	text_at(morale,377,494,686,18,GOLD,DISPLAY)
 	text_at("Wounds and losses break morale. Accept surrender or give chase.",367,526,706,21,IVORY)
-	text_at("A duel pits Edwin alone against the Captain. Injuries count. No loot.",380,570,680,21,FADED)
+	text_at("Duel alone for practice. The horn calls the whole party. Injuries carry over.",380,570,680,21,FADED)
 	if s.group==s.RAIDERS:
 		button("archers",Rect2(463,588,513,34),"Third raider    •    Bowman" if r.enemy_bow else "Third raider    •    Cutthroat",r.enemy_bow,15)
 	else:
@@ -737,22 +657,39 @@ func player_bar(note):
 	elif f.aid>=0: state="First aid"
 	elif p.dash_time>0: state="Dodge"
 	elif f.cool>0: state="%.1f s"%f.cool
-	panel(Rect2(344,697,746,77),INK,GOLD)
-	text_at("Edwin",354,724,99,18,LIGHT,DISPLAY)
-	text_at("%d HP"%ceili(hero.health),458,724,87,19,IVORY)
-	meter(366,734,168,hero.health,REST_COLOR)
-	text_at("Stamina   %d"%int(p.stamina),557,724,190,19,GOLD)
-	meter(557,734,190,p.stamina,GOLD)
+	# Keep the fighting space clear. The same strip follows Edwin into every encounter.
+	var x=511 if r.duel else 24
+	var y=754
+	var strip=Rect2(x,y,418 if r.duel else 1392,125)
+	camp_ui.box(strip,INK,EDGE)
+	var portrait=Rect2(x+14,y+18,78,86)
+	draw_rect(portrait,Color("453f31"))
+	draw_texture_rect(portraits[0].get_texture(),portrait,false)
+	draw_rect(portrait,EDGE,false,1)
+	var caption="Edwin   ·   "+("Down" if hero.health<=0 else "%d HP"%ceili(hero.health))
+	text_at(caption,x+106,y+32,191,18,LIGHT,DISPLAY,HORIZONTAL_ALIGNMENT_LEFT)
+	text_at(state,x+290,y+32,108,19,IVORY,TEXT,HORIZONTAL_ALIGNMENT_RIGHT)
+	meter(x+107,y+42,291,hero.health,REST_COLOR)
 	var weapon=game.gear.NAMES[hero.weapon_id]
-	if r.is_archer(0): weapon="Bow   •   %d"%f.ammo if p.can_draw() else "Short blade"
-	text_at(weapon,760,724,175,19,IVORY)
-	text_at(state,937,724,141,18,LIGHT,DISPLAY)
+	if r.is_archer(0): weapon="Bow   ·   %d"%f.ammo if p.can_draw() else "Short blade"
+	text_at("Stamina    %d"%int(p.stamina),x+106,y+74,148,18,GOLD,TEXT,HORIZONTAL_ALIGNMENT_LEFT)
+	text_at(weapon,x+244,y+74,154,18,IVORY,TEXT,HORIZONTAL_ALIGNMENT_RIGHT)
+	meter(x+107,y+87,131,p.stamina,GOLD)
 	var progress=1.0-clampf(f.cool/r.attack_period(0),0,1)
-	if p.charging: progress=p.charge/(r.wind_time(0) if f.ranged else p.CHARGE)
-	meter(768,734,302,100*progress,LIGHT)
+	if p.charging: progress=clampf(p.charge/(r.wind_time(0) if f.ranged else p.CHARGE),0,1)
+	meter(x+257,y+87,141,100*progress,LIGHT)
+	if not r.duel:
+		game.orders.roster(self)
+		button("orders",Rect2(1215,770,186,43),"Orders    [Tab]",game.orders.open,16)
+		button("all",Rect2(1215,820,88,40),"All",false,15)
+		button("guard",Rect2(1311,820,90,40),"Brace",false,15)
+	areas["battle-strip"]=strip
+	if game.paused and r.skirmish.phase==r.Skirmish.FIGHT and not game.field.active and not r.duel:
+		note="Click an enemy’s name to focus your companions. Press P to fight."
 	if not note:
-		note="WASD move    •    Left strike    •    Right block    •    Space dodge    •    P pause"
-		if hero.health<=0: note="Select a companion, then Ctrl + right-click Edwin to give aid"
+		note="WASD move    ·    Left strike    ·    Right block    ·    Space dodge    ·    P pause"
+		if r.is_archer(0): note="WASD move    ·    Hold left to draw and release to shoot    ·    Space dodge"
+	if hero.health<=0: note="Select a companion, then Ctrl + right-click Edwin to give aid"
 	var hit_id=hit(game.cursor)
 	if hit_id.begins_with("battle_role/") and not game.orders.open:
 		var id=int(hit_id.get_slice("/",1))
@@ -760,7 +697,7 @@ func player_bar(note):
 	if hit_id.get_slice("/",0) in ["tactic","detachment"] and not game.orders.open:
 		var order=int(hit_id.split("/")[-1])
 		note=["Close on the nearest enemy","Intercept threats near Edwin","Stay in place and brace with bucklers"][order]
-	text_at(note,356,763,722,19,FADED)
+	camp_ui.notice(note,701)
 
 func battlefield():
 	var r=game.raid
@@ -859,11 +796,11 @@ func battlefield():
 		var label="-%d"%amount if amount>0 else ("Miss" if amount==0 else "+%d"%(-amount))
 		text_at(label,p.x-25,p.y+2,52,22,INK,DISPLAY)
 		text_at(label,p.x-26,p.y,52,22,(LIGHT if hit_mark.get("block",false) else RED) if amount>0 else REST_COLOR,DISPLAY)
+	if hero.health>0:
+		var crown=game.project(hero.point,198)-Vector2(0,16)
+		jewel(crown,9,INK)
+		jewel(crown,6,LIGHT)
 	if game.field.active:
-		if hero.health>0:
-			var crown=game.project(hero.point,198)-Vector2(0,16)
-			jewel(crown,9,INK)
-			jewel(crown,6,LIGHT)
 		return hit_labels
 	panel(Rect2(26,26,298,88),INK,RED)
 	crossed(Vector2(54,54),RED)
@@ -873,10 +810,7 @@ func battlefield():
 		text_at("Duel" if r.duel else ("Road ambush" if field else "Bandit raid"),79,64,230,24,IVORY,DISPLAY,HORIZONTAL_ALIGNMENT_LEFT)
 		text_at(("Defend the cart" if trail.at_risk() else "Defeat the patrol") if field else ("Defeat the Captain" if r.duel else "Protect the stockpile"),43,96,263,21,GOLD,TEXT,HORIZONTAL_ALIGNMENT_LEFT)
 	button("raid",Rect2(26,123,141,38),"Focus   [V]",false,15)
-	if not r.duel:
-		game.orders.roster(self)
-		if game.military.actors: muster.battle(self)
-	if not r.duel: button("guard",Rect2(26,170,141,38),"Brace   [Z]",false,15)
+	if not r.duel and game.military.actors: muster.battle(self)
 	panel(Rect2(344,26,224,88))
 	if game.service.role: commissions.objective(self)
 	elif r.duel:
@@ -953,39 +887,41 @@ func battle_choice():
 
 func aftermath():
 	var r=game.raid
-	var pad=(game.members.size()-4)*73
-	var box=Rect2(393-pad,460,654+pad*2,291)
 	var tint=GOLD if r.result.ends_with("secured") or r.result in ["Duel won","Meadow won","Thornwatch held","Thornwatch taken",game.service.RESULTS[0]] else RED
-	if game.military.report:
-		panel(Rect2(box.position.x,407,box.size.x,46),INK,GOLD)
-		text_at(game.military.report,box.position.x,438,box.size.x,21,LIGHT)
-	panel(box,INK,tint)
-	crossed(Vector2(450,532),tint)
-	crossed(Vector2(990,532),tint)
-	text_at(r.result,448,505 if r.skirmish.summary else 543,544,30,tint,DISPLAY)
-	text_at(r.skirmish.summary,410,541,620,22,GOLD)
-	text_at(r.report,412,574,616,21,IVORY)
+	var box=Rect2(299,205,842,500)
+	draw_rect(Rect2(0,64,1440,836),Color("08121770"))
+	camp_ui.box(box,INK,tint)
+	crossed(Vector2(720,248),tint)
+	text_at(r.result,326,309,788,35,tint,DISPLAY)
+	text_at(r.skirmish.summary if r.skirmish.summary else "Company report",330,346,780,20,GOLD)
+	text_at(r.report,325,380,790,22,IVORY)
+	var span=759.0/game.members.size()
 	for i in game.members.size():
 		var m=game.members[i]
-		var x=415-pad+i*151
-		text_at("%s   %d HP"%[game.TITLES[i],ceili(m.health)],x,607,143,19,IVORY)
-		meter(x+12,615,119,m.health,REST_COLOR if m.health>=50 else RED)
-	if r.result.ends_with(" secured") and r.result!="Pass secured":
-		button("continue_road",Rect2(435,642,275,44),"Guard cart" if game.trail.escorting else "North Road",true,16)
-	else: button("recover",Rect2(435,642,275,44),"Manage recovery",true,16)
-	button("resume",Rect2(730,642,275,44),"Resume   [Space]",false,16)
-	if game.field.siege_report:
-		text_at(game.field.siege_report,410,723,620,20,field_panel.TEAL)
-	elif game.fealty.report:
-		text_at(game.fealty.report,410,723,620,20,field_panel.TEAL)
+		var x=343+i*span
+		var col=RED if m.health<50 else REST_COLOR
+		draw_rect(Rect2(x,404,span-6,107),Color("203536"))
+		draw_texture_rect(portraits[i].get_texture(),Rect2(x+span/2-31,408,56,56),false)
+		text_at("%s  %d"%[game.TITLES[i],ceili(m.health)],x,487,span-6,18,IVORY)
+		meter(x+12,497,span-30,m.health,col)
+	var details=""
+	if game.field.siege_report: details=game.field.siege_report
+	elif game.fealty.report: details=game.fealty.report
 	elif r.result in game.service.RESULTS:
-		var status="Reed Guard available to captains" if game.service.trust>=game.service.COMMAND_TRUST else "Earn 2 trust for detachment command"
-		text_at("Service   [F3]    •    "+status,410,723,620,19,commissions.BLUE)
+		details="Reed Guard available to captains" if game.service.trust>=game.service.COMMAND_TRUST else "Earn 2 trust for detachment command"
 	elif game.gear.spoils:
 		var loot=game.gear.spoils.map(func(id):return game.gear.NAMES[id])
-		text_at("Loot on rack   •   "+"   •   ".join(loot),410-pad,723,620+pad*2,18,GOLD)
-	else:
-		text_at("Equip your company in Gear   [L]",410,723,620,19,FADED)
+		details="On the rack   ·   "+"   ·   ".join(loot)
+	if not details: details="Review equipment in the armoury, or send wounded companions to rest."
+	text_at(details,320,549,800,20,REST_COLOR)
+	if game.military.report: text_at(game.military.report,324,583,792,19,LIGHT)
+	else: text_at("%d meals    ·    %d silver    ·    Time paused"%[game.life.meals,game.market.silver],330,584,780,19,FADED)
+	line(Vector2(340,600),Vector2(1100,600))
+	if r.result.ends_with(" secured") and r.result!="Pass secured":
+		button("continue_road",Rect2(342,625,272,49),"Guard cart" if game.trail.escorting else "North Road",true)
+	else: button("recover",Rect2(342,625,272,49),"Manage recovery",true)
+	button("gear",Rect2(625,625,195,49),"Armoury   [L]")
+	button("resume",Rect2(831,625,267,49),"Resume   [Space]")
 	areas["report"]=box
 
 # A separate camera shows the same skinned equipment used in the field.
@@ -1070,11 +1006,13 @@ func item_icon(id,p):
 			line(Vector2(-11,10),Vector2(11,10),GOLD,3)
 	draw_set_transform(Vector2.ZERO)
 
+var gear_item=0
+
 func armoury_panel():
 	var a=game.gear
 	var k=a.kits[a.who]
 	draw_rect(Rect2(0,0,1440,900),Color("050b0ac8"))
-	panel(Rect2(91,63,1258,774),Color("101915"),GOLD)
+	panel(Rect2(91,63,1258,774),INK,GOLD)
 	draw_rect(Rect2(99,71,1242,758),Color("5a5138"),false,1)
 	crossed(Vector2(152,117),GOLD)
 	text_at("Company armoury",190,131,580,34,LIGHT,DISPLAY,HORIZONTAL_ALIGNMENT_LEFT)
@@ -1090,7 +1028,7 @@ func armoury_panel():
 		var rect=Rect2(x,164,span-12,78)
 		areas["inspect/"+str(i)]=rect
 		var selected=a.who==i
-		panel(rect,Color("313628") if selected else Color("18241f"),LIGHT if selected or rect.has_point(game.cursor) else Color("4f503d"))
+		panel(rect,Color("215954") if selected else Color("1d3033"),LIGHT if selected or rect.has_point(game.cursor) else Color("4f503d"))
 		draw_texture_rect(portraits[i].get_texture(),Rect2(x+5,169,68,68),false)
 		text_at(game.TITLES[i],x+77,195,span-93,18,LIGHT if selected else IVORY,DISPLAY,HORIZONTAL_ALIGNMENT_LEFT)
 		text_at(a.NAMES[spec.weapon],x+77,222,span-92,17,FADED,TEXT,HORIZONTAL_ALIGNMENT_LEFT)
@@ -1111,64 +1049,61 @@ func armoury_panel():
 	button("spin_kit/1",Rect2(424,581,42,37),">",false,21)
 	text_at(a.NAMES[k.weapon]+("  +  Buckler" if k.shield else ""),134,662,340,21,IVORY)
 	text_at("%d damage   •   %d%% armour"%[a.personal_damage(a.who,k.weapon),a.reduction(a.who)],134,695,340,20,GOLD)
-	for col in [["Equipment",510,200],["Pack",723,66],["Rack",794,64],["Loadout",862,124],["Return",987,90],["Materials",1087,116],["Make",1212,92]]:
-		text_at(col[0],col[1],288,col[2],15,GOLD,DISPLAY)
-	for id in 7:
-		var y=304+61*id
-		var on=a.equipped(k,id)
-		if on: draw_rect(Rect2(500,y,807,60),Color("20362e"))
-		line(Vector2(500,y),Vector2(1306,y),Color("445044"))
-		item_icon(id,Vector2(527,y+30))
-		text_at(a.NAMES[id],558,y+25,168,21,IVORY,TEXT,HORIZONTAL_ALIGNMENT_LEFT)
-		var stats=a.STATS[id]
-		if id<4 and a.personal_damage(a.who,id)>a.DAMAGE[id]: stats=stats.replace(str(a.DAMAGE[id])+" damage",str(a.personal_damage(a.who,id))+" damage")
-		if id==a.BOW: stats="%d damage   •   %d arrows"%[a.personal_damage(a.who,id),a.quiver(a.who)]
-		if id>=5 and game.village.upgrades[2]: stats=["23% protection","38% protection"][id-5]
-		text_at(stats,558,y+47,175,16,FADED,TEXT,HORIZONTAL_ALIGNMENT_LEFT)
-		text_at(str(k.bag[id]),723,y+38,66,22,LIGHT if k.bag[id] else Color("838671"))
-		text_at(str(a.rack[id]),794,y+38,64,22,REST_COLOR if a.rack[id] else Color("838671"))
-		if on: text_at("Equipped",860,y+37,128,15,REST_COLOR,DISPLAY)
-		elif id==4 and k.weapon==3: text_at("Two hands",860,y+37,128,17,FADED)
-		elif k.bag[id] or a.rack[id]:
-			button("wear/"+str(id),Rect2(867,y+11,114,39),"Equip" if k.bag[id] else "Take",false,14)
-		else: text_at("—",862,y+37,124,19,EDGE)
-		if k.bag[id] and not (id<4 and on):
-			button("store/"+str(id),Rect2(996,y+11,72,39),"Rack",false,13)
-		var afford=true
-		for j in 2:
-			var cost=a.cost_for(id)[j]
-			icon(j,Vector2(1100+j*56,y+29),0.81)
-			text_at(str(cost),1111+j*56,y+37,33,20,IVORY if game.work.stock[j]>=cost else RED)
-			if game.work.stock[j]<cost: afford=false
-		button("craft/"+str(id),Rect2(1213,y+11,91,39),"Craft",afford,14)
+	# Keep the full collection visible, with actions for a single item.
+	for i in a.NAMES.size():
+		var y=264+67*i
+		var r=Rect2(500,y,352,61)
+		var on=a.equipped(k,i)
+		var selected=i==gear_item
+		areas["item/"+str(i)]=r
+		panel(r,Color("215954") if selected else Color("1d3033"),GOLD if selected or r.has_point(game.cursor) else Color("394947"))
+		item_icon(i,Vector2(533,y+30))
+		text_at(a.NAMES[i],567,y+37,149,21,IVORY,TEXT,HORIZONTAL_ALIGNMENT_LEFT)
+		var where="Equipped" if on else ("In pack" if k.bag[i] else ("On rack" if a.rack[i] else "Craft"))
+		text_at(where,708,y+37,123,19,REST_COLOR if on else FADED,TEXT,HORIZONTAL_ALIGNMENT_RIGHT)
+	var id=gear_item
+	var equipped=a.equipped(k,id)
+	var stats=a.STATS[id]
+	if id<4: stats=stats.replace(str(a.DAMAGE[id])+" damage",str(a.personal_damage(a.who,id))+" damage")
+	if id==a.BOW: stats="%d damage   ·   %d arrows"%[a.personal_damage(a.who,id),a.quiver(a.who)]
+	if id>=5 and game.village.upgrades[2]: stats=["23% protection","38% protection"][id-5]
+	panel(Rect2(872,264,436,464),Color("1c3032"),EDGE)
+	text_at(a.NAMES[id],893,311,394,26,LIGHT,DISPLAY)
+	text_at(stats,895,345,390,22,IVORY)
+	line(Vector2(901,366),Vector2(1278,366))
+	text_at("%s’s pack    %d       ·       Shared rack    %d"%[game.TITLES[a.who],k.bag[id],a.rack[id]],882,400,416,20,FADED)
+	var conflict=id==a.SHIELD and k.weapon==a.BOW
+	if not equipped and not conflict and (k.bag[id] or a.rack[id]):
+		button("wear/"+str(id),Rect2(899,421,185,48),"Equip" if k.bag[id] else "Take & equip",true)
+	else:
+		text_at("Equipped" if equipped else ("Bow in use" if conflict else "None available"),894,452,193,20,REST_COLOR if equipped else FADED)
+	if k.bag[id] and not (id<a.SHIELD and equipped and k.bag[id]==1):
+		button("store/"+str(id),Rect2(1096,421,184,48),"Return to rack")
+	else:
+		text_at("Two hands" if conflict else ("In use" if equipped else "Pack empty"),1096,452,184,19,FADED)
+	line(Vector2(901,495),Vector2(1278,495))
+	text_at("Craft for the rack",899,538,380,20,GOLD,DISPLAY)
+	var cost=a.cost_for(id)
+	var afford=true
+	for j in 2:
+		var enough=game.work.stock[j]>=cost[j]
+		afford=afford and enough
+		icon(j,Vector2(934+j*182,576))
+		text_at("%d %s"%[cost[j],["timber","stone"][j]],958+j*182,583,124,21,IVORY if enough else RED,TEXT,HORIZONTAL_ALIGNMENT_LEFT)
+	if afford:
+		button("craft/"+str(id),Rect2(900,611,379,50),"Craft with "+game.TITLES[a.who],true)
+	else:
+		button("market",Rect2(900,611,379,50),"Buy missing supplies   ›")
+	text_at("Crafting gives "+game.TITLES[a.who]+" Smithing experience.",887,698,405,19,FADED)
 	line(Vector2(128,750),Vector2(1308,750))
-	text_at(a.note if a.note else "The highlighted companion earns Smithing XP for crafting. Finished gear goes on the shared rack.",139,793,1161,22,LIGHT if a.note else FADED)
-
-func expanded_roster():
-	var span=752.0/game.members.size()
-	for i in game.members.size():
-		var m=game.members[i]
-		var x=344+i*span
-		var r=Rect2(x,789,span-6,88)
-		var selected=i in game.selected
-		var col=LIGHT if selected else EDGE
-		areas["unit/"+str(i)]=r
-		panel(r,Color("27281ff7") if selected else INK,LIGHT if r.has_point(game.cursor) else col)
-		draw_texture_rect(portraits[i].get_texture(),Rect2(x+3,794,46,46),false)
-		badge(i,x+10,801)
-		text_at(game.TITLES[i],x+47,811,span-56,14,IVORY,DISPLAY)
-		var duty=game.work.title(m)
-		if game.raid.active: duty=game.raid.status(i)
-		if not duty: duty="Moving" if m.targets else ("On duty" if m.role else "Idle")
-		text_at(duty,x+4,855,span-14,17,FADED)
-		var info="%d HP"%ceili(m.health) if game.raid.active or m.health<100 else "%d / 4"%m.load_count()
-		text_at(info,x+47,834,span-56,16,RED if m.health<50 else GOLD)
-		if game.raid.active:
-			meter(x+6,864,span-18,m.health,REST_COLOR)
-		else:
-			meter(x+6,864,span/2-12,m.satiety,GOLD)
-			meter(x+span/2,864,span/2-12,m.energy,REST_COLOR)
-		if selected: jewel(Vector2(x+span/2-3,789),5,LIGHT)
+	var hint="Choose an item to equip, return or craft. Return gear to the rack to share it."
+	if conflict: hint="Equip a melee weapon before adding a buckler."
+	elif id==a.BOW: hint="A bow needs both hands. A short blade takes over at close range."
+	if camp_ui.guided and a.kits[0].armour>=0:
+		button("camp_return",Rect2(1028,766,277,49),"Continue at camp",true)
+		text_at(a.note if a.note else "Edwin is equipped for the pass.",136,797,868,22,LIGHT)
+	else:
+		text_at(a.note if a.note else hint,139,793,1161,22,LIGHT if a.note else FADED)
 
 const SILVER=Color("d3e0e2")
 func coin(p,r=10.0):
@@ -1269,7 +1204,14 @@ func market_panel():
 	line(Vector2(129,753),Vector2(1308,753))
 	var hint=["Equipment trades use the shared rack. Return personal gear in the armoury first.","Orders draw from camp storage. The buyer pays the full reward on delivery.","New recruits join permanently with their own gear. Build enough beds for everyone.","Shift-click to trade five. Available stock excludes ingredients reserved by workers."][m.tab]
 	if not live: hint="The market is closed. The next visit starts at 08:00."
-	text_at(m.note if m.note else hint,133,797,1175,22,LIGHT if m.note else FADED)
+	if camp_ui.return_item>=0:
+		button("camp_return",Rect2(1028,766,277,49),"Back to armoury",true,16)
+		text_at(m.note if m.note else "Buy timber or stone, then return to the selected item.",137,798,868,21,LIGHT)
+	elif camp_ui.guided and m.tab==1 and (m.orders.has(1) or m.orders.has(2)):
+		button("camp_return",Rect2(1028,766,277,49),"Continue at camp",true)
+		text_at(m.note if m.note else "Return to camp to follow the order.",137,798,868,21,LIGHT)
+	else:
+		text_at(m.note if m.note else hint,133,797,1175,22,LIGHT if m.note else FADED)
 
 func decorate_stand(x,y,w):
 	for j in 11:
@@ -1342,7 +1284,7 @@ func order_rows(m,live):
 		text_at("%d silver"%job[3],1102,y+47,158,22,SILVER,DISPLAY)
 		var state=m.orders[i]
 		if live and state<2:
-			button(("sign/" if state==0 else "deliver/")+str(i),Rect2(1033,y+79,243,56),"Accept order" if state==0 else "Deliver",state==1,16)
+			button(("sign/" if state==0 else "deliver/")+str(i),Rect2(1033,y+79,243,56),"Accept order" if state==0 else "Deliver",state==1 or (camp_ui.guided and i==0),16)
 		else:
 			text_at("Paid" if state==2 else ("Expired" if state==3 else "Closed"),1033,y+111,243,21,REST_COLOR if state==2 else FADED,DISPLAY)
 

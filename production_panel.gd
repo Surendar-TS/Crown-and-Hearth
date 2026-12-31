@@ -1,12 +1,19 @@
 extends RefCounted
 ## Live batch ledger. Let the HUD own hit testing and screen scaling.
-const DARK=Color("101d1bfc")
-const ROW=Color("1c302a")
+const DARK=Color("142328fc")
+const GROUPS=[[0,1,5],[2,3,4,6],[7,8]]
+var page=0
+const ROW=Color("203536")
 const RULE=Color("495947")
 const GREEN=Color("8ec9ae")
 var h
 var g
 var p
+
+func group_for(row):
+	for i in GROUPS.size():
+		if row in GROUPS[i]: return i
+	return 0
 
 func left(label,x,y,width,size,color,display=false):
 	h.text_at(label,x,y,width,size,color,h.DISPLAY if display else h.TEXT,HORIZONTAL_ALIGNMENT_LEFT)
@@ -83,7 +90,8 @@ func draw(hud):
 	h=hud
 	g=h.game
 	p=g.production
-	var r=Rect2(221,166,998,610)
+	var height=610-74*(4-GROUPS[page].size())
+	var r=Rect2(221,166,998,height)
 	h.panel(r,DARK,h.GOLD)
 	left("Production",244,203,247,25,h.LIGHT,true)
 	h.button("batch/build",Rect2(946,178,195,35),"Build workshops",false,14)
@@ -101,36 +109,47 @@ func draw(hud):
 		h.draw_texture_rect(h.portraits[i].get_texture(),Rect2(x+3,223,45,45),false)
 		left(g.TITLES[i],x+53,242,span-60,15,h.IVORY,true)
 		left(g.life.ROLES[g.members[i].role],x+53,261,span-60,16,GREEN if active else h.FADED)
-	for k in 6:
-		var x=246+k*160
-		icon(h,k,x+15,301)
-		left(p.ITEMS[k],x+35,307,95,18,h.IVORY)
-		h.text_at(str(p.goods[k]),x+111,308,39,20,h.LIGHT)
-		if k<5: h.line(Vector2(x+154,286),Vector2(x+154,316),RULE)
-	h.line(Vector2(244,324),Vector2(1195,324),RULE)
-	for col in [["Order",258],["Workplace",455],["Batch",626],["Status",867],["Queued",1079]]:
-		left(col[0],col[1],348,160,15,h.GOLD,true)
+	for group in GROUPS.size():
+		var waiting=0
+		for i in GROUPS[group]: waiting+=p.orders[i]
+		var caption=["Fields & hunting","Food & milling","Leatherwork"][group]
+		if waiting: caption+="    ·    "+str(waiting)
+		h.button("batch/page/"+str(group),Rect2(244+group*319,293,313,44),caption,page==group)
 	var busy=p.active()
-	for i in p.JOBS.size():
+	for n in GROUPS[page].size():
+		var i=GROUPS[page][n]
 		var spec=p.JOBS[i]
-		var y=359+41*i
-		if i%2==0: h.draw_rect(Rect2(244,y,951,40),ROW)
-		left(spec.name,258,y+26,191,20,h.IVORY)
-		var label="Watchfire" if spec.site==p.FIRE else g.work.RECIPES[spec.site].name
-		left(label,455,y+26,165,19,h.FADED)
+		var y=350+74*n
+		h.draw_rect(Rect2(244,y,951,69),ROW)
+		var k=[0,1,2,0,1,4,3,5,5][i]
+		if i in [3,4,6]: h.icon(5,Vector2(275,y+35))
+		else: icon(h,k,275,y+35)
+		left(spec.name,312,y+28,262,21,h.IVORY)
+		var workplace="Watchfire" if spec.site==p.FIRE else g.work.RECIPES[spec.site].name
+		left(workplace,312,y+52,244,18,h.FADED)
 		var result=spec.result
 		if spec.site==p.FARM:
 			var amount=g.seasons.YIELDS[g.seasons.season][i]
 			result="%d %s per plot"%[amount,p.ITEMS[i].to_lower()] if amount else "No winter sowing"
-		left(result,626,y+26,239,19,h.IVORY)
+		left(result,571,y+28,263,20,h.IVORY)
 		var state=status(i,busy,crew)
-		left(state[0],867,y+26,169,19,state[1])
-		h.button("batch/less/"+str(i),Rect2(1044,y+4,40,32),"−",false,18)
-		h.text_at(str(p.orders[i]),1084,y+27,64,21,h.LIGHT if p.orders[i] else h.FADED)
-		h.button("batch/add/"+str(i),Rect2(1148,y+4,40,32),"+",false,18)
-	var tip="Shift-click + or − for five batches. Producers harvest ripe fields automatically."
-	if not crew: tip="Assign a producer above to start work. This replaces their duty and current orders."
+		if state[0]=="Build first":
+			h.button("batch/site/"+str(i),Rect2(566,y+33,211,31),"Build "+workplace.to_lower()+"   ›",false,15)
+		else: left(state[0],571,y+53,273,18,state[1])
+		h.button("batch/less/"+str(i),Rect2(969,y+13,48,43),"−",false,20)
+		h.text_at(str(p.orders[i]),1017,y+43,100,23,h.LIGHT if p.orders[i] else h.FADED)
+		h.button("batch/add/"+str(i),Rect2(1117,y+13,57,43),"+",false,20)
+	var y=350+74*GROUPS[page].size()+19
+	h.line(Vector2(244,y-4),Vector2(1195,y-4),RULE)
+	for k in 6:
+		var x=246+k*160
+		icon(h,k,x+15,y+31)
+		left(p.ITEMS[k],x+35,y+37,95,18,h.IVORY)
+		h.text_at(str(p.goods[k]),x+111,y+38,39,20,h.LIGHT)
+		if k<5: h.line(Vector2(x+154,y+16),Vector2(x+154,y+46),RULE)
+	var tip="Use + to queue a batch. Shift-click for five. Producers harvest ripe fields automatically."
+	if not crew: tip="Choose a producer above. This replaces that person’s duty and current orders."
 	if g.clock-p.last_time<4: tip=p.last
 	if p.note: tip=p.note
-	h.text_at(tip,236,757,964,20,h.LIGHT)
+	h.text_at(tip,236,r.end.y-23,964,20,h.LIGHT)
 	h.areas["production-bg"]=r

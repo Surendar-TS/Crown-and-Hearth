@@ -1,7 +1,7 @@
-# Crown & Hearth | v1.8.2 project handoff
+# Crown & Hearth | v1.8.3 project handoff
 
-**Current milestone** — [Life at camp](HANDOFF-v1.8.2.md)<br>
-**Entry point** — `project.godot` → `workshop.tscn` → `workshop.gd`  
+**Current milestone** — [Briarwood Pass](HANDOFF-v1.8.3.md)<br>
+**Entry point** — `project.godot` → `demo.tscn` → `workshop.tscn` → `workshop.gd`<br>
 **Tested runtime** — Godot 4.7.2 standard edition, GDScript, Compatibility renderer  
 **State** — Playable single-player prototype. Save format 23 reads versions 5–23.<br>
 **Next milestone** — Keep [new content on hold](ROADMAP.md). Test the existing game from a fresh start and fix confusing transitions between activities.
@@ -11,9 +11,9 @@
 This folder contains the editable game, player guide, this handoff, scripts, assets, font licences and tests. Everything needed to continue development is in the repository root. The old conversation, earlier archives, screenshots and video are optional. Player saves live outside the project.
 
 1. Clone the repository to a writable directory. Keep the directory structure and filename case. In Godot Project Manager import `project.godot`. Wait for the first asset import and press **F5**. The mostly empty editor scene is expected. The world is created at runtime.
-2. Read [README.md](README.md) for the player guide, controls, recipes, quest walkthroughs, 44 regression checks and a field benchmark. Read the sections below before changing saves, the roster or simulation timing.
-3. Play the short check below. Run the relevant tests before and after making changes. A new game starts at every launch. Load an existing camp explicitly with **K**.
-4. Keep a clean copy of the source and a separate backup of any important saves. This repository contains a source release. It has no compiled executable, platform export presets, editor cache, external add-ons, server dependency or bundled personal saves.
+2. Read [README.md](README.md) for the player guide, controls, recipes, quest walkthroughs, 45 regression checks and a field benchmark. Read the sections below before changing saves, the roster or simulation timing.
+3. Play the short check below. Run the relevant tests before and after making changes. Choose **Guided first day** for the [demo route](PLAY.md) or **Free play** for the checks below. **Load settlement** and **K** both open the local saves.
+4. Keep a clean copy of the source and a separate backup of any important saves. The repository includes desktop export presets. Keep binaries, the editor cache and personal saves out of the source release. See the [packaging notes](HANDOFF-v1.8.3.md#desktop-packaging).
 
 From a terminal with Godot on PATH, run from the directory containing `project.godot`.
 
@@ -49,7 +49,7 @@ The project declares Godot 4.4 features. Use 4.7.2 to reproduce this release. Ot
 
 The long-term goal is a full medieval life simulation in which one protagonist can live an entire life without combat. Pause new content. Make existing activities easier to understand and connect them to the same party, camp, time and resources. Preserve existing civilian play, company management and the connection between camp life, travel and battle. Keep the setting grounded, with danger from people and scarcity. There is no magic.
 
-In v1.8.2 the player controls Edwin directly during combat. Keep the high, rotatable camera, optional tactical pause, personal equipment, companion orders and camp controls. See [personal combat](README.md#try-personal-combat) for bindings.
+In v1.8.3 the player controls Edwin directly during combat. Keep the high, rotatable camera, optional tactical pause, personal equipment, companion orders and camp controls. See [personal combat](README.md#try-personal-combat) for bindings.
 
 The art is original, faceted low-poly 3D. The hair uses stepped shapes. Bodies are articulated skinned meshes with the slimmer v0.2 proportions. Preserve readable silhouettes at tactical distance, muted cloth colours, warm daylight, dark forest greens and brass accents. The creator is a close-up view of the same character language. The stepped look comes from mesh geometry. Avoid large changes to scale, rig proportions or the camera without checking both modes.
 
@@ -83,6 +83,7 @@ The art is original, faceted low-poly 3D. The hair uses stepped shapes. Bodies a
 | 1.8.0 | Thornwatch assault and defence, provisions, ram, wall navigation, relief, timed capture and siege reports |
 | 1.8.1 | Separate staging lanes, ram clearance, close formation spacing and camera cutaways |
 | 1.8.2 | Shared navigation, camp guidance, simpler duty assignment, separate building and upgrade tabs and a tabbed guide |
+| 1.8.3 | Title, guided first day, contextual production and equipment, shared battle strip and desktop exports |
 
 ## Interface
 
@@ -221,6 +222,7 @@ All paths below are relative to this folder. Scripts are loaded directly with `p
 
 | File | Responsibility and useful starting points |
 | --- | --- |
+| `demo.tscn`, `title.gd`, `feedback.gd` | Opening menu with live character, slot selection and procedural ambient and action sounds. The base workshop scene still opens at camp for tests. |
 | `project.godot`, `workshop.tscn`, `workshop.gd` | Entry scene, shared camera, lighting, creator/field switch and replacement of the entire company on load |
 | `interface.gd` | Creator UI, input routing, style changes, preset gallery and appearance file |
 | `builder.gd`, `figure.gd`, `studies.gd`, `ground.gd` | Mesh primitives, character parts and palette, reference looks and workshop display ground |
@@ -291,9 +293,9 @@ Advance the 2.5-second hold only in the fighting phase. Leaving the 145 cm radiu
 
 Use **K** for three local settlement slots. Overwriting and loading require confirmation. There is no autosave. Use Godot’s **Project → Open User Data Folder** to find `user://briarwood_1.dat`, `briarwood_2.dat` and `briarwood_3.dat`. The creator’s S key writes `user://character.json` independently. A settlement stores its own leader style. Loading a camp leaves the separate appearance file intact. Changing the project name changes the default user-data location.
 
-**Backup before migration.** Copy the slot files with the game closed. Open the original in v1.8.2 and write the result to another slot. Check the party, camp and jobs after reloading. An older game may reject a v1.8.1 slot. To roll back, use the previous build with the untouched backup. Moving only the project folder to another computer carries no saved playthrough.
+**Backup before migration.** Copy the slot files with the game closed. Open the original in v1.8.3 and write the result to another slot. Check the party, camp and jobs after reloading. An older game may reject a v1.8.3 slot. To roll back, use the previous build with the untouched backup. Moving only the project folder to another computer carries no saved playthrough.
 
-| Save version | Restore behaviour in v1.8.2 |
+| Save version | Restore behaviour in v1.8.3 |
 | --- | --- |
 | 5 | Camp, leader, clock, needs, tasks and building state. No active raid |
 | 6 | Adds battle state. Pre-7 characters receive the original melee loadouts and starter rack |
@@ -343,6 +345,8 @@ Software rendering was too slow for fluid personal combat at every size. Skippin
 
 ## Verification and release
 
+**v1.8.3** connects the title, creator, first day, workshop and title reload in `tests/demo.gd`. See the [demo checks and limitations](HANDOFF-v1.8.3.md). Save format 23 is unchanged. Walkthrough progress is local to the running session.
+
 **v1.8.2** passed 22 simulation and 22 graphical checks on Linux with Godot 4.7.2 Compatibility. Both manual and guided gathering reached a finished storehouse. A v1.8.1 save with two workers and an accepted trade order matched after loading and saving again. See the [camp comparisons and remaining usability questions](HANDOFF-v1.8.2.md).
 
 **v1.8.1** passed the siege simulation, spacing and graphical control checks under Godot 4.7.2 Compatibility. Both attacking wings crossed the breach in all four provision and role combinations. A v1.8.0 assault saved with overlapping troops loaded unchanged, cleared the ram on the next field tick and continued through a second save and reload. See the [playtest results and comparisons](HANDOFF-v1.8.1.md).
@@ -381,6 +385,7 @@ godot --resolution 1440x900 --audio-driver Dummy --script res://tests/field_cont
 
 | Area | Simulation script | Graphical script | Regression to watch |
 | --- | --- | --- | --- |
+| Demo | — | demo | Same party, real deliveries, gear, fight, report, recipe navigation and slot reload |
 | Movement | routes | controls | All 34 destinations reachable, navigation clear, leader editing and groups |
 | Materials | resources | work_controls | Conservation, tool restrictions, interruptible placement and hauling |
 | Camp | settlement | camp_controls | Needs, beds, clock, corrupt slot rejection, overwrite and load |
@@ -414,7 +419,7 @@ Expect PASS output or `failures: 0` from routes. Check for script errors as well
 
 ### Known limits and next decisions
 
-This is a finite sandbox with a flat map, one pass, one road and one outdoor village. There are no interiors, multiplayer, permanent death, dismissals or building relocation. Armoury crafting, trade and inn effects are immediate. Workshop orders take time. Hunting uses snares. There are no roaming animals. Seasons follow a fixed calendar. Workshop goods can be traded with travelling merchants. Northgate has its own narrower catalogue. Camp supplies are shared remotely. Only wood, stone and berries renew in place. Stumps and rubble keep their footprints. Berries regrow. Cart movement follows the road without vehicle collision. Soldiers appear in group fights only. Two units share a six-soldier cap. Mercenary service has one lord, one warband encounter and two flank positions. Contracts last one battle. Harland and his guards recover between commissions. Feudal calls alternate on one open meadow without a deadline. Levies stand down after battle. There are no permanent levy rosters or land grants. Thornwatch is a repeatable 20-a-side siege with one breach and no persistent occupation. Casualties among local troops and prisoners are reported for that battle only. Duels have one enemy, patrols have three and camp groups have two, three or five. Skirmish morale applies to the whole enemy group. The field uses separate morale for each formation. Prisoners and escaped fighters have no persistent roster. There is no friendly fire. Characters can briefly overlap in bottlenecks. Some equipment and clothing combinations clip during motion. The build has no finished audio pass. Long campaigns, balance beyond the sample runs, other operating systems and standalone exports remain unverified.
+This is a finite sandbox with a flat map, one pass, one road and one outdoor village. There are no interiors, multiplayer, permanent death, dismissals or building relocation. Armoury crafting, trade and inn effects are immediate. Workshop orders take time. Hunting uses snares. There are no roaming animals. Seasons follow a fixed calendar. Workshop goods can be traded with travelling merchants. Northgate has its own narrower catalogue. Camp supplies are shared remotely. Only wood, stone and berries renew in place. Stumps and rubble keep their footprints. Berries regrow. Cart movement follows the road without vehicle collision. Soldiers appear in group fights only. Two units share a six-soldier cap. Mercenary service has one lord, one warband encounter and two flank positions. Contracts last one battle. Harland and his guards recover between commissions. Feudal calls alternate on one open meadow without a deadline. Levies stand down after battle. There are no permanent levy rosters or land grants. Thornwatch is a repeatable 20-a-side siege with one breach and no persistent occupation. Casualties among local troops and prisoners are reported for that battle only. Duels have one enemy, patrols have three and camp groups have two, three or five. Skirmish morale applies to the whole enemy group. The field uses separate morale for each formation. Prisoners and escaped fighters have no persistent roster. There is no friendly fire. Characters can briefly overlap in bottlenecks. Some equipment and clothing combinations clip during motion. Audio covers wind, clicks, work and combat. Sound balance, long campaigns, other operating systems and play on real graphics hardware remain unverified.
 
 For a regression check, compare a generalist against a specialist through one camp day, a raid and a return trip. Record how often points are earned, whether spending is understandable and whether shortages change the chosen duties. Compare both replies to a story by reloading a spare slot. Check whether the effects feel distinct. Movement and equipment clipping also remain open for work.
 
@@ -426,9 +431,9 @@ For every completed milestone, follow [AGENTS.md](AGENTS.md). Verify the work, c
 
 1. Update `config/version` in `project.godot`, README and this handoff. Keep save schema changes explicit.
 2. Run the simulation and control tests. Check both four- and six-person layouts. Verify representative old slots before claiming compatibility.
-3. From the repository root, package the committed source with `git archive --format=zip --prefix=Crown/ -o ../Crown-Hearth-v1.8.2.zip HEAD` using the intended new filename. Exclude local saves, scratch files, logs and exports. Retain README.md, HANDOVER.md, ROADMAP.md, the fonts and their licences.
+3. From the repository root, package the committed source with `git archive --format=zip --prefix=Crown/ -o ../Crown-Hearth-v1.8.3.zip HEAD` using the intended new filename. Exclude local saves, scratch files, logs and exports. Retain README.md, HANDOVER.md, ROADMAP.md, the fonts and their licences.
 4. Extract to a clean directory, import, launch with F5, test a new camp and a save round trip. Keep the previous release and original saves intact.
 
 ### Suggested message for a new chat
 
-> I’m continuing Crown & Hearth from the v1.8.2 Godot source. Read AGENTS.md, ROADMAP.md, HANDOVER.md and HANDOFF-v1.8.2.md. Keep new content on hold. Follow the first morning, take an order, leave camp and come back. Fix the points where it is hard to see what happened or what to do next. Preserve the low-poly art, peaceful play and existing saves. Deliver the updated source ZIP with documentation, test results and remaining limitations.
+> I’m continuing Crown & Hearth from the v1.8.3 Godot source. Read AGENTS.md, ROADMAP.md, HANDOVER.md and HANDOFF-v1.8.3.md. Keep new content on hold. Review feedback from Guided first day and free play. Fix the points where it is hard to see what happened or what to do next. Preserve the low-poly art, peaceful play and existing saves. Deliver the updated source ZIP with documentation, test results and remaining limitations.

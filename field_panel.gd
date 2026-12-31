@@ -193,7 +193,6 @@ func draw(h):
 	h.button("saves",Rect2(180,123,144,38),"Saves  [K]",false,15)
 	h.button("retreat",Rect2(26,170,144,38),"Retreat",false,15)
 	h.button("raid",Rect2(180,170,144,38),"Focus  [V]",false,15)
-	g.orders.roster(h)
 	if g.military.actors: h.muster.battle(h)
 	h.panel(Rect2(571,26,298,51))
 	h.button("pause",Rect2(578,32,137,39),"Play  [P]" if g.paused else "Pause  [P]",g.paused,16)
@@ -211,7 +210,7 @@ func draw(h):
 		var box=Rect2(1108,y,306,69)
 		h.areas["line/select/"+str(i)]=box
 		var active=i==a.selected
-		h.panel(box,Color("27332c") if active else h.INK,h.GOLD if active else h.EDGE)
+		h.panel(box,Color("215954") if active else h.INK,h.GOLD if active else h.EDGE)
 		var who=a.siege.captain() if a.siege and i==a.siege.relief() else a.CAPTAINS[i]
 		if a.actors[line.start].health<=0 and line.phase!=a.WAITING: who+=" down"
 		if g.fealty.serving: who=("You" if a.commands(i) else "Lord")+" · "+who
@@ -249,7 +248,6 @@ func draw(h):
 			h.text_at("Reserves in %d s"%maxi(0,ceili(a.arrival[0]-a.elapsed)),1110,693,302,21,TEAL)
 		elif a.commands(3):
 			h.button("line/call",Rect2(1108,662,306,47),"Call reserves   ·   +%d"%a.lines[3].count,true,16)
-	h.roster_panel()
 	var note=g.hint if g.hint_time>0 else "Ctrl + 1–4 select formations    •    Morale breaks at 0%    •    Hold Tab for companions"
 	if a.siege and g.hint_time<=0:
 		note="Outnumber defenders inside the gold ring for four seconds to capture the standard."

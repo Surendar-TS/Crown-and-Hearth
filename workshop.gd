@@ -1,4 +1,6 @@
 extends Node3D
+@export var opening=false
+var feedback
 const Figure = preload("res://figure.gd")
 var actor = Figure.new()
 var cam = Camera3D.new()
@@ -48,6 +50,12 @@ func _ready():
 	sun(Vector3(-0.55,0.78,0.58),"ffe0bd",0.65,true)
 	sun(Vector3(0.52,0.44,-0.85),"ffd59c",0.74,false)
 	ui.apply("company")
+	if opening:
+		if DisplayServer.get_name()!="headless":
+			feedback=preload("res://feedback.gd").new()
+			add_child(feedback)
+		ui.title.started=false
+		ui.title.open(ui)
 
 func sun(direction,col,power,shadow):
 	var light = DirectionalLight3D.new()
