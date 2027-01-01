@@ -9,7 +9,7 @@ const TALES=[
 		"title":"The millwright’s mark",
 		"task":"Reach rank 1 in Forestry or Building",
 		"lines":[
-			"Edwin turns a length of pine in his hands. A little cross marks the end.",
+			"You turn a length of pine in your hands. A little cross marks the end.",
 			"“Father taught me two ways to read a beam. At the stump, you look for",
 			"the split. At the mill, you look for the joint. Which do we need here?”"],
 		"choices":[

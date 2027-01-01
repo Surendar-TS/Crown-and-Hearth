@@ -7,7 +7,7 @@ const STEP=TAU/8
 const HOLD=0.18
 enum { FOLLOW, ATTACK, DEFEND, AID, RETREAT, FREE, HOLD_GROUND, PROTECT }
 const LABELS=["Follow me","Attack","Defend area","Help wounded","Fall back","Fight freely","Hold here","Protect me"]
-const HINTS=["Stay close and fight within reach","Choose a raider to pursue","Choose ground to patrol","Revive fallen allies, even under fire","Withdraw from danger and brace","Resume individual roles","Brace at your current position","Intercept threats near Edwin"]
+const HINTS=["Stay close and fight within reach","Choose a raider to pursue","Choose ground to patrol","Revive fallen allies, even under fire","Withdraw from danger and brace","Resume individual roles","Brace at your current position","Intercept threats near the leader"]
 var open=false
 var pending=-1
 var tab_time=-1.0

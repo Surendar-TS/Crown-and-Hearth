@@ -4,7 +4,7 @@ config/name="Crown and Hearth"
 config/icon="res://crest.svg"
 boot_splash/bg_color=Color(0.078,0.137,0.157,1)
 boot_splash/show_image=false
-config/version="2.0.0"
+config/version="2.1.0"
 run/main_scene="res://demo.tscn"
 config/features=PackedStringArray("4.4","GL Compatibility")
 [display]

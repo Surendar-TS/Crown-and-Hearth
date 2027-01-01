@@ -477,7 +477,7 @@ func finish(won,reason=""):
 	if not field_battle: report=("%d wounded   •   Sleep to heal"%wounded) if won else ("%d meals lost   •   Sleep to heal"%lost)
 	if game.trail.battle>=0: game.trail.resolve(won)
 	if reason=="withdraw": result="Company retreated"
-	if duel: report="Edwin   •   %d HP remaining   •   Sleep to heal"%ceili(unit(0).health)
+	if duel: report=game.TITLES[0]+"   •   %d HP remaining   •   Sleep to heal"%ceili(unit(0).health)
 	if game.service.role: game.service.settle(won,reason)
 	game.military.stand_down(won)
 	duel=false

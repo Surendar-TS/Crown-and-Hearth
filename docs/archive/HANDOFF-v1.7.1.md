@@ -4,18 +4,18 @@ A four-person party answering the smallest summons now starts at size 1180, with
 
 ## Visual evidence
 
-These are 1440 × 900 Godot captures. Open any image at full resolution to inspect the equipment and labels. The [v1.2 camp](docs/v1.7.1/camp-1.2.png) guided the palette and shapes. The two current camp captures matched byte for byte, so they share one file.
+These are 1440 × 900 Godot captures. Open any image at full resolution to inspect the equipment and labels. The [v1.2 camp](../v1.7.1/camp-1.2.png) guided the palette and shapes. The two current camp captures matched byte for byte, so they share one file.
 
 | Scene | v1.7.0 | v1.7.1 |
 | --- | --- | --- |
-| First summons, untouched camera | ![Old attack](docs/v1.7.1/meadow-default.png) | ![New attack](docs/v1.7.1/opening.png) |
-| Camp zoom, size 1050 | ![Old close](docs/v1.7.1/meadow-close.png) | ![New close](docs/v1.7.1/close.png) |
-| Same zoom, turned 180° | ![Old reverse](docs/v1.7.1/meadow-reversed.png) | ![New reverse](docs/v1.7.1/reversed.png) |
-| First contact, size 1500 | ![Old contact](docs/v1.7.1/meadow-contact.png) | ![New contact](docs/v1.7.1/contact.png) |
-| Command view, size 5000 | ![Old wide](docs/v1.7.1/meadow-wide.png) | ![New wide](docs/v1.7.1/wide.png) |
-| Defence, six party members plus one paid soldier | ![Old defence](docs/v1.7.1/meadow-defence.png) | ![New defence](docs/v1.7.1/defence.png) |
-| Harland’s reserves arrive, size 5000 | ![Old reserves](docs/v1.7.1/meadow-reinforcements.png) | ![New reserves](docs/v1.7.1/reinforcements.png) |
-| Briarwood Pass | ![Old camp](docs/v1.7.1/camp-1.7.0.png) | ![Unchanged camp](docs/v1.7.1/camp-1.7.0.png) |
+| First summons, untouched camera | ![Old attack](../v1.7.1/meadow-default.png) | ![New attack](../v1.7.1/opening.png) |
+| Camp zoom, size 1050 | ![Old close](../v1.7.1/meadow-close.png) | ![New close](../v1.7.1/close.png) |
+| Same zoom, turned 180° | ![Old reverse](../v1.7.1/meadow-reversed.png) | ![New reverse](../v1.7.1/reversed.png) |
+| First contact, size 1500 | ![Old contact](../v1.7.1/meadow-contact.png) | ![New contact](../v1.7.1/contact.png) |
+| Command view, size 5000 | ![Old wide](../v1.7.1/meadow-wide.png) | ![New wide](../v1.7.1/wide.png) |
+| Defence, six party members plus one paid soldier | ![Old defence](../v1.7.1/meadow-defence.png) | ![New defence](../v1.7.1/defence.png) |
+| Harland’s reserves arrive, size 5000 | ![Old reserves](../v1.7.1/meadow-reinforcements.png) | ![New reserves](../v1.7.1/reinforcements.png) |
+| Briarwood Pass | ![Old camp](../v1.7.1/camp-1.7.0.png) | ![Unchanged camp](../v1.7.1/camp-1.7.0.png) |
 
 ## Reproduce the playtest
 

@@ -666,7 +666,7 @@ func player_bar(note):
 	draw_rect(portrait,Color("453f31"))
 	draw_texture_rect(portraits[0].get_texture(),portrait,false)
 	draw_rect(portrait,EDGE,false,1)
-	var caption="Edwin   ·   "+("Down" if hero.health<=0 else "%d HP"%ceili(hero.health))
+	var caption=game.TITLES[0]+"   ·   "+("Down" if hero.health<=0 else "%d HP"%ceili(hero.health))
 	text_at(caption,x+106,y+32,191,18,LIGHT,DISPLAY,HORIZONTAL_ALIGNMENT_LEFT)
 	text_at(state,x+290,y+32,108,19,IVORY,TEXT,HORIZONTAL_ALIGNMENT_RIGHT)
 	meter(x+107,y+42,291,hero.health,REST_COLOR)
@@ -689,14 +689,14 @@ func player_bar(note):
 	if not note:
 		note="WASD move    ·    Left strike    ·    Right block    ·    Space dodge    ·    P pause"
 		if r.is_archer(0): note="WASD move    ·    Hold left to draw and release to shoot    ·    Space dodge"
-	if hero.health<=0: note="Select a companion, then Ctrl + right-click Edwin to give aid"
+	if hero.health<=0: note="Select a companion, then Ctrl + right-click the leader to give aid"
 	var hit_id=hit(game.cursor)
 	if hit_id.begins_with("battle_role/") and not game.orders.open:
 		var id=int(hit_id.get_slice("/",1))
 		note=r.team.TIPS[r.team.role(id)]+"    •    Click to change role"
 	if hit_id.get_slice("/",0) in ["tactic","detachment"] and not game.orders.open:
 		var order=int(hit_id.split("/")[-1])
-		note=["Close on the nearest enemy","Intercept threats near Edwin","Stay in place and brace with bucklers"][order]
+		note=["Close on the nearest enemy","Intercept threats near the leader","Stay in place and brace with bucklers"][order]
 	camp_ui.notice(note,701)
 
 func battlefield():
@@ -1101,7 +1101,7 @@ func armoury_panel():
 	elif id==a.BOW: hint="A bow needs both hands. A short blade takes over at close range."
 	if camp_ui.guided and a.kits[0].armour>=0:
 		button("camp_return",Rect2(1028,766,277,49),"Continue at camp",true)
-		text_at(a.note if a.note else "Edwin is equipped for the pass.",136,797,868,22,LIGHT)
+		text_at(a.note if a.note else game.TITLES[0]+" is equipped for the pass.",136,797,868,22,LIGHT)
 	else:
 		text_at(a.note if a.note else hint,139,793,1161,22,LIGHT if a.note else FADED)
 
@@ -1508,10 +1508,12 @@ func resident_pins():
 		button("village/"+str(i),r,v.VENUES[i],false,14)
 		jewel(p+Vector2.DOWN*20,5,GOLD if v.available(i) else EDGE)
 
+var mill_lane=preload("res://mill_lane.gd").new()
+
 func village_panel():
 	var v=game.village
 	var k=v.tab
-	var open=v.available(k)
+	var open=k!=5 and v.available(k)
 	draw_rect(Rect2(0,0,1440,900),Color("040b0cba"))
 	panel(Rect2(118,65,1204,770),Color("101b18"),GOLD)
 	draw_rect(Rect2(126,73,1188,754),Color("534d36"),false,1)
@@ -1523,8 +1525,11 @@ func village_panel():
 	coin(Vector2(1024,124),13)
 	text_at("%d silver"%game.market.silver,1050,133,155,21,SILVER,DISPLAY,HORIZONTAL_ALIGNMENT_LEFT)
 	button("close",Rect2(1232,99,48,47),"×",false,23)
-	for j in 5:
-		button("town/page/"+str(j),Rect2(162+225*j,173,216,51),v.VENUES[j] if j<4 else "My stall",(4 if v.at_stall else k)==j,19)
+	for j in 6:
+		button("town/page/"+str(j),Rect2(162+187*j,173,179,51),(v.VENUES+["My stall","Mill Lane"])[j],(4 if v.at_stall else k)==j,18)
+	if k==5:
+		mill_lane.draw(self,v)
+		return
 	panel(Rect2(162,247,305,478),Color("1a302a"))
 	decorate_stand(162,247,305)
 	var center=Vector2(315,393)

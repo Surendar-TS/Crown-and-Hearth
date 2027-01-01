@@ -102,7 +102,7 @@ Use existing farms, workshops, trade and seasons as sources of provisions, equip
 
 ### Engineering and performance tests
 
-The one- to five-enemy encounters in [raid.gd](raid.gd) and exhaustive formation slot assignments in [company.gd](company.gd) suit small groups. Keep the personal roster separate from army formations. Share character identity, equipment and progression with the campaign.
+The one- to five-enemy encounters in [raid.gd](../../raid.gd) and exhaustive formation slot assignments in [company.gd](../../company.gd) suit small groups. Keep the personal roster separate from army formations. Share character identity, equipment and progression with the campaign.
 
 - Move formations along shared routes and assign stable positions within ranks. Search nearby fighters using a spatial grid.
 - Simulate nearby fighters in full detail. Test less frequent decisions and simpler animation at a distance, then group simulation for remote formations. Preserve casualties, morale and orders when changing detail.

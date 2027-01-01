@@ -311,7 +311,7 @@ func _draw():
 			line(x,y+d*42,x,y,GOLD)
 			line(x,y,x+k*42,y,GOLD)
 			diamond(x+k*7,y+d*7,4,GOLD)
-	label("Edwin",880,89,500,29,IVORY,DISPLAY)
+	label(stage.company.TITLES[0],880,89,500,29,IVORY,DISPLAY)
 	label("Appearance only   ·   Equip fighting gear in the armoury",898,118,464,18,MUTED)
 	split(134)
 	for i in 4:

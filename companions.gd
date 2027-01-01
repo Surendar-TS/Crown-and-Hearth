@@ -7,7 +7,7 @@ const NAMES=["Fighter","Medic","Guard","Marksman"]
 const TIPS=[
 	"Fight nearby enemies with equipped weapons",
 	"Revive nearby allies when the area is safe",
-	"Intercept enemies near Edwin",
+	"Intercept enemies near the leader",
 	"Make space between bow shots when equipped with a bow"]
 const ORDERS=["Free","Following","Protecting","Defending","Fall back","Rescue"]
 const DEFAULTS=[FIGHTER,MEDIC,GUARD,MARKSMAN,MARKSMAN,FIGHTER,GUARD]

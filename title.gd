@@ -9,6 +9,14 @@ var actions=[]
 var slot=-1
 var error=""
 
+var draft=""
+
+static func valid_name(value):
+	if not value is String or not value or value.length()>12 or value.strip_edges()!=value: return false
+	for ch in value:
+		if ch.to_upper()==ch.to_lower() and ch not in [" ","-","'"]: return false
+	return value.to_upper()!=value.to_lower()
+
 func open(ui):
 	if ui.company_mode: ui.apply("company")
 	ui.apply("view/0")
@@ -37,10 +45,22 @@ func activate(ui,action):
 	var g=ui.stage.company
 	var s=g.saves
 	match action:
-		"solo":
+		"origins":
+			page="origins"
+		"name":
+			draft=""
+			page="name"
+		"accept":
+			if not valid_name(draft.strip_edges()): return
+			g.TITLES[0]=draft.strip_edges()
+			page="origins"
+		"solo","room","mill":
 			if started: return
+			var hero=g.TITLES[0]
 			ui.stage.new_company(ui.style,1,s.prefix)
+			ui.stage.company.TITLES[0]=hero
 			enter(ui)
+			if action!="solo": ui.stage.company.village.lane.start(action)
 		"tour":
 			g.hud.camp_ui.guided=true
 			enter(ui)
@@ -81,6 +101,14 @@ func load_slot(ui,i):
 
 func input(ui,e):
 	if e is InputEventKey and e.pressed and not e.echo:
+		if page=="name":
+			match e.keycode:
+				KEY_ESCAPE: activate(ui,"origins")
+				KEY_ENTER,KEY_KP_ENTER: activate(ui,"accept")
+				KEY_BACKSPACE: draft=draft.left(-1)
+				_:
+					if e.unicode>=32 and draft.length()<12: draft+=String.chr(e.unicode)
+			return
 		if e.keycode==KEY_ESCAPE:
 			if page: activate(ui,"back")
 			elif started: activate(ui,"play")
@@ -124,18 +152,31 @@ func draw(ui):
 	ui.label("Crown & Hearth",833,238,574,51,ui.IVORY,ui.DISPLAY)
 	ui.label("A   L I F E   O F   Y O U R   O W N",844,283,552,17,ui.GOLD,ui.DISPLAY)
 	if not page:
-		ui.label("Travel alone, trade in Northgate or build a home.",838,334,564,22,ui.MUTED)
+		ui.label("A key to the door   ·   Northgate",838,334,564,22,ui.MUTED)
 		if started:
 			option(ui,"play","Resume camp",369,true)
 			option(ui,"new","New game",436)
 		else:
-			option(ui,"solo","Start alone   ·   Safe passage",369,true)
-			option(ui,"play","Free play   ·   Four travellers",436)
-			option(ui,"tour","Guided first day   ·   Combat",503)
-		var y=503 if started else 570
-		option(ui,"edit","Customise Edwin",y)
-		option(ui,"load","Load settlement",y+67)
-		option(ui,"quit","Quit",y+134)
+			option(ui,"origins","Choose a name & starting life",352,true)
+			option(ui,"solo","Start alone   ·   Tent & safe passage",412)
+			option(ui,"play","Free play   ·   Four travellers",472)
+			option(ui,"tour","Guided first day   ·   Combat",532)
+		var y=503 if started else 592
+		option(ui,"edit","Customise "+ui.stage.company.TITLES[0],y)
+		option(ui,"load","Load settlement",y+60)
+		option(ui,"quit","Quit",y+120)
+	elif page=="origins":
+		ui.label("One traveller   ·   Safe passage",838,334,564,22,ui.MUTED)
+		option(ui,"name","Name   ·   "+ui.stage.company.TITLES[0]+"   ·   Change",370)
+		option(ui,"solo","Briarwood tent   ·   32 silver",437)
+		option(ui,"room","3 Mill Lane   ·   Key & 27 silver",504)
+		option(ui,"mill","Mill shift   ·   Earn your first 12",571)
+		option(ui,"back","Return to title",660)
+	elif page=="name":
+		ui.label("Type a name   ·   Up to 12 letters",838,380,564,22,ui.MUTED)
+		ui.label(draft+"│",838,457,564,32,ui.IVORY)
+		if valid_name(draft.strip_edges()): option(ui,"accept","Keep this name",510,true)
+		option(ui,"origins","Cancel",577)
 	elif page=="load":
 		ui.label("Choose a settlement",850,352,540,24,ui.IVORY,ui.DISPLAY)
 		var s=ui.stage.company.saves
@@ -151,6 +192,6 @@ func draw(ui):
 		ui.label("Unsaved progress will be lost.",856,449,528,22,ui.MUTED)
 		option(ui,"back","Go back",510,true)
 		option(ui,"confirm","Continue",581)
-	ui.label(error if error else "↑  ↓   Select       ·       Enter   Confirm",858,778,524,18,ui.MUTED)
+	ui.label(error if error else "↑  ↓   Select       ·       Enter   Confirm",858,790,524,18,ui.MUTED)
 	ui.label(("F8   Sound off" if ui.stage.feedback and ui.stage.feedback.muted else "F8   Sound on")+"       ·       F11   Fullscreen",858,809,524,18,ui.MUTED)
 	ui.label("DEMO     /     "+ProjectSettings.get_setting("application/config/version"),860,847,520,14,ui.GOLD,ui.DISPLAY)

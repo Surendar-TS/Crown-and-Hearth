@@ -6,18 +6,18 @@
 
 | v1.8.1 | v1.8.2 |
 | --- | --- |
-| ![Old camp with a stack of activity buttons](docs/v1.8.2/before.png) | ![Camp with five activity menus and a collapsible suggestion](docs/v1.8.2/camp.png) |
-| ![All duty options on every row](docs/v1.8.2/before-jobs.png) | ![One assignment per person and a shared kitchen](docs/v1.8.2/jobs.png) |
+| ![Old camp with a stack of activity buttons](../v1.8.2/before.png) | ![Camp with five activity menus and a collapsible suggestion](../v1.8.2/camp.png) |
+| ![All duty options on every row](../v1.8.2/before-jobs.png) | ![One assignment per person and a shared kitchen](../v1.8.2/jobs.png) |
 
-Open **Camp**, **Company**, **Trade**, **Travel** or **Warfare** from the world or a management screen. Each menu gives a short explanation and shows available shortcuts. The [Camp menu](docs/v1.8.2/menu.png) also shows meals and sleeping capacity. Save, load and help live in the top-right menu. The crest brings the camera back to camp.
+Open **Camp**, **Company**, **Trade**, **Travel** or **Warfare** from the world or a management screen. Each menu gives a short explanation and shows available shortcuts. The [Camp menu](../v1.8.2/menu.png) also shows meals and sleeping capacity. Save, load and help live in the top-right menu. The crest brings the camera back to camp.
 
-Opening a list suspends time. Esc dismisses the current layer and preserves manual pause. In **Duties & rest**, click the current duty to see [what each worker can do](docs/v1.8.2/duties.png). Shift-click the new assignment to apply it to the whole selection. Producers still work through Production.
+Opening a list suspends time. Esc dismisses the current layer and preserves manual pause. In **Duties & rest**, click the current duty to see [what each worker can do](../v1.8.2/duties.png). Shift-click the new assignment to apply it to the whole selection. Producers still work through Production.
 
 ## One morning, two ways to play
 
 - **Guided** — Click Gather timber, wait for delivery, mine stone and choose a site. A second click on View workers centres the camera without restarting their work. Place the storehouse, press X to interrupt construction, then resume it from the guide. Six timber and four stone are spent once.
-- **Manual** — Select Edwin and Elsbeth, then right-click the nearest pine. Send Aldric and Hugo to the rocks. Both markers are accessible with the guide open. Press Tab and B when materials arrive. The [building catalogue](docs/v1.8.2/build.png) leaves the clearing in view. **Camp works** holds refining, upgrades and demolition.
-- **Next choice** — Check the beds or take *Bridge repairs* under Trade → Merchant orders. The same stockpile now supplies the customer. The [order card](docs/v1.8.2/delivery.png) links back to the contract when five timber are available. Deliver before closing to raise the purse from 32 to 53 silver.
+- **Manual** — Select Edwin and Elsbeth, then right-click the nearest pine. Send Aldric and Hugo to the rocks. Both markers are accessible with the guide open. Press Tab and B when materials arrive. The [building catalogue](../v1.8.2/build.png) leaves the clearing in view. **Camp works** holds refining, upgrades and demolition.
+- **Next choice** — Check the beds or take *Bridge repairs* under Trade → Merchant orders. The same stockpile now supplies the customer. The [order card](../v1.8.2/delivery.png) links back to the contract when five timber are available. Deliver before closing to raise the purse from 32 to 53 silver.
 
 The suggestion is optional and follows the current situation. Escort duty, a visit to Northgate, injuries or a food shortage can take precedence. Orders for the party use the existing command queue and can replace earlier commands. Collapsing the guide leaves the simulation alone. Menu state and the collapsed preference last only for the current session.
 
