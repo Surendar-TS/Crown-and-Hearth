@@ -451,7 +451,7 @@ func action(id,shift=false,double=false):
 			return
 		if parts[0] not in ["town","saves","write","read","confirm","back"]: return
 	if raid.skirmish.pending() and parts[0] not in ["accept","spare","pursue","withdraw","stay","saves","write","read","confirm","back","close"]: return
-	if raid.active and parts[0] in ["records","stories","record","village","town","trail","market","gear","editor","build","packs","jobs","deposit","cook","rest","role","works","production","batch","catalogue","almanac","military","troop","service","sign_service","field"]:
+	if raid.active and parts[0] in ["chronicle","life","records","stories","record","village","town","trail","market","gear","editor","build","packs","jobs","deposit","cook","rest","role","works","production","batch","catalogue","almanac","military","troop","service","sign_service","field"]:
 		tell("Camp duties resume after the raid")
 		return
 	# A world click can arrive before the first redraw after Space.
@@ -504,6 +504,16 @@ func action(id,shift=false,double=false):
 			var member=selected[0] if selected.size()==1 else career.who
 			career.show_member(index if parts[0]=="stories" else member)
 		"record": career.action(parts[1],int(parts[2]) if parts.size()>2 else 0)
+		"chronicle":
+			dragging=false
+			rotating=false
+			if parts.size()>1: village.chronicle.action("tab",index)
+			village.chronicle.confirm=false
+			village.chronicle.note=""
+			work.toggle("chronicle")
+		"life":
+			if work.panel=="chronicle" and parts.size()>1:
+				village.chronicle.action(parts[1],int(parts[2]) if parts.size()>2 else 0)
 		"village":
 			dragging=false
 			rotating=false
@@ -708,19 +718,29 @@ func input_event(e):
 			var entry=hud.hit(e.position)
 			if entry.get_slice("/",0) in ["record","spin_kit","close"]: action(entry)
 		return
+	if work.panel=="chronicle":
+		if e is InputEventKey and e.pressed:
+			if e.keycode==KEY_ESCAPE: action("close")
+			elif e.keycode==KEY_K: action("saves")
+		if e is InputEventMouseButton and e.pressed and e.button_index==MOUSE_BUTTON_LEFT:
+			var id=hud.hit(e.position)
+			if id.get_slice("/",0) in ["life","trail","village","close"]:
+				hud.areas.clear()
+				action(id)
+		return
 	if work.panel=="village":
 		if e is InputEventKey and e.pressed and e.keycode in [KEY_U,KEY_ESCAPE]: work.panel=""
 		if e is InputEventMouseMotion: cursor=e.position
 		if e is InputEventMouseButton and e.pressed and e.button_index==MOUSE_BUTTON_LEFT:
 			var command=hud.hit(e.position)
-			if command.get_slice("/",0) in ["close","town"]: action(command)
+			if command.get_slice("/",0) in ["close","town","chronicle"]: action(command)
 		return
 	if work.panel=="trail":
 		if e is InputEventKey and e.pressed and e.keycode in [KEY_N,KEY_ESCAPE]: work.panel=""
 		if e is InputEventMouseMotion: cursor=e.position
 		if e is InputEventMouseButton and e.pressed and e.button_index==MOUSE_BUTTON_LEFT:
 			var op=hud.hit(e.position)
-			if op.get_slice("/",0) in ["close","escort","march","scout","passage"]: action(op)
+			if op.get_slice("/",0) in ["close","escort","march","scout","passage","chronicle"]: action(op)
 		return
 	if work.panel=="market":
 		if e is InputEventKey and e.pressed and e.keycode in [KEY_M,KEY_ESCAPE]: work.panel=""

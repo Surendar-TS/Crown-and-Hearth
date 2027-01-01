@@ -19,6 +19,7 @@ var muster=preload("res://military_panel.gd").new()
 var almanac=preload("res://almanac.gd").new()
 var production_panel=preload("res://production_panel.gd").new()
 var works=preload("res://works_panel.gd").new()
+var chronicle_panel=preload("res://chronicle_panel.gd").new()
 var book=preload("res://record_book.gd").new()
 var pins=[]
 var areas={}
@@ -1139,7 +1140,10 @@ func visitor(id):
 	var m=game.market
 	var figure=preload("res://figure.gd").new()
 	vp.add_child(figure)
-	var style=game.village.style(id-5) if id>=5 else (m.TRADERS[id] if id<2 else m.RECRUITS[id-2])
+	var style
+	if id>=11: style=preload("res://household.gd").STYLES[id-11]
+	elif id>=5: style=game.village.style(id-5)
+	else: style=m.TRADERS[id] if id<2 else m.RECRUITS[id-2]
 	figure.build(m.Figure.DEFAULT.merged(style,true))
 	figure.rotation.y=0.40
 	var camera=Camera3D.new()
@@ -1422,6 +1426,10 @@ func atlas():
 		var x=332 if i==0 else 401
 		var y=123 if i==0 else 650
 		text_at(["Northgate","Briarwood"][i],x,y+12,162,18,LIGHT,DISPLAY)
+	var hamlet=game.village.chronicle.town
+	if hamlet.land:
+		jewel(Vector2(518,184),9,GOLD)
+		button("chronicle/3",Rect2(438,198,136,41),"Stonebrook  ·  %d"%hamlet.families,false,15)
 	for m in game.members:
 		var p=chart_point(m.point)
 		draw_circle(p,5,INK)
@@ -1528,6 +1536,7 @@ func village_panel():
 	if v.river.away:
 		river_panel.draw(self,v)
 		return
+	button("chronicle",Rect2(456,99,188,47),"Life & land   F6")
 	button("close",Rect2(1232,99,48,47),"×",false,23)
 	for j in 7:
 		button("town/page/"+str(j),Rect2(162+160*j,173,153,51),(v.VENUES+["My stall","Mill Lane","River"])[j],(4 if v.at_stall else k)==j,17)

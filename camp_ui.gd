@@ -7,7 +7,8 @@ const ENTRIES=[
 	["jobs","Duties & rest","J","Assign work, cook and recover"],
 	["production","Production","Y","Run farms and workshops"],
 	["almanac","Almanac","O","Plan around the seasons"]],
-	[["records","Records & stories","P","Skills, training and personal choices"],
+	[["chronicle","Life & land","F6","Household, deeds and the road to rule"],
+	["records","Records & stories","P","Skills, training and personal choices"],
 	["packs","Packs & tools","I","Check loads and deliveries"],
 	["gear","Armoury","L","Craft and equip weapons and armour"],
 	["editor","Character","C","Change your appearance"]],
@@ -334,6 +335,9 @@ func input(e):
 			elif hit: g.action(hit)
 		return true
 	if e is InputEventKey and e.pressed:
+		if e.keycode==KEY_F6:
+			go("chronicle")
+			return true
 		if return_item>=0 and g.work.panel=="market" and e.keycode in [KEY_M,KEY_ESCAPE] and opened<0:
 			resume_gear()
 			return true
@@ -787,6 +791,7 @@ func draw():
 			"military": h.muster.draw(h)
 			"almanac": h.almanac.draw(h)
 			"records": h.book.draw(h)
+			"chronicle": h.chronicle_panel.draw(h)
 			"village": h.village_panel()
 			"trail": h.journal()
 			"market": h.market_panel()

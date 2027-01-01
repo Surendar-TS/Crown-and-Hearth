@@ -49,7 +49,7 @@ func capacity():
 	return n
 
 func stamp(hours_ahead=0):
-	var mins=floori(game.clock*60/HOUR)+540+hours_ahead*60
+	var mins=floori(game.clock*60/HOUR+0.0000001)+540+hours_ahead*60
 	return "Day %d    %02d:%02d"%[1+floori(mins/1440.0),floori(mins/60.0)%24,mins%60]
 
 func hour():

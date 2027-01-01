@@ -55,6 +55,11 @@ func action(g,op):
 			a.delegated=false
 			g.raid.begin(false,true)
 
+func supply():
+	report=summons()+" answered with aid. The levy is free to go home."
+	muster=0
+	answered+=1
+
 func settle(g,won,reason):
 	var a=g.field
 	var levy=a.lines[0]

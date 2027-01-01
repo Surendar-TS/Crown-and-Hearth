@@ -119,6 +119,12 @@ func action(op,i):
 			"room","door":
 				if i>=0 and i<STOPS.size(): room=i
 				return ""
+			"smuggle":
+				var c=game.village.chronicle
+				if room!=3 or not c.watch.marked: return ""
+				var receipt=c.Watch.sell(c,22)
+				c.log_event(receipt)
+				return receipt
 			"post":
 				if room!=3 or not letter: return ""
 				letter=false

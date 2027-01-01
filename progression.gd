@@ -46,9 +46,12 @@ func setup(g):
 	game=g
 	for i in g.founders: join_member(i)
 
+static func new_record(id):
+	return {"id":id,"story":Stories.LOCKED,"skills":[0,0,0,0,0,0,0,0,0],"spent":[0,0,0],"focus":[-1,-1],
+		"morale":65,"loyalty":55,"paid":-1,"work":0.0,"wins":0,"downs":0,"log":[]}
+
 func join_member(id):
-	records.append({"id":id,"story":Stories.LOCKED,"skills":[0,0,0,0,0,0,0,0,0],"spent":[0,0,0],"focus":[-1,-1],
-		"morale":65,"loyalty":55,"paid":-1,"work":0.0,"wins":0,"downs":0,"log":[]})
+	records.append(new_record(id))
 	log_event(records.size()-1,"Joined the company" if id>=4 else "Founded the company at Briarwood")
 
 func log_event(i,message):

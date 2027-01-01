@@ -1,4 +1,4 @@
-# Crown & Hearth • Two towns and a river
+# Crown & Hearth • A crown and an heir
 
 A single-player medieval sandbox for mouse and keyboard.
 
@@ -9,6 +9,8 @@ For the source ZIP, extract the project, import `Crown/project.godot` in Godot 4
 For desktop exports, extract the whole ZIP first. On Windows, open CrownAndHearth.exe. On Linux, run ./CrownAndHearth.x86_64 from the extracted folder. Keep CrownAndHearth.pck beside the executable. Both versions use the Compatibility renderer and require a desktop OpenGL 3.3 capable driver.
 
 Select **Choose a name & starting life** to rent a room above the shop or work your first shift. In Northgate, press U and open Mill Lane. [First week guide](README.md#your-first-week-in-northgate).
+
+For the new campaign, start at **3 Mill Lane** and press **F6**. Lease a field and reap two wheat. Buy the riverbank in Stonebrook and donate your harvest. Tomorrow carry relief, dig a well and open the stalls. [Six days to the crown](README.md#six-days-to-the-crown) covers the peaceful route, family, property, service and succession. Press K to save before retirement.
 
 For the river trip, buy and mill two wheat at Mill Lane. Open River, help Odo and choose a crossing. Take Nell’s letter to the weaver in Alderwick and sell flour at the bakehouse. You can always cross back for free. [River guide](README.md#a-day-on-the-river).
 

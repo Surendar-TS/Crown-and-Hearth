@@ -92,7 +92,7 @@ func portrait():
 		h.line(center+d*134,center+d*(144 if j%4==0 else 140),h.GOLD if j%4==0 else h.EDGE,1)
 	h.draw_arc(center,137,0,TAU,80,h.EDGE,1,true)
 	h.text_at(g.TITLES[c.who],133,277,340,26,h.LIGHT,h.DISPLAY)
-	h.text_at(c.ORIGIN[p.id],133,301,340,20,h.FADED)
+	h.text_at("Household successor" if p.id==0 and g.village.chronicle.court.previous else c.ORIGIN[p.id],133,301,340,20,h.FADED)
 	h.draw_set_transform(Vector2(303,566),0,Vector2(1,0.21))
 	h.draw_circle(Vector2.ZERO,73,Color("071310ab"))
 	h.draw_set_transform(Vector2.ZERO)
@@ -198,7 +198,10 @@ func attributes():
 func history():
 	left("Before Briarwood",505,331,386,19,h.GOLD,true)
 	h.text_at("Victories  %d    •    Times downed  %d"%[p.wins,p.downs],855,331,457,20,h.FADED,h.TEXT,HORIZONTAL_ALIGNMENT_RIGHT)
-	for i in 2: left(c.LIVES[p.id][i],505,363+27*i,805,22,h.IVORY)
+	var lines=c.LIVES[p.id]
+	if p.id==0 and g.village.chronicle.court.previous:
+		lines=["You took the household seal from "+g.village.chronicle.court.previous+".","The company’s property and obligations passed to you."]
+	for i in 2: left(lines[i],505,363+27*i,805,22,h.IVORY)
 	h.line(Vector2(505,409),Vector2(1315,409),RULE)
 	left("Milestones",505,446,331,19,h.GOLD,true)
 	offset=clampi(offset,0,ceili(p.log.size()/6.0)-1)
