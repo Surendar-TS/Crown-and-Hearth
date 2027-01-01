@@ -1,7 +1,7 @@
 extends RefCounted
 ## A slot contains values only. Rebind jobs by kind and map position after
 ## regenerating terrain, completed facilities and navigation footprints.
-const VERSION=25
+const VERSION=26
 const Fealty=preload("res://fealty.gd")
 const Service=preload("res://service.gd")
 const Skirmish=preload("res://skirmish.gd")
@@ -49,7 +49,8 @@ func capture(g):
 	data.careers=g.career.records
 	data.production=values(g.production,Production.SAVE)
 	data.label=g.life.stamp()+"    •    "
-	if g.fealty.serving: data.label+="Levy   •   "+g.fealty.summons()
+	if g.village.river.away: data.label+="Alderwick    •    %d silver"%g.market.silver
+	elif g.fealty.serving: data.label+="Levy   •   "+g.fealty.summons()
 	elif g.field.siege: data.label+=g.field.siege.title()
 	elif g.raid.active: data.label+="Briar Meadow" if g.field.active else "Raid in progress"
 	elif g.members.size()==1: data.label+="Solo    •    %d silver"%g.market.silver
@@ -156,7 +157,7 @@ func read_slot(i):
 	hash.update(payload)
 	if hash.finish()!=digest: return null
 	var data=bytes_to_var(payload)
-	if not data is Dictionary or data.get("version") not in [5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,VERSION]: return null
+	if not data is Dictionary or data.get("version") not in [5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,VERSION]: return null
 	if data.version>=25 and not preload("res://title.gd").valid_name(data.get("hero")): return null
 	if data.version>=17 and not preload("res://companions.gd").valid(data.get("battle")): return null
 	if data.version>=10:
@@ -195,6 +196,14 @@ func read_slot(i):
 	if data.version>=11:
 		if not data.has("careers") or not preload("res://progression.gd").valid(data.careers,data.market.hires,data.version,founders): return null
 	if data.units.size()!=count or data.berries.size()!=4: return null
+	if data.version>=26 and data.village.river.away:
+		if data.battle.active or data.trail.escorting or data.village.lane.trading: return null
+		for unit in data.units:
+			if not unit.get("point") is Vector2 or not unit.point.is_finite(): return null
+			if not preload("res://village.gd").in_town(unit.point): return null
+			if typeof(unit.get("health")) not in [TYPE_INT,TYPE_FLOAT] or not is_finite(unit.health) or unit.health<=0: return null
+			if not unit.get("targets") is Array or not unit.get("task") is Array: return null
+			if unit.role or unit.targets or unit.task: return null
 	if data.version>=7 and data.gear.kits.size()!=count: return null
 	var service_role=Service.NONE
 	if data.version>=20:

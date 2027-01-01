@@ -59,7 +59,7 @@ func mill():
 	h.line(Vector2(502,464),Vector2(1253,464))
 	line("Odo’s cart   ·   %d wheat left"%a.grain,508,h.GOLD,26)
 	line("Buy before 18:00. Allow an hour to grind your wheat before closing.",547)
-	button("grain","Buy 2 wheat   ·   6 silver",502,572,343)
+	button("grain","Buy 2 wheat   ·   %d silver"%h.game.village.river.grain_price(),502,572,343)
 	button("grind","Mill 2 wheat into 2 flour   ·   "+("%d silver"%a.mill_fee() if a.mill_fee() else "Free"),863,572,382,true)
 	line("Keep two flour in your bag for Merrin or stock the counter.",670,h.FADED)
 	line("Close your counter before working, milling or going to bed.",703,h.FADED,20)
@@ -197,7 +197,7 @@ func merrin():
 func accounts():
 	var a=lane
 	line("Mill Lane   ·   Cash profit  %+d silver"%a.profit(),286,h.GOLD,28)
-	line("Sales %d     −     Wheat %d     −     Mill %d     −     Rent %d     −     Cover %d"%[a.income,a.inputs,a.fees,a.rent,a.cover],335)
+	line("Income %d     −     Wheat %d     −     Fees %d     −     Rent %d     −     Cover %d"%[a.income,a.inputs,a.fees,a.rent,a.cover],335)
 	line("Separate    ·    Wages %d    /    Unpaid advance %d"%[a.wages,a.advance],376,h.FADED)
 	line("Recent receipts",432,h.GOLD,24)
 	for i in a.receipts.size(): line(a.receipts[i],477+43*i,h.IVORY,20)
