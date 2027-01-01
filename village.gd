@@ -38,6 +38,7 @@ const CUSTOMERS=[1,4,5]
 const WANTS=[[2,11,12,13],[0,1,16,0],[1,14,15,10]]
 var renting=false
 var sales=[0,0,0]
+var lane=preload("res://northgate.gd").new()
 var at_stall=false
 const SAVE=["quests","upgrades","rumour","day","purse","stock","visited"]
 var game
@@ -61,6 +62,7 @@ var reputation:int:
 
 func setup(g):
 	game=g
+	lane.game=g
 	add_child(houses)
 	houses.build(g)
 	for i in STYLES.size():
@@ -124,10 +126,12 @@ func locate(i,hour,dt):
 func tick(dt):
 	if day!=game.market.day():
 		day=game.market.day()
+		lane.new_day()
 		stock=STOCK.duplicate()
 		purse=120
 		renting=false
 		sales=[0,0,0]
+	lane.tick()
 	local=game.members.any(func(m):return m.health>0 and in_town(m.point))
 	if local and not visited:
 		visited=true
@@ -159,6 +163,7 @@ func open(i):
 	switch_to(i)
 
 func switch_to(i):
+	lane.inside=false
 	at_stall=i==4
 	tab=3 if at_stall else i
 	story=-1
@@ -284,6 +289,9 @@ func action(op,i):
 	if op=="page":
 		switch_to(i)
 		return
+	if tab==5:
+		note=lane.action(op,i)
+		return
 	if not available(tab): return
 	if at_stall:
 		note=""
@@ -337,18 +345,21 @@ func action(op,i):
 
 func capture():
 	var data=game.saves.values(self,SAVE)
+	data.lane=game.saves.values(lane,lane.SAVE)
 	data.renting=renting
 	data.sales=sales
 	return data
 
-func restore(data):
+func restore(data,version=25):
 	game.saves.apply_values(self,data,SAVE)
+	if version>=25: game.saves.apply_values(lane,data.lane.duplicate(true),lane.SAVE)
 	renting=data.get("renting",false)
 	sales=data.get("sales",[0,0,0]).duplicate()
 	tick(0)
 
-static func valid(data,version=24):
+static func valid(data,version=25):
 	if not data is Dictionary or not data.has_all(SAVE): return false
+	if version>=25 and not preload("res://northgate.gd").valid(data.get("lane")): return false
 	if version>=24:
 		if not data.get("renting") is bool or not data.get("sales") is Array or data.sales.size()!=CUSTOMERS.size(): return false
 		for qty in data.sales:

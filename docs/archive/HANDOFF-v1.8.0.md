@@ -8,10 +8,10 @@ These 1440 × 900 captures come from the Godot Compatibility renderer. The gold 
 
 | Assault | Defence |
 | --- | --- |
-| ![The ram at the closed gate, with Torsten’s relief on the way](docs/v1.8.0/ram.png) | ![The defending company and Harland’s reserved command](docs/v1.8.0/defence.png) |
-| ![Troops passing between the broken doors to reach the standard](docs/v1.8.0/breach.png) | ![Harland’s relief has arrived and remains independent](docs/v1.8.0/relief.png) |
+| ![The ram at the closed gate, with Torsten’s relief on the way](../v1.8.0/ram.png) | ![The defending company and Harland’s reserved command](../v1.8.0/defence.png) |
+| ![Troops passing between the broken doors to reach the standard](../v1.8.0/breach.png) | ![Harland’s relief has arrived and remains independent](../v1.8.0/relief.png) |
 
-Compare the [provisions screen](docs/v1.8.0/briefing.png) with the [withdrawal report](docs/v1.8.0/report.png). To regenerate the images, see [verification](README.md#verification).
+Compare the [provisions screen](../v1.8.0/briefing.png) with the [withdrawal report](../v1.8.0/report.png). To regenerate the images, see [verification](README.md#verification).
 
 ## Reproduce the playtest
 

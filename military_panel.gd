@@ -51,7 +51,7 @@ func draw(h):
 		h.text_at("Raise a unit",500,312,819,31,h.LIGHT,h.DISPLAY)
 		h.text_at("Recruit a soldier with a short blade for 5 silver.",500,365,819,25,h.IVORY)
 		h.text_at("Choose Oak or Hart, issue gear and pay 2 silver for today’s service.",500,407,819,23,h.IVORY)
-		h.text_at("Paid soldiers join raids and road battles. Edwin still duels alone.",500,464,819,22,h.FADED)
+		h.text_at("Paid soldiers join raids and road battles. You still duel alone.",500,464,819,22,h.FADED)
 	else:
 		details(h,a,a.soldiers[a.who],day)
 	units(h,a)

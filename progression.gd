@@ -23,7 +23,7 @@ const ORIGIN=["Millwright’s son","Hedgerow healer","Garrison veteran","Keeper�
 const TRAITS=["Resourceful","Eagle-eyed","Steadfast","Patient","Sure-footed","Industrious","Protector"]
 const KNACK=[BUILD,FORAGE,MELEE,BOW,WOOD,STONE,AID]
 const LIVES=[
-	["Edwin rebuilt the mill sluice after the thaw took the old one.","He still marks every beam with his father’s carpenter’s cross."],
+	["You rebuilt the mill sluice after the thaw took the old one.","You still mark every beam with your father’s carpenter’s cross."],
 	["Elsbeth learned the woodland paths gathering herbs for her aunt.","She knows where the first berries ripen after a late frost."],
 	["Aldric held a river crossing for three winters on a soldier’s pay.","He left the garrison with a dented shield and a dislike of tolls."],
 	["Hugo kept watch over the estate orchards as a boy.","A keeper taught him to wait for the wind to fall before loosing."],

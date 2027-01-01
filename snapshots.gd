@@ -1,7 +1,7 @@
 extends RefCounted
 ## A slot contains values only. Rebind jobs by kind and map position after
 ## regenerating terrain, completed facilities and navigation footprints.
-const VERSION=24
+const VERSION=25
 const Fealty=preload("res://fealty.gd")
 const Service=preload("res://service.gd")
 const Skirmish=preload("res://skirmish.gd")
@@ -37,6 +37,7 @@ func capture(g):
 	var data=values(g,WORLD)
 	data.version=VERSION
 	data.founders=g.founders
+	data.hero=g.TITLES[0]
 	data.battle=g.raid.capture()
 	data.military=g.military.capture()
 	data.service=g.service.capture()
@@ -71,6 +72,7 @@ func capture(g):
 func restore(g,data):
 	var w=g.work
 	apply_values(g,data,WORLD)
+	if data.version>=25: g.TITLES[0]=data.hero
 	g.seasons.update()
 	apply_values(w,data.materials,MATERIALS if data.version>=13 else ["stock","spent"])
 	w.rack.set_stock(w.stock)
@@ -115,7 +117,7 @@ func restore(g,data):
 	if data.version>=7: g.gear.restore(data.gear)
 	else: g.gear.setup(g,true)
 	if data.version>=9: g.trail.restore(data.trail)
-	if data.version>=10: g.village.restore(data.village)
+	if data.version>=10: g.village.restore(data.village,data.version)
 	else: g.village.tick(0)
 	if data.version>=19: g.military.restore(data.military)
 	if data.version>=22: apply_values(g.fealty,data.fealty,Fealty.SAVE)
@@ -154,7 +156,8 @@ func read_slot(i):
 	hash.update(payload)
 	if hash.finish()!=digest: return null
 	var data=bytes_to_var(payload)
-	if not data is Dictionary or data.get("version") not in [5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,VERSION]: return null
+	if not data is Dictionary or data.get("version") not in [5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,VERSION]: return null
+	if data.version>=25 and not preload("res://title.gd").valid_name(data.get("hero")): return null
 	if data.version>=17 and not preload("res://companions.gd").valid(data.get("battle")): return null
 	if data.version>=10:
 		if not data.has("village") or not preload("res://village.gd").valid(data.village,data.version): return null

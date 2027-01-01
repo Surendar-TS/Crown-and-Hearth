@@ -3,7 +3,7 @@ const TEAL=Color("80c9be")
 const TIPS=[
 	"March in ranks towards the nearest enemy formation.",
 	"Keep this position and fight enemies within reach.",
-	"Escort Edwin on the move.",
+	"Escort the leader on the move.",
 	"Rush the enemy and break ranks for close combat.",
 	"Swing around the enemy before closing in.",
 	"Close ranks, hold ground and raise shields against attacks.",
@@ -33,7 +33,7 @@ func briefing(h):
 		var n=a.SIZES[i]
 		h.button("line/size/"+str(i),Rect2(302+i*211,335,202,55),"%d vs %d"%[n,n],a.size_side==n,19)
 	var paid=g.military.ready(g.market.day()).size()
-	h.text_at("%d companions and Edwin     •     %d paid soldiers     •     %d local troops"%[g.members.size()-1,paid,a.size_side-paid-g.members.size()],260,432,920,23,TEAL)
+	h.text_at("%d companions and you     •     %d paid soldiers     •     %d local troops"%[g.members.size()-1,paid,a.size_side-paid-g.members.size()],260,432,920,23,TEAL)
 	h.text_at("Local captains command two infantry wings, archers and a reserve. Your own people keep their gear.",260,472,920,20,h.FADED)
 	h.line(Vector2(291,500),Vector2(1149,500))
 	if not a.general:
@@ -44,7 +44,7 @@ func briefing(h):
 	h.button("line/general",Rect2(459,521,247,56),a.officer()+"   ›",true,20)
 	var plans={"Defensive":"Brace the line before advancing","Escort":"Keep one wing with the archers","Aggressive":"Flank early and charge"}
 	h.text_at(plans[a.doctrine()],720,559,421,22,h.IVORY)
-	h.text_at("You fight as Edwin either way. Hand over command or take it back during battle.",260,626,920,22,h.FADED)
+	h.text_at("You fight in person either way. Hand over command or take it back during battle.",260,626,920,22,h.FADED)
 	h.button("line/lead",Rect2(302,660,408,64),"Lead the host",true,21)
 	h.button("line/delegate",Rect2(730,660,407,64),"Delegate to "+a.officer(),false,20)
 	h.text_at("Injuries and experience return to camp. Local troops stand down after the battle.",260,763,920,19,h.GOLD)
@@ -206,7 +206,7 @@ func draw(h):
 		h.text_at(g.fealty.summons()+"   ·   Harland",1110,61,302,19,h.LIGHT,h.DISPLAY)
 		h.text_at("You lead the levy"+(" and bows" if a.commands(2) else ""),1110,102,302,21,TEAL)
 	else:
-		h.text_at("Command   ·   "+(a.officer() if a.delegated else "Edwin"),1110,56,302,18,h.LIGHT,h.DISPLAY)
+		h.text_at("Command   ·   "+(a.officer() if a.delegated else g.TITLES[0]),1110,56,302,18,h.LIGHT,h.DISPLAY)
 		if a.general: h.button("line/handover",Rect2(1119,72,284,44),"Resume command" if a.delegated else "Delegate to "+a.officer(),a.delegated,16)
 	for i in 4:
 		var line=a.lines[i]

@@ -10,12 +10,12 @@ const ENTRIES=[
 	[["records","Records & stories","P","Skills, training and personal choices"],
 	["packs","Packs & tools","I","Check loads and deliveries"],
 	["gear","Armoury","L","Craft and equip weapons and armour"],
-	["editor","Character","C","Change Edwin’s appearance"]],
+	["editor","Character","C","Change your appearance"]],
 	[["market","Briarwood market","M","Buy, sell and recruit companions"],
 	["contracts","Merchant orders","","Fulfil contracts with camp goods"],
 	["market/3","Workshop trade","","Trade produce and refined materials"]],
 	[["trail","North Road","N","Safe passage, scouting and escorts"],
-	["village","Northgate","U","Visit the guildhall, inn and forge"]],
+	["village","Northgate","U","Visit the inn, market or Mill Lane"]],
 	[["raid","Briarwood Pass","V","Defend the camp or fight a duel"],
 	["military","Military company","F2","Recruit, equip and pay soldiers"],
 	["service","Mercenary service","F3","Take a commission from Harland"],
@@ -436,7 +436,7 @@ func first_day():
 		var order=m.contract(0)
 		return plan("Earn your first silver","Accept "+order[0]+" for %d silver."%order[3],"See merchant orders","contracts","First day   ·   2 of 4")
 	if g.gear.kits[0].armour<0 and (g.gear.rack[5] or g.gear.kits[0].bag[5]):
-		return plan("Protect Edwin","Equip the gambeson from the rack.","Open armoury","outfit","First day   ·   3 of 4")
+		return plan("Protect "+g.TITLES[0],"Equip the gambeson from the rack.","Open armoury","outfit","First day   ·   3 of 4")
 	return plan("Defend the pass","Face the scouts or keep building.","Review the raid","scouts","First day   ·   4 of 4")
 
 func next_step():
@@ -447,7 +447,14 @@ func next_step():
 	if g.trail.escorting:
 		var near=g.trail.close_to(g.trail.cart_point(),385)
 		return plan("Guard the cart","Stay close to Edric." if near else "Edric is waiting for guards.","Follow cart" if near else "Regroup","escort","North Road")
+	if v.lane.due:
+		var deadline=v.lane.stamp(v.lane.due)
+		if v.lane.present():
+			return plan("Supper for Merrin","2 flour before "+deadline,"Check promise","supper","Mill Lane")
+		return plan("Supper for Merrin","2 flour before "+deadline,"Open journal","trail","Mill Lane")
 	if v.local:
+		if v.lane.present() and v.lane.trading:
+			return plan("Flour counter","%d flour at %d silver each"%[v.lane.shelf,v.lane.price],"Visit counter","counter","Mill Lane")
 		for i in v.quests.size():
 			if v.quests[i]==1:
 				return plan(v.QUESTS[i],"Ready to report" if v.ready_for(i) else v.NEED[i],"Visit guildhall","village","Northgate")
@@ -518,6 +525,9 @@ func follow_plan():
 	var w=g.work
 	if id.get_slice("/",0) in ["site","watch","gather"]: g.trail.follow=false
 	match id.get_slice("/",0):
+		"supper","counter":
+			go("village/5")
+			g.action("town/lane/3" if id=="supper" else "town/lane/2")
 		"outfit":
 			go("gear")
 			g.action("inspect/0")

@@ -6,15 +6,15 @@ At Briarwood Pass, press **F4 → Sieges**. Leave West and East on Advance. The 
 
 | v1.8.0 | v1.8.1 |
 | --- | --- |
-| ![The west wing overlaps the ram](docs/v1.8.0/ram.png) | ![The wings wait on either side of the ram](docs/v1.8.1/ram.png) |
-| ![Only the marker shows where Edwin is behind the tower](docs/v1.8.1/old-angle.png) | ![A local opening in the foreground reveals Edwin and the nearest fighters](docs/v1.8.1/through.png) |
+| ![The west wing overlaps the ram](../v1.8.0/ram.png) | ![The wings wait on either side of the ram](../v1.8.1/ram.png) |
+| ![Only the marker shows where Edwin is behind the tower](../v1.8.1/old-angle.png) | ![A local opening in the foreground reveals Edwin and the nearest fighters](../v1.8.1/through.png) |
 
-The lower comparison places Edwin at the same point between the towers, at the lowest tilt and a quarter-turn from the opening view. The [straight view](docs/v1.8.1/front.png) shows the same paused moment in v1.8.1. Combat targeting and shots through the gate follow the existing rules. Rotating the camera cannot open a path through stone.
+The lower comparison places Edwin at the same point between the towers, at the lowest tilt and a quarter-turn from the opening view. The [straight view](../v1.8.1/front.png) shows the same paused moment in v1.8.1. Combat targeting and shots through the gate follow the existing rules. Rotating the camera cannot open a path through stone.
 
 ## Try both roles
 
 1. **Assault with one meal.** Call your reserve. Walk beside the ram, then try to cross its path. The moving ram can push Edwin to one side. When it reaches the gate, walk around the back. Order companions to defend ground near a wheel and check that they take posts beside the frame.
-2. **Save between strikes.** Reload, check gate health and resume. After the [breach](docs/v1.8.1/breach.png), step into the gap, pause with **P** and rotate. Look for Edwin’s shield under the gold diamond. Tilt up again to see the tower return.
+2. **Save between strikes.** Reload, check gate health and resume. After the [breach](../v1.8.1/breach.png), step into the gap, pause with **P** and rotate. Look for Edwin’s shield under the gold diamond. Tilt up again to see the tower return.
 3. **Defend with two meals** from a fresh camp. Watch both attacking wings and check Harland’s arrival at 20 seconds. His formation stays independent. Withdraw and confirm that the camp camera returns.
 
 ## Results

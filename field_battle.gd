@@ -125,7 +125,7 @@ func action(op,id):
 				game.tell(officer()+" is wounded")
 				return
 			delegated=not delegated
-			game.tell((officer() if delegated else "Edwin")+" takes command")
+			game.tell((officer() if delegated else game.TITLES[0])+" takes command")
 		"order":
 			if not commands(selected) or id<0 or id>=ORDERS.size(): return
 			var line=lines[selected]
@@ -355,7 +355,7 @@ func surrounded(id):
 func command_tick():
 	if delegated and actors[general].health<=0:
 		delegated=false
-		game.tell(officer()+" fell   •   Edwin resumes command")
+		game.tell(officer()+" fell   •   you resume command")
 	for side in 2:
 		if lines[side*4+3].phase!=WAITING: continue
 		if arrival[side]<0 and (side or not commands(3)) and (elapsed>=12 or tally[side]<size_side*0.65): summon(side)
