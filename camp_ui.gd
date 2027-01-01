@@ -15,7 +15,8 @@ const ENTRIES=[
 	["contracts","Merchant orders","","Fulfil contracts with camp goods"],
 	["market/3","Workshop trade","","Trade produce and refined materials"]],
 	[["trail","North Road","N","Safe passage, scouting and escorts"],
-	["village","Northgate","U","Visit the inn, market or Mill Lane"]],
+	["village","Northgate","U","Visit the inn, market or Mill Lane"],
+	["village/6","River crossing","","Carry goods to Alderwick via Northgate"]],
 	[["raid","Briarwood Pass","V","Defend the camp or fight a duel"],
 	["military","Military company","F2","Recruit, equip and pay soldiers"],
 	["service","Mercenary service","F3","Take a commission from Harland"],
@@ -304,7 +305,7 @@ func go(id,shift=false):
 		g.action("market")
 		g.market.tab=1
 		return
-	if id in ["market/3","editor","help","almanac","service","raid","field"] or id.begins_with("stories/"):
+	if id in ["village/6","market/3","editor","help","almanac","service","raid","field"] or id.begins_with("stories/"):
 		g.work.panel=""
 	g.action(id,shift)
 
@@ -316,6 +317,22 @@ func resume_gear():
 	return_item=-1
 
 func input(e):
+	if g.village.river.away:
+		# Keep the ledger and title available on the far bank. Esc returns
+		# to the quay without skipping the journey back to Northgate.
+		if e is InputEventKey and e.pressed:
+			if e.keycode in [KEY_ESCAPE,KEY_U,KEY_K]:
+				g.action("saves" if e.keycode==KEY_K and g.work.panel!="saves" else "close")
+			return true
+		if e is InputEventMouseMotion:
+			g.cursor=e.position
+			h.mouse_default_cursor_shape=Control.CURSOR_POINTING_HAND if h.hit(g.cursor) else Control.CURSOR_ARROW
+		if e is InputEventMouseButton and e.pressed and e.button_index==MOUSE_BUTTON_LEFT:
+			var hit=h.hit(e.position)
+			h.areas.clear()
+			if hit=="title": go("title")
+			elif hit: g.action(hit)
+		return true
 	if e is InputEventKey and e.pressed:
 		if return_item>=0 and g.work.panel=="market" and e.keycode in [KEY_M,KEY_ESCAPE] and opened<0:
 			resume_gear()
@@ -727,6 +744,16 @@ func clock_stopped():
 
 func draw():
 	tip=""
+	if g.village.river.away:
+		if g.work.panel=="saves": h.save_panel()
+		else: h.village_panel()
+		rect(0,0,1440,64,NIGHT)
+		crest()
+		label("Alderwick   ·   River market",97,40,600,23,h.LIGHT,true)
+		label("Time paused",798,40,196,20,MUTE)
+		if g.work.panel!="saves": h.button("saves",Rect2(981,12,199,39),"Save & load   [K]")
+		h.button("title",Rect2(1194,12,195,39),"Main menu")
+		return
 	var pane=g.work.panel
 	if pane!="market": return_item=-1
 	if pane in LIVE and not g.help:

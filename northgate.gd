@@ -41,7 +41,7 @@ var spot=0
 
 func present():
 	var hero=game.members[0]
-	return hero.health>0 and game.village.in_town(hero.point)
+	return not game.village.river.away and hero.health>0 and game.village.in_town(hero.point)
 
 func start(place):
 	game.members[0].point=game.nav.free_slot(game.village.SQUARE,[])
@@ -188,13 +188,14 @@ func action(op,i):
 			return "Bess paid 12 silver. "+("The stones are yours to use." if shifts>=2 else "One more shift earns free milling.")
 		"grain":
 			if hour<7 or hour>=18: return "Odo sells grain from 07:00 to 18:00."
-			if grain<2: return "Odo’s cart is empty until tomorrow."
-			if market.silver<6: return "Work a shift to earn grain money."
-			market.silver-=6
-			inputs+=6
+			if grain<2: return "Odo is out of wheat. Check River for the next delivery."
+			var cost=game.village.river.grain_price()
+			if market.silver<cost: return "Work a shift to earn grain money."
+			market.silver-=cost
+			inputs+=cost
 			grain-=2
 			bag[0]+=2
-			receipt("Odo   ·   2 wheat   −6")
+			receipt("Odo   ·   2 wheat   −%d"%cost)
 			return "Two wheat in your bag."
 		"grind":
 			if hour<7 or hour>17: return "Start milling between 07:00 and 17:00."

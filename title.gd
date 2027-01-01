@@ -152,9 +152,9 @@ func draw(ui):
 	ui.label("Crown & Hearth",833,238,574,51,ui.IVORY,ui.DISPLAY)
 	ui.label("A   L I F E   O F   Y O U R   O W N",844,283,552,17,ui.GOLD,ui.DISPLAY)
 	if not page:
-		ui.label("A key to the door   ·   Northgate",838,334,564,22,ui.MUTED)
+		ui.label("Two towns and a river   ·   Northgate to Alderwick",838,334,564,22,ui.MUTED)
 		if started:
-			option(ui,"play","Resume camp",369,true)
+			option(ui,"play","Resume in Alderwick" if ui.stage.company.village.river.away else "Resume camp",369,true)
 			option(ui,"new","New game",436)
 		else:
 			option(ui,"origins","Choose a name & starting life",352,true)

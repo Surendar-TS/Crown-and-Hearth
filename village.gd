@@ -38,6 +38,7 @@ const CUSTOMERS=[1,4,5]
 const WANTS=[[2,11,12,13],[0,1,16,0],[1,14,15,10]]
 var renting=false
 var sales=[0,0,0]
+var river=preload("res://river.gd").new()
 var lane=preload("res://northgate.gd").new()
 var at_stall=false
 const SAVE=["quests","upgrades","rumour","day","purse","stock","visited"]
@@ -63,6 +64,7 @@ var reputation:int:
 func setup(g):
 	game=g
 	lane.game=g
+	river.game=g
 	add_child(houses)
 	houses.build(g)
 	for i in STYLES.size():
@@ -127,11 +129,13 @@ func tick(dt):
 	if day!=game.market.day():
 		day=game.market.day()
 		lane.new_day()
+		river.new_day()
 		stock=STOCK.duplicate()
 		purse=120
 		renting=false
 		sales=[0,0,0]
 	lane.tick()
+	river.tick()
 	local=game.members.any(func(m):return m.health>0 and in_town(m.point))
 	if local and not visited:
 		visited=true
@@ -147,9 +151,10 @@ func tick(dt):
 	if not local and game.focus.y>= -3900: return
 	var hour=game.life.hour()
 	for i in people.size(): locate(i,hour,dt)
+	if river.flood>=0 and river.last_cart!=day: people[4].hide()
 	houses.update_lamps(game.clock,hour)
 
-func in_town(p):
+static func in_town(p):
 	return p.y<=-5925 and absf(p.x)<1530
 
 func rank_title():
@@ -275,6 +280,9 @@ func quest(i):
 
 func action(op,i):
 	if game.work.panel!="village" or game.raid.active: return
+	if river.away:
+		note=river.action(op,i)
+		return
 	if op=="go":
 		game.trail.march(7)
 		return
@@ -288,6 +296,9 @@ func action(op,i):
 		return
 	if op=="page":
 		switch_to(i)
+		return
+	if tab==6:
+		note=river.action(op,i)
 		return
 	if tab==5:
 		note=lane.action(op,i)
@@ -345,20 +356,29 @@ func action(op,i):
 
 func capture():
 	var data=game.saves.values(self,SAVE)
+	data.river=game.saves.values(river,river.SAVE)
 	data.lane=game.saves.values(lane,lane.SAVE)
 	data.renting=renting
 	data.sales=sales
 	return data
 
-func restore(data,version=25):
+func restore(data,version=26):
 	game.saves.apply_values(self,data,SAVE)
+	if version>=26:
+		game.saves.apply_values(river,data.river,river.SAVE)
+		if river.away:
+			game.work.panel="village"
+			switch_to(6)
 	if version>=25: game.saves.apply_values(lane,data.lane.duplicate(true),lane.SAVE)
 	renting=data.get("renting",false)
 	sales=data.get("sales",[0,0,0]).duplicate()
 	tick(0)
 
-static func valid(data,version=25):
+static func valid(data,version=26):
 	if not data is Dictionary or not data.has_all(SAVE): return false
+	if version>=26:
+		if not preload("res://river.gd").valid(data.get("river")): return false
+		if not data.day is int or maxi(data.river.flood,maxi(data.river.posted,data.river.last_cart))>data.day: return false
 	if version>=25 and not preload("res://northgate.gd").valid(data.get("lane")): return false
 	if version>=24:
 		if not data.get("renting") is bool or not data.get("sales") is Array or data.sales.size()!=CUSTOMERS.size(): return false

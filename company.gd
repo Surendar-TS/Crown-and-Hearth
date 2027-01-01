@@ -120,6 +120,7 @@ func begin(camera,style,starting_count=4):
 		hud.portrait(0)
 	cam.far=5500
 	cam.h_offset=0
+	if village.river.away: work.panel="village"
 	active=true
 	visible=true
 	hud.visible=true
@@ -443,6 +444,12 @@ func order(at,append=false):
 func action(id,shift=false,double=false):
 	var parts=id.split("/")
 	var index=int(parts[1]) if parts.size()>1 else 0
+	if village.river.away:
+		if parts[0]=="close":
+			work.panel="village"
+			village.river.room=0
+			return
+		if parts[0] not in ["town","saves","write","read","confirm","back"]: return
 	if raid.skirmish.pending() and parts[0] not in ["accept","spare","pursue","withdraw","stay","saves","write","read","confirm","back","close"]: return
 	if raid.active and parts[0] in ["records","stories","record","village","town","trail","market","gear","editor","build","packs","jobs","deposit","cook","rest","role","works","production","batch","catalogue","almanac","military","troop","service","sign_service","field"]:
 		tell("Camp duties resume after the raid")
