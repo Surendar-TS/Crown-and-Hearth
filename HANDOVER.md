@@ -1,20 +1,26 @@
-# Crown & Hearth | v1.8.3 project handoff
+# Crown & Hearth | v2.0.0 project handoff
 
-**Current milestone** — [Briarwood Pass](HANDOFF-v1.8.3.md)<br>
+**Current milestone** — [A life of your own](README.md#your-first-day-alone)<br>
 **Entry point** — `project.godot` → `demo.tscn` → `workshop.tscn` → `workshop.gd`<br>
-**Tested runtime** — Godot 4.7.2 standard edition, GDScript, Compatibility renderer  
-**State** — Playable single-player prototype. Save format 23 reads versions 5–23.<br>
-**Proposed next milestone** — [v1.8.4 • Playtesting and usability](ROADMAP.md#proposed-final-v1x-milestones). Keep new content on hold. Observe Guided first day and Free play without coaching, record where players get stuck and retest each fix.
+**Tested runtime** — Godot 4.7.2 standard edition, GDScript, Compatibility renderer<br>
+**State** — Playable single-player prototype. Save format 24 accepts versions 5–24.
 
-**After playtesting** — The proposed v1.9.0 checks cover several seasons, balancing, performance and save compatibility. Once players can complete both routes independently and the campaign checks pass, the [civilian roadmap](ROADMAP.md#proposed-milestones-beyond-v1x) begins with the Surveyor in v2.0 and the Miller in v2.1.
+**Next build** — [v2.1 • A key to the door](ROADMAP.md#next-build--v21). Build a week in Northgate around a rented room, mill work, shop stock and a promise to a customer. Keep solo and peaceful routes open. The [combat archive](COMBAT.md) preserves earlier design work.
+
+## What changed in v2.0.0
+
+- **Start alone** creates a fresh one-person company using the creator’s current style. Free play and Guided first day retain four founders. `workshop.new_company` builds the matching base roster before restoring hires, kits and jobs. Loading an older slot defaults to four. In solo field command, general 0 means the player leads and no delegation is available.
+- **Safe passage** defaults on for a solo start. Toggle it in N. Ending protection requires returning to the pass. Escorted trips and patrol battles exclude passage. Patrols still move, camps can be charted and guarded caches stay locked. Survey uses the existing charted flags. Both camps or both victories satisfy Alda’s first job. The same quest state grants 28 silver and one standing once.
+- **My stall** uses Lina’s market hours and Northgate presence. It appears as a fifth tab backed by the market speaker. The 4-silver rent and three sale quantities reset with village stock at midnight. Each buyer takes zero, one or three goods. The displayed sales total derives from the day, customer and quantity. Base prices come from `market.BUY`. Sales use `market.available` and `market.change` to protect reservations and track exports. This is a daily rental with shared stores. There are no persistent shop premises or autonomous shoppers yet.
+- **Scope** remains one protagonist, one pass, one road and one outdoor village. The [roadmap](ROADMAP.md) separates the playable features from future systems.
 
 ## Start here in a new session
 
 This folder contains the editable game, player guide, this handoff, scripts, assets, font licences and tests. Everything needed to continue development is in the repository root. The old conversation, earlier archives, screenshots and video are optional. Player saves live outside the project.
 
 1. Clone the repository to a writable directory. Keep the directory structure and filename case. In Godot Project Manager import `project.godot`. Wait for the first asset import and press **F5**. The mostly empty editor scene is expected. The world is created at runtime.
-2. Read [README.md](README.md) for the player guide, controls, recipes, quest walkthroughs, 45 regression checks and a field benchmark. Read the sections below before changing saves, the roster or simulation timing.
-3. Play the short check below. Run the relevant tests before and after making changes. Choose **Guided first day** for the [demo route](PLAY.md) or **Free play** for the checks below. **Load settlement** and **K** both open the local saves.
+2. Read [README.md](README.md) for the player guide, controls, recipes, quest walkthroughs, 47 regression checks and a field benchmark. Read the sections below before changing saves, the roster or simulation timing.
+3. Play the short check below. Run the relevant tests before and after making changes. Choose **Start alone** for [peaceful travel and trade](README.md#your-first-day-alone), **Guided first day** for the [demo route](PLAY.md) or **Free play** for the checks below. **Load settlement** and **K** both open the local saves.
 4. Keep a clean copy of the source and a separate backup of any important saves. The repository includes desktop export presets. Keep binaries, the editor cache and personal saves out of the source release. See the [packaging notes](HANDOFF-v1.8.3.md#desktop-packaging).
 
 From a terminal with Godot on PATH, run from the directory containing `project.godot`.
@@ -30,7 +36,7 @@ The project declares Godot 4.4 features. Use 4.7.2 to reproduce this release. Ot
 ### Five-minute orientation
 
 - **First morning** — Follow [the camp guide](README.md#your-first-morning) to build storage and fulfil a merchant order. Check that the guide can be collapsed and that you can find your way back to the party.
-- **Field** — The company starts at Briarwood Pass at 09:00 with four people, 32 silver, six berry portions, two meals and one bed. Click a portrait, right-click to give an order, Shift to queue, Tab for everyone and Space to pause. Try WASD, Q/E, the mouse wheel and F to centre. H opens help.
+- **Field** — Free play starts at Briarwood Pass at 09:00 with four people, 32 silver, six berry portions, two meals and one bed. Click a portrait, right-click to give an order, Shift to queue, Tab for everyone and Space to pause. Try WASD, Q/E, the mouse wheel and F to centre. H opens help.
 - **Progression** — Select Edwin alone, right-click a fresh pine and allow two automatic hauling trips. Use 2× if desired. Eight timber should give him 48 Forestry XP. Press P. He should be level 2, Forestry rank 2, with one unspent point. Choose Forestry, open Attributes and confirm Strength. His starting sword should now show 21 damage. Check History. A bonus costs 5 silver and locks for that person until midnight.
 - **Stories** — Let the next full hour pass after Edwin earns Forestry rank 1. Click Edwin has a story. Pick one reply and switch profiles to cancel. Return to Edwin, choose a benefit and confirm. Look for the entry in History and hover the skill to check its new speed. Save and reload to verify the outcome.
 - **Camp** — Select a miner for a rock. Press B with builders selected. Place the storehouse off the road for six delivered timber and four stone. Stop and resume partway through. Look at each worker’s own Building XP. I opens packs and J sets duties. L opens the armoury. The highlighted crafter earns Smithing XP.
@@ -49,9 +55,9 @@ The project declares Godot 4.4 features. Use 4.7.2 to reproduce this release. Ot
 
 ## Creative direction and scope
 
-The long-term goal is a full medieval life simulation in which one protagonist can live an entire life without combat. Pause new content. Make existing activities easier to understand and connect them to the same party, camp, time and resources. Preserve existing civilian play, company management and the connection between camp life, travel and battle. Keep the setting grounded, with danger from people and scarcity. There is no magic.
+The long-term goal is a full medieval life simulation in which one protagonist can live an entire life without combat. Prioritise civilian livelihoods, relationships and ownership. Let one person pursue these without followers, military service or delegated fights. Preserve existing civilian play, company management and the connection between camp life, travel and battle. Keep the setting grounded, with danger from people and scarcity. There is no magic.
 
-In v1.8.3 the player controls Edwin directly during combat. Keep the high, rotatable camera, optional tactical pause, personal equipment, companion orders and camp controls. See [personal combat](README.md#try-personal-combat) for bindings.
+The player controls Edwin directly during combat. Keep the high, rotatable camera, optional tactical pause, personal equipment, companion orders and camp controls. See [personal combat](README.md#try-personal-combat) for bindings.
 
 The art is original, faceted low-poly 3D. The hair uses stepped shapes. Bodies are articulated skinned meshes with the slimmer v0.2 proportions. Preserve readable silhouettes at tactical distance, muted cloth colours, warm daylight, dark forest greens and brass accents. The creator is a close-up view of the same character language. The stepped look comes from mesh geometry. Avoid large changes to scale, rig proportions or the camera without checking both modes.
 
@@ -86,6 +92,7 @@ The art is original, faceted low-poly 3D. The hair uses stepped shapes. Bodies a
 | 1.8.1 | Separate staging lanes, ram clearance, close formation spacing and camera cutaways |
 | 1.8.2 | Shared navigation, camp guidance, simpler duty assignment, separate building and upgrade tabs and a tabbed guide |
 | 1.8.3 | Title, guided first day, contextual production and equipment, shared battle strip and desktop exports |
+| 2.0.0 | Solo start, safe passage, surveying for Alda, daily stall rental, three customers and saved sales |
 
 ## Interface
 
@@ -163,7 +170,7 @@ These are the current prototype tuning choices. The primary rules live in [progr
 
 ### Identity
 
-Roster positions are zero-based and follow hire order. Profile IDs are permanent. The first four match their roster positions. For a recruit use **4 + market hire ID**, even if hired fifth or sixth. Seven profiles are possible across games. A single company has four to six members and no dismissal system.
+Roster positions are zero-based and follow hire order. Profile IDs are permanent. The founding IDs are 0 alone or 0–3 together. Recruits always use **4 + market hire ID**, even in the second slot. A solo founder can hire all three. A group can hire two. No dismissals yet.
 
 | ID | Companion | Origin | Strength / Finesse / Resolve | Trait and +2 XP skill |
 | --- | --- | --- | --- | --- |
@@ -295,9 +302,9 @@ Advance the 2.5-second hold only in the fighting phase. Leaving the 145 cm radiu
 
 Use **K** for three local settlement slots. Overwriting and loading require confirmation. There is no autosave. Use Godot’s **Project → Open User Data Folder** to find `user://briarwood_1.dat`, `briarwood_2.dat` and `briarwood_3.dat`. The creator’s S key writes `user://character.json` independently. A settlement stores its own leader style. Loading a camp leaves the separate appearance file intact. Changing the project name changes the default user-data location.
 
-**Backup before migration.** Copy the slot files with the game closed. Open the original in v1.8.3 and write the result to another slot. Check the party, camp and jobs after reloading. An older game may reject a v1.8.3 slot. To roll back, use the previous build with the untouched backup. Moving only the project folder to another computer carries no saved playthrough.
+**Backup before migration.** Copy the slot files with the game closed. Open the original in v2.0.0 and write the result to another slot. Check the party, camp and jobs after reloading. An older game may reject a v2.0.0 slot. To roll back, use the previous build with the untouched backup. Moving only the project folder to another computer carries no saved playthrough.
 
-| Save version | Restore behaviour in v1.8.3 |
+| Save version | Restore behaviour in v2.0.0 |
 | --- | --- |
 | 5 | Camp, leader, clock, needs, tasks and building state. No active raid |
 | 6 | Adds battle state. Pre-7 characters receive the original melee loadouts and starter rack |
@@ -318,10 +325,11 @@ Use **K** for three local settlement slots. Overwriting and loading require conf
 | 21 | Optional `battle.field` stores the active meadow, home positions, camera, troop values, timing, formations, general and reserve arrivals. Rebuild rank offsets and the spatial grid on load. Earlier saves have no field. |
 | 22 | Adds `fealty` with oath, muster, active duty, calls answered, victories, refusals, favour and report. Versions 5–21 start unsworn. Existing meadow battles remain independent. |
 | 23 | Adds optional `battle.field.siege` and `battle.siege_report`. Validate provisions, gate damage, timing, relief side and actor positions. Restore siege state before field deployment. Earlier slots have no siege. |
+| 24 | Adds `founders` (1 or 4), `trail.passage`, `village.renting` and `village.sales`. Earlier saves retain four founders, standard patrol behaviour and an unrented stall. |
 
 **Storage.** `snapshots.gd` captures value data, serialises it with Godot’s Variant format and prepends a 32-byte SHA-256 checksum for corruption detection. The writer flushes a temporary file before renaming it. Read checks include length, checksum, version, required collections, hire uniqueness, roster sizes, paired jobs, valid profile IDs, XP and point limits, focus category and unlocks, log structure, story state and arrow owner bounds. Treat these as local game files. The checksum does not authenticate a sender.
 
-**Load sequence.** Workshop constructs a fresh company and map. Restore world values, pantry, resource depletion and sites with their obstacles. Recreate hires in order. Install career records or initialise older ones. Restore unit fields and resolve task references by kind and map position. Apply gear, expedition, village, military, service and oath state before spawning an active battle. Rebuild meshes from values. Finally swap companies and dispose of the old one. Tests that retain references must bind them again after loading.
+**Load sequence.** Workshop queues the old company for deletion and constructs a fresh company and map with the saved founder count. Restore world values, pantry, resource depletion and sites with their obstacles. Recreate hires in order. Install career records or initialise older ones. Restore unit fields and resolve task references by kind and map position. Apply gear, expedition, village, military, service and oath state before spawning an active battle. Rebuild meshes from values. Tests that retain references must bind them again after loading.
 
 **Career payload.** Each record stores `id`, `story`, nine `skills`, three `spent` values, two `focus` indices (−1 means empty), `morale`, `loyalty`, `paid` (zero-based market day or −1), `work` (fractional build credit), `wins`, `downs` and `log` rows of timestamp and text. Levels, points, traits and effective stats are derived. Open panels, pending training and story confirmations, notifications and unplaced previews are transient.
 
@@ -346,6 +354,8 @@ Values are mean / 95th percentile milliseconds. Headless costs cover each 1/60 s
 Software rendering was too slow for fluid personal combat at every size. Skipping offscreen instances and reducing distant geometry lowered average 250-per-side frame times from 805 to 353 ms close and 700 to 206 ms wide in this environment. Verify sustained responsiveness on a hardware GPU before raising the playable cap. Check crowding where the wings converge and where reserves cross archers. The open meadow has no narrow gates. Chokepoint navigation, remote group simulation and hardware GPU performance remain untested.
 
 ## Verification and release
+
+**v2.0.0** passed the life, village, expedition, market, settlement, stories and field simulations on Linux. The life_controls, village_controls and demo scripts passed with the Compatibility renderer, software graphics and dummy audio. A format 23 slot written by v1.8.3 with Ansel hired loaded and saved as format 24. This was a targeted run. The full historical save matrix, extended economy balance, sound and Windows remain unverified.
 
 **v1.8.3** connects the title, creator, first day, workshop and title reload in `tests/demo.gd`. See the [demo checks and limitations](HANDOFF-v1.8.3.md). Save format 23 is unchanged. Walkthrough progress is local to the running session.
 
@@ -387,6 +397,7 @@ godot --resolution 1440x900 --audio-driver Dummy --script res://tests/field_cont
 
 | Area | Simulation script | Graphical script | Regression to watch |
 | --- | --- | --- | --- |
+| Solo life | life | life_controls | One founder, real travel, no ambush, Honoured, rent, stock, saved sales, midnight and optional recruitment |
 | Demo | — | demo | Same party, real deliveries, gear, fight, report, recipe navigation and slot reload |
 | Movement | routes | controls | All 34 destinations reachable, navigation clear, leader editing and groups |
 | Materials | resources | work_controls | Conservation, tool restrictions, interruptible placement and hauling |
@@ -432,10 +443,10 @@ For every completed milestone, follow [AGENTS.md](AGENTS.md). Verify the work, c
 ### Packaging checklist
 
 1. Update `config/version` in `project.godot`, README and this handoff. Keep save schema changes explicit.
-2. Run the simulation and control tests. Check both four- and six-person layouts. Verify representative old slots before claiming compatibility.
-3. From the repository root, package the committed source with `git archive --format=zip --prefix=Crown/ -o ../Crown-Hearth-v1.8.3.zip HEAD` using the intended new filename. Exclude local saves, scratch files, logs and exports. Retain README.md, HANDOVER.md, ROADMAP.md, the fonts and their licences.
+2. Run the simulation and control tests. Check solo, four- and six-person layouts. Verify representative old slots before claiming compatibility.
+3. From the repository root, package the committed source with `git archive --format=zip --prefix=Crown/ -o ../Crown-Hearth-v2.0.0.zip HEAD` using the intended new filename. Exclude local saves, scratch files, logs and exports. Retain README.md, HANDOVER.md, ROADMAP.md, the fonts and their licences.
 4. Extract to a clean directory, import, launch with F5, test a new camp and a save round trip. Keep the previous release and original saves intact.
 
 ### Suggested message for a new chat
 
-> I’m continuing Crown & Hearth from the v1.8.3 Godot source. Read AGENTS.md, ROADMAP.md, HANDOVER.md and HANDOFF-v1.8.3.md. Keep new content on hold. Review feedback from Guided first day and free play. Fix the points where it is hard to see what happened or what to do next. Preserve the low-poly art, peaceful play and existing saves. Deliver the updated source ZIP with documentation, test results and remaining limitations.
+> Continue Crown & Hearth from v2.0.0. Read AGENTS.md, ROADMAP.md, HANDOVER.md and the solo walkthrough in README.md. Build the first part of v2.1 around a home and work in Northgate. Keep combat and companions optional, preserve existing saves and retain the low-poly art.

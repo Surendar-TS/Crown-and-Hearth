@@ -463,12 +463,12 @@ func resource_hint():
 	text_at("Right-click to assign",p.x+41,p.y+46,228,17,GOLD,TEXT,HORIZONTAL_ALIGNMENT_LEFT)
 
 func pack_panel():
-	var extra=[0,42,106][game.members.size()-4]
+	var extra=[0,42,106][maxi(0,game.members.size()-4)]
 	var r=Rect2(406,125,628,545+extra)
 	panel(r,INK,GOLD)
 	text_at("Company packs",431,169,578,27,LIGHT,DISPLAY)
 	button("close",Rect2(977,139,39,35),"X",false,16)
-	text_at("Each companion carries four units. Auto chooses a tool for each job.",417,198,606,19,FADED)
+	text_at("Each traveller carries four units. Auto chooses a tool for each job.",417,198,606,19,FADED)
 	for i in game.members.size():
 		var m=game.members[i]
 		var y=219+i*(90 if not extra else 76)
@@ -534,7 +534,7 @@ func pantry_labels():
 
 func job_panel():
 	var l=game.life
-	var extra=[0,36,87][game.members.size()-4]
+	var extra=[0,36,87][maxi(0,game.members.size()-4)]
 	var r=Rect2(221,169,998,531+extra-(9 if extra>70 else 0))
 	panel(r,INK,GOLD)
 	text_at("Duties & rest",246,202,945,25,LIGHT,DISPLAY)
@@ -543,7 +543,7 @@ func job_panel():
 	text_at("Choose a duty beside each name. Stop [X] clears duties.",255,223,930,20,FADED)
 	for i in game.members.size():
 		var m=game.members[i]
-		var y=240+[89,78,74][game.members.size()-4]*i
+		var y=240+[89,78,74][maxi(0,game.members.size()-4)]*i
 		line(Vector2(246,y-7),Vector2(1194,y-7))
 		var face=Rect2(246,y+4,65,65)
 		draw_texture_rect(portraits[i].get_texture(),face,false)
@@ -678,13 +678,13 @@ func player_bar(note):
 	var progress=1.0-clampf(f.cool/r.attack_period(0),0,1)
 	if p.charging: progress=clampf(p.charge/(r.wind_time(0) if f.ranged else p.CHARGE),0,1)
 	meter(x+257,y+87,141,100*progress,LIGHT)
-	if not r.duel:
+	if not r.duel and game.members.size()>1:
 		game.orders.roster(self)
 		button("orders",Rect2(1215,770,186,43),"Orders    [Tab]",game.orders.open,16)
 		button("all",Rect2(1215,820,88,40),"All",false,15)
 		button("guard",Rect2(1311,820,90,40),"Brace",false,15)
 	areas["battle-strip"]=strip
-	if game.paused and r.skirmish.phase==r.Skirmish.FIGHT and not game.field.active and not r.duel:
+	if game.paused and r.skirmish.phase==r.Skirmish.FIGHT and not game.field.active and not r.duel and game.members.size()>1:
 		note="Click an enemy’s name to focus your companions. Press P to fight."
 	if not note:
 		note="WASD move    ·    Left strike    ·    Right block    ·    Space dodge    ·    P pause"
@@ -1291,7 +1291,7 @@ func order_rows(m,live):
 func recruit_rows(m,live):
 	text_at("Available for hire",474,265,498,24,IVORY,DISPLAY,HORIZONTAL_ALIGNMENT_LEFT)
 	var beds=game.life.capacity()
-	text_at("%d / 6 companions    •    %d %s"%[game.members.size(),beds,"bed" if beds==1 else "beds"],922,265,382,21,GOLD,TEXT,HORIZONTAL_ALIGNMENT_RIGHT)
+	text_at("%d travelling    •    %d %s"%[game.members.size(),beds,"bed" if beds==1 else "beds"],922,265,382,21,GOLD,TEXT,HORIZONTAL_ALIGNMENT_RIGHT)
 	for i in 2:
 		var y=294+i*220
 		panel(Rect2(473,y,835,198),Color("1c2b25"),EDGE)
@@ -1380,7 +1380,7 @@ func trail_marks():
 		var guarded=i<2 and not t.cleared[i]
 		if not Rect2(340,165,830,543).has_point(p): continue
 		var r=Rect2(p-Vector2(77,16),Vector2(154,33))
-		button("march/"+str(i),r,"Guarded" if guarded else "Claim cache",true,14)
+		button("march/"+str(i),r,("Mapped" if t.passage else "Guarded") if guarded else "Claim cache",true,14)
 		jewel(p+Vector2.DOWN*21,5,RED if guarded else GOLD)
 
 func chart_point(p):
@@ -1445,6 +1445,43 @@ func journal():
 	text_at("The North Road",624,136,530,34,LIGHT,DISPLAY,HORIZONTAL_ALIGNMENT_LEFT)
 	text_at("Expedition journal    •    "+game.life.stamp(),625,170,540,22,FADED,TEXT,HORIZONTAL_ALIGNMENT_LEFT)
 	line(Vector2(625,189),Vector2(1194,189))
+	if t.passage:
+		text_at("Safe passage",625,228,500,23,REST_COLOR,DISPLAY,HORIZONTAL_ALIGNMENT_LEFT)
+		text_at("Patrols let you pass. Their stores stay guarded.",625,266,570,22,IVORY,TEXT,HORIZONTAL_ALIGNMENT_LEFT)
+		text_at("Map both camps for Reeve Alda, or trade in Northgate.",625,295,570,22,FADED,TEXT,HORIZONTAL_ALIGNMENT_LEFT)
+		button("march/7",Rect2(625,315,271,46),"Enter village",true,16)
+		button("march/4",Rect2(910,315,282,46),"Walk home",false,16)
+	else: escort_offer(t)
+	text_at("Field discoveries",625,412,380,21,GOLD,DISPLAY,HORIZONTAL_ALIGNMENT_LEFT)
+	text_at("%d / 3 recovered"%t.opened.count(true),986,412,205,21,FADED,TEXT,HORIZONTAL_ALIGNMENT_RIGHT)
+	for i in 3:
+		var y=430+i*68
+		var known=t.charted[i] or (i==2 and game.village.rumour)
+		panel(Rect2(625,y,567,60),Color("1d2a24"),Color("495143"))
+		var guarded=i<2 and not t.cleared[i]
+		jewel(Vector2(652,y+29),9,(RED if guarded else GOLD) if known else EDGE)
+		jewel(Vector2(652,y+29),5,INK)
+		text_at(t.TITLES[i] if known else ["Western smoke","Eastern smoke","Between the camps"][i],676,y+25,304,18,IVORY,DISPLAY,HORIZONTAL_ALIGNMENT_LEFT)
+		var status="Uncharted    •    "+["West of the lower bend","East of the upper bend","Search the western woods"][i]
+		if known: status="Recovered" if t.opened[i] else ("Mapped   ·   Guarded" if guarded else "%d silver and 2 meals"%t.PAY[i])
+		if i==2 and game.village.rumour and not t.charted[i]: status="Rumour from the Rowan Inn"
+		text_at(status,676,y+48,362,18,FADED,TEXT,HORIZONTAL_ALIGNMENT_LEFT)
+		if known or (t.passage and guarded):
+			button("march/"+str(i),Rect2(1047,y+10,130,40),"Survey" if not known else "March",false,15)
+	line(Vector2(625,651),Vector2(1192,651))
+	text_at("Travel replaces orders and sets duties to Manual.",620,683,582,21,FADED)
+	if t.passage:
+		if game.service.available():
+			button("passage",Rect2(625,712,567,48),"End safe passage   ·   Allow ambushes",false,16)
+		else: text_at("Return to Briarwood to end safe passage.",625,744,567,21,REST_COLOR)
+	else:
+		button("march/3",Rect2(625,699,177,44),"Scout north",false,15)
+		button("march/7",Rect2(813,699,185,44),"Enter village",true,15)
+		button("march/4",Rect2(1010,699,182,44),"March home",false,15)
+		if t.escorting: text_at("Armed escort   ·   Safe passage unavailable",625,779,567,20,GOLD)
+		else: button("passage",Rect2(625,752,567,44),"Enable safe passage   ·   Avoid ambushes",false,16)
+
+func escort_offer(t):
 	var title=["A cart for Northgate","The return cargo","Trade route secured"][t.legs]
 	text_at(title,625,228,400,22,IVORY,DISPLAY,HORIZONTAL_ALIGNMENT_LEFT)
 	if t.legs<2:
@@ -1459,26 +1496,6 @@ func journal():
 		button("escort",Rect2(625,311,300,46),"Continue escort" if t.escorting else "Accept and march",true,16)
 		button("scout/5",Rect2(938,311,254,46),"View cart" if t.escorting else "View departure",false,15)
 	else: button("scout/4",Rect2(625,311,566,46),"View camp",true)
-	text_at("Field discoveries",625,412,380,21,GOLD,DISPLAY,HORIZONTAL_ALIGNMENT_LEFT)
-	text_at("%d / 3 recovered"%t.opened.count(true),986,412,205,21,FADED,TEXT,HORIZONTAL_ALIGNMENT_RIGHT)
-	for i in 3:
-		var y=430+i*68
-		var known=t.charted[i] or (i==2 and game.village.rumour)
-		panel(Rect2(625,y,567,60),Color("1d2a24"),Color("495143"))
-		var guarded=i<2 and not t.cleared[i]
-		jewel(Vector2(652,y+29),9,(RED if guarded else GOLD) if known else EDGE)
-		jewel(Vector2(652,y+29),5,INK)
-		text_at(t.TITLES[i] if known else ["Western smoke","Eastern smoke","Between the camps"][i],676,y+25,304,18,IVORY,DISPLAY,HORIZONTAL_ALIGNMENT_LEFT)
-		var status="Uncharted    •    "+["West of the lower bend","East of the upper bend","Search the western woods"][i]
-		if known: status="Recovered" if t.opened[i] else ("Patrol nearby" if guarded else "%d silver and 2 meals"%t.PAY[i])
-		text_at(status,676,y+48,362,18,FADED,TEXT,HORIZONTAL_ALIGNMENT_LEFT)
-		if i==2 and game.village.rumour and not t.charted[i]: status="Rumour from the Rowan Inn"
-		if known: button("march/"+str(i),Rect2(1047,y+10,130,40),"March",false,15)
-	line(Vector2(625,651),Vector2(1192,651))
-	text_at("March orders select everyone and switch duties to Manual.",620,686,582,21,FADED)
-	button("march/3",Rect2(625,716,177,49),"Scout north",false,15)
-	button("march/7",Rect2(813,716,185,49),"Enter village",true,15)
-	button("march/4",Rect2(1010,716,182,49),"March home",false,15)
 
 func resident_pins():
 	var v=game.village
@@ -1506,8 +1523,8 @@ func village_panel():
 	coin(Vector2(1024,124),13)
 	text_at("%d silver"%game.market.silver,1050,133,155,21,SILVER,DISPLAY,HORIZONTAL_ALIGNMENT_LEFT)
 	button("close",Rect2(1232,99,48,47),"×",false,23)
-	for j in 4:
-		button("town/page/"+str(j),Rect2(162+282*j,173,272,51),v.VENUES[j],k==j,19)
+	for j in 5:
+		button("town/page/"+str(j),Rect2(162+225*j,173,216,51),v.VENUES[j] if j<4 else "My stall",(4 if v.at_stall else k)==j,19)
 	panel(Rect2(162,247,305,478),Color("1a302a"))
 	decorate_stand(162,247,305)
 	var center=Vector2(315,393)
@@ -1519,7 +1536,7 @@ func village_panel():
 	text_at(v.ROLES[k],172,581,285,22,FADED)
 	var hours=v.HOURS[k]
 	text_at("%02d:00  –  %02d:00"%hours,172,617,285,22,GOLD)
-	if open:
+	if open and not v.at_stall:
 		button("town/lore",Rect2(175,633,279,37),"Back" if v.story==-2 else v.LORE[k][0],v.story==-2,13)
 	button("town/view" if v.local else "town/go",Rect2(175,677,279,37),"View square" if v.local else "March to village",true,16)
 	var speech=[
@@ -1527,12 +1544,15 @@ func village_panel():
 		["There’s room by the fire. My regulars know these woods","and some of them are looking for work."],
 		["Pay for the pattern once. I’ll fit every matching piece","in your company, even gear you pick up later."],
 		["I restock each night. I have %d silver to spend today."%v.purse,"I can take supplies from your stores or spare gear from the rack."]][k]
-	if k==0 and v.story>=0: speech=v.LINES[v.story]
+	if v.at_stall:
+		speech=["Rent a stall until 19:00. Choose one sale per customer.","Offer a single item at a premium or a discount for three."]
+	elif k==0 and v.story>=0: speech=v.LINES[v.story]
 	elif k==0 and v.reputation==3: speech=["We can hear the carts again, even after sundown.","You’ve earned a place at our table."]
 	elif k==1 and v.story==0: speech=["A carter left a chest in the western woods between the camps.","I’ve marked the spot in your journal. Find it with N."]
 	if v.story==-2: speech=v.LORE[k].slice(1)
 	if not v.local:
-		speech=["Send a companion through the gate to visit Northgate.","March orders take everyone and set camp duties to Manual."]
+		speech=["Walk through the gate to visit Northgate.","Travel sets duties to Manual. Safe passage is active." if game.trail.passage else "Patrols may attack. Enable safe passage in the journal [N]."]
+		if game.trail.escorting: speech[1]="Guard the cart to the gate before you enter the village."
 	elif not open:
 		speech=["Closed for the day. Come back at %02d:00."%hours[0],"Close this panel to let time pass."]
 	for i in 2: text_at(speech[i],504,282+i*30,768,24,IVORY,TEXT,HORIZONTAL_ALIGNMENT_LEFT)
@@ -1544,6 +1564,7 @@ func village_panel():
 	elif k==0: village_jobs(v)
 	elif k==1: village_inn(v)
 	elif k==2: village_forge(v)
+	elif v.at_stall: village_stall(v)
 	else: village_goods(v)
 	line(Vector2(163,748),Vector2(1274,748))
 	for j in 3:
@@ -1552,6 +1573,8 @@ func village_panel():
 		jewel(p,6,Color("327763") if j<v.reputation else INK)
 	text_at(v.rank_title(),263,791,213,19,GOLD,DISPLAY,HORIZONTAL_ALIGNMENT_LEFT)
 	var footer=["Complete village jobs to earn trust and better prices.","Known    •    Cheaper wares, hiring and forge work.","Trusted    •    The market pays more for your goods.","Honoured    •    Northgate’s best prices are yours."][v.reputation]
+	if v.at_stall and open:
+		footer="Tomorrow’s requests    •    "+", ".join([game.market.label(v.wanted(0,1)),game.market.label(v.wanted(1,1)),game.market.label(v.wanted(2,1))])
 	text_at(v.note if v.note else footer,480,791,792,22,LIGHT if v.note else FADED)
 
 func village_status(v):
@@ -1607,6 +1630,31 @@ func village_forge(v):
 		text_at(v.BONUS[i],586,y+75,415,20,FADED,TEXT,HORIZONTAL_ALIGNMENT_LEFT)
 		if v.upgrades[i]: text_at("Fitted",1022,y+63,223,18,REST_COLOR,DISPLAY)
 		else: button("town/forge/"+str(i),Rect2(1014,y+28,235,49),"Fit    •    %d silver"%(v.COST[i]-2*v.reputation),false,15)
+
+func village_stall(v):
+	var m=game.market
+	text_at("Northgate market",504,386,330,22,LIGHT,DISPLAY,HORIZONTAL_ALIGNMENT_LEFT)
+	if v.renting:
+		text_at("Sales   %d silver     ·     Rent   %d     ·     Balance   %+d"%[v.revenue(),v.RENT,v.revenue()-v.RENT],827,385,444,21,GOLD,TEXT,HORIZONTAL_ALIGNMENT_RIGHT)
+	else:
+		button("town/rent",Rect2(980,353,292,47),"Rent today   ·   %d silver"%v.RENT,true)
+	for i in v.CUSTOMERS.size():
+		var id=v.wanted(i)
+		var y=412+i*106
+		panel(Rect2(503,y,769,97),Color("1c2b25"),EDGE)
+		trade_icon(m,id,549,y+47)
+		text_at(v.NAMES[v.CUSTOMERS[i]],596,y+37,250,21,LIGHT,DISPLAY,HORIZONTAL_ALIGNMENT_LEFT)
+		text_at("%s    ·    %d available"%[m.label(id),m.available(id)],596,y+69,250,21,FADED,TEXT,HORIZONTAL_ALIGNMENT_LEFT)
+		if v.sales[i]:
+			text_at("Sold %d    ·    %d silver"%[v.sales[i],v.takings(i,v.sales[i])],855,y+57,395,22,REST_COLOR)
+			continue
+		for j in 2:
+			var qty=1 if j==0 else 3
+			var x=852+j*205
+			var label="%d for %d silver"%[qty,v.takings(i,qty)]
+			if v.renting:
+				button(("town/single/" if j==0 else "town/bulk/")+str(i),Rect2(x,y+24,192,49),label,m.available(id)>=qty,16)
+			else: text_at(label,x,y+56,192,21,FADED)
 
 func village_goods(v):
 	var m=game.market

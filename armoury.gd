@@ -21,7 +21,7 @@ var game
 func setup(g,legacy=false):
 	game=g
 	kits.clear()
-	for i in 4:
+	for i in g.founders:
 		var primary=LEGACY[i]
 		var k={"weapon":primary,"armour":-1,"shield":true,"bag":[0,0,0,0,1,0,0]}
 		k.bag[primary]=1

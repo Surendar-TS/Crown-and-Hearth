@@ -1,16 +1,20 @@
-# Crown & Hearth • Briarwood Pass
+# Crown & Hearth • A life of your own
 
 A single-player medieval sandbox for mouse and keyboard.
 
 ## Start the demo
 
-Extract the whole ZIP first. On Windows, open CrownAndHearth.exe. On Linux, run ./CrownAndHearth.x86_64 from the extracted folder. Keep CrownAndHearth.pck beside the executable. Both versions use the Compatibility renderer and require a desktop OpenGL 3.3 capable driver.
+For the source ZIP, extract the project, import `Crown/project.godot` in Godot 4.7.2 and press F5.
+
+For desktop exports, extract the whole ZIP first. On Windows, open CrownAndHearth.exe. On Linux, run ./CrownAndHearth.x86_64 from the extracted folder. Keep CrownAndHearth.pck beside the executable. Both versions use the Compatibility renderer and require a desktop OpenGL 3.3 capable driver.
+
+Choose **Start alone** to travel under safe passage. Press N, choose Enter village, then press U in Northgate. Open My stall, rent it for 4 silver and sell Merrin one meal for 8. Ask Alda about mapping the camps or head home. [Full solo walkthrough](README.md#your-first-day-alone).
 
 Choose Guided first day to try the short route below. Free play opens the same camp with an optional suggestion. Customise Edwin changes his appearance. Return to the menu with C or Esc.
 
 F11 toggles fullscreen. F8 toggles sound. H opens help. At camp, Space pauses time and 2× speeds it up. During battle, use P to pause or resume.
 
-## A short route to show a friend
+## Guided first day with four travellers
 
 1. Build. Keep all four people selected. Click Gather timber. Wait for the deliveries, then click Mine stone. When six timber and four stone are in storage, choose a site. Move the preview near the centre of the clearing and click when it turns green. Watch the storehouse go up.
 
@@ -22,7 +26,7 @@ F11 toggles fullscreen. F8 toggles sound. H opens help. At camp, Space pauses ti
 
 5. Recover. Read the report. Choose Manage recovery to send a wounded companion to sleep. Press Space to let time run again. Or choose Resume to keep exploring. The camp, trade earnings, kit and injuries stay with you.
 
-Prefer peace? Open the menu at the top right and choose End walkthrough at any point. Try Camp → Production or Travel → North Road. The road can be dangerous.
+Prefer peace? Open the menu at the top right and choose End walkthrough at any point. Try Camp → Production or Travel → North Road. Enable safe passage in N to avoid patrol fights.
 
 ## Keep your camp
 

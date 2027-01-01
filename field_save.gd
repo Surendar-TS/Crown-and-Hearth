@@ -19,7 +19,8 @@ static func valid(data,count):
 	if data.trail.battle>=0 or data.trail.escorting: return false
 	var field=battle.field
 	if not field is Dictionary or not field.get("size_side") is int or field.size_side not in [20,50,100,250,500]: return false
-	if not field.get("general") is int or field.general<1 or field.general>=count: return false
+	if not field.get("general") is int or field.general<0 or field.general>=count: return false
+	if field.general==0 and (data.units.size()!=1 or field.get("delegated")): return false
 	if field.general>=data.units.size():
 		var paid=data.military.soldiers.filter(func(s):return s.unit>=0 and s.paid==data.military.day)
 		if not paid[field.general-data.units.size()].veteran: return false

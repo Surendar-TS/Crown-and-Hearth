@@ -36,6 +36,10 @@ func briefing(h):
 	h.text_at("%d companions and Edwin     •     %d paid soldiers     •     %d local troops"%[g.members.size()-1,paid,a.size_side-paid-g.members.size()],260,432,920,23,TEAL)
 	h.text_at("Local captains command two infantry wings, archers and a reserve. Your own people keep their gear.",260,472,920,20,h.FADED)
 	h.line(Vector2(291,500),Vector2(1149,500))
+	if not a.general:
+		h.text_at("You command the host. A companion or paid veteran can take command if you recruit one.",260,569,920,22,h.FADED)
+		h.button("line/lead",Rect2(516,660,408,64),"Lead the host",true,21)
+		return
 	h.text_at("General",295,559,155,21,h.GOLD,h.DISPLAY)
 	h.button("line/general",Rect2(459,521,247,56),a.officer()+"   ›",true,20)
 	var plans={"Defensive":"Brace the line before advancing","Escort":"Keep one wing with the archers","Aggressive":"Flank early and charge"}
@@ -203,7 +207,7 @@ func draw(h):
 		h.text_at("You lead the levy"+(" and bows" if a.commands(2) else ""),1110,102,302,21,TEAL)
 	else:
 		h.text_at("Command   ·   "+(a.officer() if a.delegated else "Edwin"),1110,56,302,18,h.LIGHT,h.DISPLAY)
-		h.button("line/handover",Rect2(1119,72,284,44),"Resume command" if a.delegated else "Delegate to "+a.officer(),a.delegated,16)
+		if a.general: h.button("line/handover",Rect2(1119,72,284,44),"Resume command" if a.delegated else "Delegate to "+a.officer(),a.delegated,16)
 	for i in 4:
 		var line=a.lines[i]
 		var y=140+i*74

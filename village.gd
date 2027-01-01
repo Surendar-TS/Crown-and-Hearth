@@ -21,9 +21,9 @@ const HOURS=[[7,20],[6,23],[7,19],[8,19]]
 const WORK=[Vector2(0,-7175),Vector2(-520,-6735),Vector2(558,-6665),Vector2(507,-6200),Vector2(800,-6325),Vector2(-505,-6460)]
 const HOMES=[Vector2(1190,-6910),Vector2(-1160,-6900),Vector2(1330,-6240),Vector2(1075,-6240),Vector2(-1250,-6240),Vector2(-1090,-6240)]
 const QUESTS=["A safe road","Supper for the watch","The missing seal"]
-const NEED=["Defeat both patrols","Deliver 4 meals","Open the lost strongbox"]
+const NEED=["Map both camps or defeat patrols","Deliver 4 meals","Open the lost strongbox"]
 const LINES=[
-	["My watch can hold the gate, but not the whole road.","Drive off both patrols. Bring word when it’s safe."],
+	["My watch can hold the gate, but not the whole road.","Map both camps in the journal [N] or drive off the patrols."],
 	["Four sentries have the night watch. Their cook is ill.","Can you spare four prepared meals from your stores?"],
 	["Our seal was locked in a carter’s chest west of the road.","Find it between the camps. Keep the silver inside."]]
 const PAY=[28,18,22]
@@ -32,6 +32,13 @@ const BONUS=["+4 melee damage, including backup knives","+4 arrow damage","+8 po
 const COST=[22,18,26]
 const GOODS=[0,1,2,6,8,9]
 const STOCK=[12,10,12,3,3,2]
+# Each household buys once per market day. A large order earns less per unit.
+const RENT=4
+const CUSTOMERS=[1,4,5]
+const WANTS=[[2,11,12,13],[0,1,16,0],[1,14,15,10]]
+var renting=false
+var sales=[0,0,0]
+var at_stall=false
 const SAVE=["quests","upgrades","rumour","day","purse","stock","visited"]
 var game
 var houses=preload("res://borough.gd").new()
@@ -119,6 +126,8 @@ func tick(dt):
 		day=game.market.day()
 		stock=STOCK.duplicate()
 		purse=120
+		renting=false
+		sales=[0,0,0]
 	local=game.members.any(func(m):return m.health>0 and in_town(m.point))
 	if local and not visited:
 		visited=true
@@ -150,20 +159,23 @@ func open(i):
 	switch_to(i)
 
 func switch_to(i):
-	tab=i
+	at_stall=i==4
+	tab=3 if at_stall else i
 	story=-1
 	pending=-1
 	note=""
 
 func ready_for(i):
 	match i:
-		0: return game.trail.cleared.count(true)==2
+		0: return (game.trail.charted[0] and game.trail.charted[1]) or game.trail.cleared.count(true)==2
 		1: return game.life.meals>=4
 		_: return game.trail.opened[2]
 
 func report(i):
 	match i:
-		0: return "%d of 2 patrols defeated"%game.trail.cleared.count(true)
+		0:
+			if game.trail.cleared.count(true)==2: return "Both patrols defeated"
+			return "%d of 2 camps mapped"%game.trail.charted.slice(0,2).count(true)
 		1: return "%d meals in storage"%game.life.meals
 		_: return "Seal recovered" if game.trail.opened[2] else "Search west of the road"
 
@@ -188,6 +200,41 @@ func trade(i,buy):
 	m.silver-=qty*cost
 	purse+=qty*cost
 	return ("Bought " if buy else "Sold ")+m.label(id).to_lower()+" for %d silver."%cost
+
+func wanted(i,days_ahead=0):
+	return WANTS[i][(day+days_ahead)%WANTS[i].size()]
+
+func takings(i,qty):
+	return qty*(game.market.BUY[wanted(i)]+(3 if qty==1 else 0))
+
+func revenue():
+	var total=0
+	for i in sales.size(): total+=takings(i,sales[i])
+	return total
+
+func serve(op,i):
+	var m=game.market
+	if op=="rent":
+		if renting: return
+		if m.silver<RENT:
+			note="You need %d silver to rent the stall."%RENT
+			return
+		m.silver-=RENT
+		renting=true
+		note="The stall is yours until 19:00 today."
+		return
+	if op not in ["single","bulk"] or not renting or i<0 or i>=sales.size() or sales[i]: return
+	var qty=1 if op=="single" else 3
+	var id=wanted(i)
+	if m.available(id)<qty:
+		note="Need %d × %s. You have %d free after reservations."%[qty,m.label(id),m.available(id)]
+		return
+	m.change(id,-qty)
+	sales[i]=qty
+	var paid=takings(i,qty)
+	m.silver+=paid
+	note="%s bought %d × %s for %d silver."%[NAMES[CUSTOMERS[i]],qty,m.label(id).to_lower(),paid]
+	game.career.log_event(0,note)
 
 func fee(i):
 	return game.market.FEE[i]-2*reputation
@@ -238,6 +285,10 @@ func action(op,i):
 		switch_to(i)
 		return
 	if not available(tab): return
+	if at_stall:
+		note=""
+		serve(op,i)
+		return
 	if op=="lore":
 		story=-1 if story==-2 else -2
 		pending=-1
@@ -272,7 +323,7 @@ func action(op,i):
 				if stayed:
 					m.silver-=6
 					note="Supper and rest for %d    •    Up to 35 HP restored each."%stayed
-				else: note="Your companions here are already rested."
+				else: note="Everyone here is already rested."
 		2:
 			if op=="forge" and not upgrades[i]:
 				var cost=COST[i]-2*reputation
@@ -285,14 +336,23 @@ func action(op,i):
 			if op in ["buy","sell"]: note=trade(i,op=="buy")
 
 func capture():
-	return game.saves.values(self,SAVE)
+	var data=game.saves.values(self,SAVE)
+	data.renting=renting
+	data.sales=sales
+	return data
 
 func restore(data):
 	game.saves.apply_values(self,data,SAVE)
+	renting=data.get("renting",false)
+	sales=data.get("sales",[0,0,0]).duplicate()
 	tick(0)
 
-static func valid(data):
+static func valid(data,version=24):
 	if not data is Dictionary or not data.has_all(SAVE): return false
+	if version>=24:
+		if not data.get("renting") is bool or not data.get("sales") is Array or data.sales.size()!=CUSTOMERS.size(): return false
+		for qty in data.sales:
+			if not qty is int or qty not in [0,1,3] or (qty and not data.renting): return false
 	if not data.rumour is bool or not data.visited is bool: return false
 	if not data.quests is Array or data.quests.size()!=3 or not data.upgrades is Array or data.upgrades.size()!=3: return false
 	if not data.stock is Array or data.stock.size()!=GOODS.size(): return false

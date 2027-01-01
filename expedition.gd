@@ -20,6 +20,7 @@ var cleared=[false,false]
 var opened=[false,false,false]
 var legs=0
 var escorting=false
+var passage=false
 var cart_z=START.y
 var battle=-1
 var follow=false
@@ -139,11 +140,17 @@ func destination():
 
 func where(id):
 	if id==7: return game.village.SQUARE
+	if passage and id in [0,1] and not cleared[id]:
+		return CAMPS[id].move_toward(Vector2(0,CAMPS[id].y),470)
 	if id<3: return CHESTS[id]
 	return [GATE,game.Road.CAMP,cart_point() if escorting else departure(),destination()][id-3]
 
 func action(op,id):
+	if game.raid.active: return
 	match op:
+		"passage":
+			if escorting or (passage and not game.service.available()): return
+			passage=not passage
 		"scout":
 			game.work.panel=""
 			follow=false
@@ -152,6 +159,7 @@ func action(op,id):
 			follow=not follow
 			if follow: game.action("focus")
 		"escort":
+			if passage: return
 			if not escorting:
 				if legs>=2: return
 				escorting=true
@@ -256,7 +264,8 @@ func tick(dt):
 			chests[i].show()
 			game.tell("Discovered    •    "+TITLES[i])
 		if i<2 and not cleared[i]:
-			if patrol(i,dt) or close_to(CAMPS[i],467) or close_to(CHESTS[i],230):
+			var contact=patrol(i,dt)
+			if not passage and (contact or close_to(CAMPS[i],467) or close_to(CHESTS[i],230)):
 				engage(i)
 				return
 			continue
@@ -310,13 +319,16 @@ func resolve(won):
 	refresh()
 
 func capture():
-	return game.saves.values(self,SAVE)
+	var data=game.saves.values(self,SAVE)
+	data.passage=passage
+	return data
 
 func restore(data):
 	# The v0.9 fog bitmap ended at the same southern edge.
 	if data.seen.size()<seen.size():
 		data=data.duplicate()
 		data.seen=seen.slice(0,seen.size()-data.seen.size())+data.seen
+	passage=data.get("passage",false)
 	game.saves.apply_values(self,data,SAVE)
 	for y in SIZE.y:
 		for x in SIZE.x: paint(x,y)

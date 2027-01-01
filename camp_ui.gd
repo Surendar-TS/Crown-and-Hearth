@@ -14,7 +14,7 @@ const ENTRIES=[
 	[["market","Briarwood market","M","Buy, sell and recruit companions"],
 	["contracts","Merchant orders","","Fulfil contracts with camp goods"],
 	["market/3","Workshop trade","","Trade produce and refined materials"]],
-	[["trail","North Road","N","Scout, escort a cart or return home"],
+	[["trail","North Road","N","Safe passage, scouting and escorts"],
 	["village","Northgate","U","Visit the guildhall, inn and forge"]],
 	[["raid","Briarwood Pass","V","Defend the camp or fight a duel"],
 	["military","Military company","F2","Recruit, equip and pay soldiers"],
@@ -484,6 +484,8 @@ func next_step():
 		if not site.done:
 			var underway=g.members.any(func(mate):return mate.current==site or mate.jobs.has(site))
 			return plan(w.RECIPES[site.recipe].name,"%d%% complete"%floori(site.progress*100),"View site" if underway else "Resume building","site/"+str(w.sites.find(site)),"Construction")
+	if g.founders==1 and not v.visited and not w.completed and g.trail.passage:
+		return plan("A day in Northgate","Rent a stall or ask Alda for work.","Travel safely   ·   N","trail","Your first journey")
 	if not w.completed:
 		var goal=plan("Raise a storehouse","","Choose a site","blueprint/0")
 		var cost=w.RECIPES[0].cost
