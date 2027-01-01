@@ -1,7 +1,7 @@
 extends RefCounted
 ## A slot contains values only. Rebind jobs by kind and map position after
 ## regenerating terrain, completed facilities and navigation footprints.
-const VERSION=26
+const VERSION=27
 const Fealty=preload("res://fealty.gd")
 const Service=preload("res://service.gd")
 const Skirmish=preload("res://skirmish.gd")
@@ -157,7 +157,7 @@ func read_slot(i):
 	hash.update(payload)
 	if hash.finish()!=digest: return null
 	var data=bytes_to_var(payload)
-	if not data is Dictionary or data.get("version") not in [5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,VERSION]: return null
+	if not data is Dictionary or data.get("version") not in [5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,VERSION]: return null
 	if data.version>=25 and not preload("res://title.gd").valid_name(data.get("hero")): return null
 	if data.version>=17 and not preload("res://companions.gd").valid(data.get("battle")): return null
 	if data.version>=10:

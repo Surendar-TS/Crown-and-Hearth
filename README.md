@@ -1,8 +1,50 @@
-# Crown & Hearth v2.2.0 • Two towns and a river
+# Crown & Hearth v2.9.0 • A crown and an heir
 
-Find a crossing for a stranded carter, carry letters to Alderwick and trade flour for grain. You can also live on Mill Lane, earn wages or build a camp at Briarwood Pass. You can play alone and become Honoured in Northgate without fighting.
+Work a shift, solve a theft or build a new home by the river. Become a reeve, win the crown and pass the household to an heir. You can also live on Mill Lane, earn wages or build a camp at Briarwood Pass. You can play alone and become Honoured in Northgate without fighting.
 
 Import `project.godot` in **Godot 4.7.2** and press **F5**. The world appears at runtime. Or run `godot --import --headless` followed by `godot` from this folder.
+
+## Six days to the crown
+
+Choose **Choose a name & starting life → 3 Mill Lane**. Open **Life & land** in Northgate, use **Company → Life & land**, or press **F6**. Bring your leader into Northgate and close the flour counter before working. You can review the book from camp. **N → Enter village** starts your journey. In Alderwick, cross home first.
+
+This route starts with 27 silver and uses no combat. You can stop at any stage and keep playing. Use **Next day** to reach 09:00 each morning. Time spent working, waiting and walking the storehouse advances the whole campaign, including leases, supper and travel. Keep an eye on the bottom of the book.
+
+| Day | What to do |
+| --- | --- |
+| 1 | On **Deeds**, select **Field**, lease it for 7 and reap two wheat. On **Stonebrook**, buy the bank for 16 and donate the wheat. That gives you four nights of food. |
+| 2 | On **Service**, carry relief for 6 silver and a ration. On **Stonebrook**, dig a well for 4 and open the stalls for 5. The first family moves in at midnight. |
+| 3–4 | Let the hamlet grow. Try the household or work at the mill. Leave time for the relief shift on day six. |
+| 5 | Three families have arrived. Stand for reeve in **Stonebrook**, then carry relief again. |
+| 6 | Carry relief a third time to earn a civil commendation. Go to **Court**, seal the charter and grant the petition using public funds. Solve a storehouse case as described below. Choose **Crown → Seek election**. |
+
+![Stonebrook after three families arrive](docs/v2.9.0/bank.png)
+
+### The night watch
+
+Watch the porter, then wait until 18:00 and use the window. Move one outlined square at a time. The lantern moves after each ten-minute step. The ring shows where it goes next. Alcoves hide you. The porter can recognise you on his square or an adjacent lit square.
+
+From the window go up three times, right four times and up once. Copy the book, slip outside and inform the reeve before midnight. Earn 10 silver and return up to two wheat to Odo. Witnesses matter if you take the marked pin. You can lift the key for a shorter entrance, return the pin, attend a hearing, sell to Sid for 14 or carry it to Kit in Alderwick for 22. A witnessed sale costs 18. Pay the fine or work it off at 6 per shift. Unsettled charges can block public office. Midnight clears the floor, evidence and key. A stolen pin or fine stays with you.
+
+![The watch patrol and warehouse floor](docs/v2.9.0/warehouse.png)
+
+### Family and property
+
+- **Household** allows one social visit each day. Help Orla or Jory, or compete for a prize at the cost of friendship. Ask to court at 2 friendship. Exchange vows at 4 with a cottage or valid room key and 5 silver. Shared income adds 3 a night, with board costing 2 when housed or 4 otherwise. A spouse wants 5 friendship to agree to a cottage sale.
+- **Deeds** covers a cottage, field, mill and shop. Lease for four midnights, buy outright or pay half up front and owe the balance plus 3. Pay 2 a night until settled. Missed payments stay on the deed and block sale. Work once daily or hire a steward on a productive plot for 3 and pay 2 per completed shift. Stewards use the Mill Lane bag in field, mill, shop order. A field stops producing in winter. Repair after four uses. An improvement on a lease stays with the property when you leave.
+- **Tenants** pay 6 a night or 3 at reduced rent, plus 1 for improvements. Lower rents gain support. Full rents drive tenants away in winter. You can also rest in an unlet cottage or use it to foster Elin. Share a lesson and a meal to improve Elin’s confidence. One birthday takes 32 days, separate from the eight-day crop year.
+
+### Service, court and council
+
+- Stay a resident by joining Northgate and taking paid work in the square. The square, relief and patron assignments share one daily shift. Work for Maud as an envoy or drill as Harland’s squire. Three drills and a fulfilled **F3** commission or **F4** victory earn spurs. A civil commendation or knighthood earns free land. During the flood, clearing the ridge opens Odo’s detour early and counts towards the commendation.
+- After founding, click **Stonebrook** on the **N** map to check the hamlet. One ration feeds everyone for a night. Invest in roads to grow from three to five families. Dues go to the public purse. Double dues lose support and exemptions earn it. A reeve with two solved watch cases, a commendation or spurs can secure a charter.
+- Hear one petition daily. Supply 6 silver or two wheat before the aid date. A sworn vassal also answers Harland’s summons this way and releases the levy. Check **Crown** for the three council seats. A treaty after a delivery to Kit can secure the third seat. Accept oaths, cap taxes or abdicate. Fewer than two families or less than three support at midnight costs you the crown. You can rebuild and stand again.
+
+### Continue as another adult
+
+Under **Household**, take an adult apprentice for 3 silver and teach three lessons on separate later days. Under **Crown**, name your qualified apprentice, a spouse with 3 friendship or Elin at 18 with 3 confidence. You can do this without holding office. **Save with K before retiring.** Choose **Retire**, then confirm. Closing the book cancels confirmation.
+
+The successor receives a new name and skill record. Your party, appearance, equipment, property, debts and public offices continue. Personal courtships and appointments end. This is voluntary retirement. There is no automatic death or ageing of the whole population.
 
 ## A day on the river
 
@@ -51,6 +93,8 @@ For a peaceful journey, accept **A safe road** from Alda, survey both camps in *
 | B / J / Y | Build / jobs / production |
 | N / U / P at camp | Travel / village / personal records |
 | H / Esc / F8 / F11 | Help / close / sound / fullscreen |
+| F2 / F3 / F4 | Military company / commissions / field battles and summons |
+| F6 | Life & land |
 | K | Save or load one of three local slots |
 
 There is no autosave. Keep older slots intact by saving to a different slot after upgrading. **Free play** and **Guided first day** start with four travellers. See [the desktop and group walkthrough](PLAY.md).

@@ -231,6 +231,7 @@ func town():
 			text("“My sister Nell writes from Northgate. Any news?”",651,348,627)
 			if r.letter: button("post","Give Kit the letter   ·   +9 silver",651,409,390,true)
 			else: text("No letter in your bag.",651,434,627,22,h.FADED)
+			if v.chronicle.watch.marked: button("smuggle","Sell the pin   ·   +22 silver",651,467,390)
 			text("Letters delivered   ·   %d"%r.deliveries,651,533,627,22,h.GOLD)
 	h.line(Vector2(651,590),Vector2(1270,590))
 	button("return","Back to Northgate   ·   %d h   ·   Free"%r.HOURS[r.route],651,628,604)

@@ -38,6 +38,7 @@ const CUSTOMERS=[1,4,5]
 const WANTS=[[2,11,12,13],[0,1,16,0],[1,14,15,10]]
 var renting=false
 var sales=[0,0,0]
+var chronicle=preload("res://chronicle.gd").new()
 var river=preload("res://river.gd").new()
 var lane=preload("res://northgate.gd").new()
 var at_stall=false
@@ -63,6 +64,7 @@ var reputation:int:
 
 func setup(g):
 	game=g
+	chronicle.game=g
 	lane.game=g
 	river.game=g
 	add_child(houses)
@@ -130,6 +132,7 @@ func tick(dt):
 		day=game.market.day()
 		lane.new_day()
 		river.new_day()
+		chronicle.new_day()
 		stock=STOCK.duplicate()
 		purse=120
 		renting=false
@@ -356,14 +359,16 @@ func action(op,i):
 
 func capture():
 	var data=game.saves.values(self,SAVE)
+	data.chronicle=game.saves.values(chronicle,chronicle.SAVE)
 	data.river=game.saves.values(river,river.SAVE)
 	data.lane=game.saves.values(lane,lane.SAVE)
 	data.renting=renting
 	data.sales=sales
 	return data
 
-func restore(data,version=26):
+func restore(data,version=27):
 	game.saves.apply_values(self,data,SAVE)
+	if version>=27: game.saves.apply_values(chronicle,data.chronicle.duplicate(true),chronicle.SAVE)
 	if version>=26:
 		game.saves.apply_values(river,data.river,river.SAVE)
 		if river.away:
@@ -374,8 +379,9 @@ func restore(data,version=26):
 	sales=data.get("sales",[0,0,0]).duplicate()
 	tick(0)
 
-static func valid(data,version=26):
+static func valid(data,version=27):
 	if not data is Dictionary or not data.has_all(SAVE): return false
+	if version>=27 and not preload("res://chronicle.gd").valid(data.get("chronicle"),data.day): return false
 	if version>=26:
 		if not preload("res://river.gd").valid(data.get("river")): return false
 		if not data.day is int or maxi(data.river.flood,maxi(data.river.posted,data.river.last_cart))>data.day: return false
